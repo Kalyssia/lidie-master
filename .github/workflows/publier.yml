@@ -2,9 +2,8 @@ name: Publier les pochettes
 
 on:
   schedule:
-    # Heure d'hiver à Bruxelles = UTC+1 : 18 h 10, 23 h 40 et 6 h 40.
-    - cron: '10 17 * * *'
-    - cron: '40 22 * * *'
+    # Heure d'hiver à Bruxelles = UTC+1 : 23 h 30 (les cartes du lendemain) et 6 h 40 (rattrapage).
+    - cron: '30 22 * * *'
     - cron: '40 5 * * *'
   workflow_dispatch:
   push:

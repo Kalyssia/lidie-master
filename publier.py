@@ -3,7 +3,7 @@
 
 Lit les réponses du formulaire Google (lien CSV « publié sur le Web », rangé dans
 le secret FORMULAIRE_CSV), garde les cartes dont le jour est arrivé (et celles du
-lendemain à partir de 18 h, heure de Bruxelles), télécharge les photos, retrouve
+lendemain à partir de 23 h, heure de Bruxelles), télécharge les photos, retrouve
 le titre, l'artiste et la pochette des musiques Spotify, et intègre le tout à la page. Les cartes à venir ne sont jamais écrites dans le site.
 Les journaux d'exécution sont publics : on n'y affiche que des comptes.
 
@@ -20,7 +20,7 @@ from zoneinfo import ZoneInfo
 ICI = os.path.dirname(os.path.abspath(__file__))
 SORTIE = os.path.join(ICI, '_site')
 TZ = ZoneInfo('Europe/Brussels')
-HEURE_VEILLE = 18
+HEURE_VEILLE = 23  # les cartes du lendemain partent à la publication de 23 h 30
 MOIS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre']
 CODE_ITER = 600000
 CODE_SEL = hashlib.sha256(b'lidie-master|pochettes|v1').digest()[:16]  # fixe : la clé gardée par le cookie reste valable d'une publication à l'autre
