@@ -9,6 +9,10 @@ Les journaux d'exécution sont publics : on n'y affiche que des comptes.
 
 Si le secret CODE_SITE est réglé, les cartes et les photos sont chiffrées avec ce
 code (PBKDF2 puis AES-GCM) : sans lui, la page publiée ne montre qu'un écran fermé.
+
+Construit aussi atelier.html, la page cachée où Zo, Nat et Aly écrivent les cartes :
+elle ne contient aucune carte, elle les lit et les écrit dans la feuille Google par
+son script (atelier/script-google.gs), dont le lien est rangé dans le secret ATELIER_URL.
 """
 import base64, csv, datetime, hashlib, html, io, json, os, re, shutil, sys, unicodedata, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
@@ -22,6 +26,7 @@ CODE_ITER = 600000
 CODE_SEL = hashlib.sha256(b'lidie-master|pochettes|v1').digest()[:16]  # fixe : la clé gardée par le cookie reste valable d'une publication à l'autre
 MOIS_CODE = {m: i + 1 for i, noms in enumerate([('janvier', 'janv', 'jan'), ('fevrier', 'fevr', 'fev'), ('mars', 'mar'), ('avril', 'avr'), ('mai',), ('juin',),
              ('juillet', 'juil'), ('aout',), ('septembre', 'sept', 'sep'), ('octobre', 'oct'), ('novembre', 'nov'), ('decembre', 'dec')]) for m in noms}
+LIEN_SCRIPT = re.compile(r'https://script\.google\.com/(?:a/macros/[\w.-]+/|macros/)s/[\w-]+/exec')
 journal = []
 
 
@@ -133,7 +138,7 @@ def colonnes(entetes):
     cherche = [('cree', ('horodateur', 'timestamp', 'horodatage')), ('jour', ('jour',)), ('auteur', ('qui', 'auteur', 'de la part')),
                ('type', ('type',)), ('rarete', ('rarete',)), ('titre', ('titre',)), ('latin', ('savant', 'latin')),
                ('motif', ('illustration', 'carnet')), ('texte', ('message', 'texte', 'mot')), ('image', ('photo', 'image', 'fichier', 'dessin')),
-               ('musique', ('musique', 'spotify', 'chanson'))]
+               ('musique', ('musique', 'spotify', 'chanson')), ('ident', ('identifiant',))]
     pris, res = set(), {}
     for champ, mots in cherche:
         for i, e in enumerate(entetes):
@@ -278,6 +283,23 @@ def _musique(v):
     return {'type': typ, 'id': ident, 'titre': titre[:80], 'artiste': artiste[:80], 'pochette': pochette}, souci
 
 
+def atelier(modele, vide, r):
+    """Page cachée atelier.html : aucune carte dedans ; elle lit et écrit la feuille Google par son script (secret ATELIER_URL)."""
+    url = os.environ.get('ATELIER_URL', '').strip()
+    if url and not LIEN_SCRIPT.fullmatch(url):
+        note('Le secret ATELIER_URL n’est pas le lien d’un script Google (il finit par /exec) : atelier pas encore relié.')
+        url = ''
+    if modele.count('<body>') != 1 or modele.count('<title>') != 1:
+        sys.exit('index.html : balise <body> ou <title> introuvable.')
+    reglages = {k: v for k, v in r.items() if k != 'indice'}
+    reglages['atelier'] = url
+    bloc = json.dumps({'reglages': reglages, 'cartes': [], 'atelier': True}, ensure_ascii=False).replace('</', '<\\/')
+    page = modele.replace('<body>', '<body class="ferme">').replace('<title>', '<title>Atelier · ')
+    with open(os.path.join(SORTIE, 'atelier.html'), 'w', encoding='utf-8') as f:
+        f.write(page.replace(vide, '<script type="application/json" id="recolte">' + bloc + '</script>'))
+    note('Atelier (atelier.html) : ' + ('relié à la feuille Google.' if url else 'pas encore relié (secret ATELIER_URL).'))
+
+
 def main():
     r = lire_reglages()
     possibles = jours_possibles(r)
@@ -346,8 +368,9 @@ def main():
             motif = val(l, 'motif')[:60]  # nom d'une illustration du carnet, retrouvée par la page
             typ_carte = 'photo' if image else 'dessin' if (motif or 'dessin' in t) else 'mot'
             cree = lire_heure(val(l, 'cree')) or n
+            ident = val(l, 'ident') or '%s|%s|%s|%d' % (val(l, 'cree'), auteur, val(l, 'titre'), n)  # l'atelier donne un identifiant stable
             cartes.append({
-                'id': 'f' + hashlib.sha1(('%s|%s|%s|%d' % (val(l, 'cree'), auteur, val(l, 'titre'), n)).encode()).hexdigest()[:10],
+                'id': 'f' + hashlib.sha1(ident.encode()).hexdigest()[:10],
                 'jour': jour, 'auteur': auteur, 'type': typ_carte,
                 'rarete': 'legendaire' if 'legend' in rar else 'tres-rare' if 'tres' in rar else 'rare' if 'rare' in rar else 'commune',
                 'titre': val(l, 'titre')[:60], 'latin': val(l, 'latin')[:60], 'texte': val(l, 'texte')[:1000],
@@ -357,6 +380,7 @@ def main():
     vide = '<script type="application/json" id="recolte">{"reglages":null,"cartes":[]}</script>'
     if page.count(vide) != 1:
         sys.exit('index.html : bloc de données introuvable.')
+    atelier(page, vide, r)
     code = os.environ.get('CODE_SITE', '').strip()
     if code:
         if not norm_code(code):

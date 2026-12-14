@@ -34,6 +34,7 @@ jobs:
         env:
           FORMULAIRE_CSV: ${{ secrets.FORMULAIRE_CSV }}
           CODE_SITE: ${{ secrets.CODE_SITE }}
+          ATELIER_URL: ${{ secrets.ATELIER_URL }}
       - uses: actions/configure-pages@v6
       - uses: actions/upload-pages-artifact@v5
         with:

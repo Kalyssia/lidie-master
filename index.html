@@ -315,6 +315,7 @@ body.joue{padding-bottom:236px}
 .remp{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:5px;margin:12px 0 10px}
 .remp button{min-height:46px;border-radius:5px;border:1.5px dashed var(--trait);background:transparent;font-size:14px;font-weight:700;cursor:pointer;padding:3px 2px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:inherit;line-height:1}
 .remp button.plein{border-style:solid;background:var(--plein)}
+.remp button[style*="--p"]{box-shadow:inset 0 4px 0 -1px var(--p)}
 .remp button.choisi{outline:2px solid var(--net);outline-offset:1px}
 .remp small{font-size:11px;font-weight:600;opacity:.75}
 .remp i{display:flex;gap:2px;min-height:6px}
@@ -337,6 +338,22 @@ body.joue{padding-bottom:236px}
 .atelier .btn{background:#2f6b45;border-color:#2f6b45;color:#f4f1e4}
 .atelier .btn.creux{background:transparent;color:inherit;border-color:var(--trait)}
 .sep{border:0;border-top:1px solid var(--trait);margin:30px 0 8px}
+/* Atelier caché (atelier.html) : relié à la feuille Google */
+.barre-at{position:sticky;top:0;z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:8px max(5vw,16px);background:#1c3324;color:#f4f1e4;box-shadow:0 2px 12px #0005;font-size:14px}
+.barre-at[hidden]{display:none}
+.barre-at b{font:400 21px/1 "IM Fell English",Georgia,serif}
+.barre-at span{opacity:.82}
+.barre-at nav{margin-left:auto;display:flex;gap:6px}
+.barre-at a{color:inherit;font-weight:700;text-decoration:none;border:1.5px solid #f4f1e466;border-radius:999px;padding:5px 12px;white-space:nowrap}
+.barre-at a:hover{background:#f4f1e41a}
+body.mode-atelier .tiroir,body.mode-atelier .clair,body.mode-atelier claude-share,body.mode-atelier #reglagesBloc,body.mode-atelier .bascule,body.mode-atelier #motifBloc{display:none!important}
+body:not(.mode-atelier) .seul-at{display:none!important}
+body.mode-atelier #atelier,body.mode-atelier #scene{scroll-margin-top:52px}
+@media(max-width:680px){body.mode-atelier #fCarte{order:1}body.mode-atelier .apercu{order:2}body.mode-atelier .col-liste{order:3}}
+.ligne .souci{background:#b3261e}
+.porte.charge label,.porte.charge input,.porte.charge button,.porte.charge .ind{display:none}
+.qui-jour{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+@media(max-width:520px){.barre-at span{display:none}}
 
 footer{font-size:15px;color:var(--doux)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -374,14 +391,15 @@ body.ferme.demande .verrou{display:grid}
   <form class="porte" id="porte" autocomplete="off" novalidate>
     <span class="emb" id="porteEmb" aria-hidden="true"></span>
     <p class="t" id="porteTitre">Lidie <em>Master</em></p>
-    <p>Ce carnet est fermé à clé.</p>
-    <label for="code">Le code</label>
+    <p id="porteTexte">Ce carnet est fermé à clé.</p>
+    <label for="code" id="porteLabel">Le code</label>
     <input id="code" name="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="jj/mm/aaaa">
     <p class="ind" id="porteIndice" hidden></p>
     <button type="submit" id="porteOk">Ouvrir</button>
     <p class="err" id="porteErr" role="alert"></p>
   </form>
 </div>
+<div class="barre-at" id="barreAt" hidden><b>Atelier</b><span id="barreTexte">Lidie ne voit pas cette page.</span><nav aria-label="Atelier"><a href="#atelier">Écrire</a><a href="#scene">Voir la pochette</a></nav></div>
 <header class="band tete">
   <div class="wrap">
     <h1 id="titre" class="logo">Lidie <em>Master</em></h1>
@@ -391,7 +409,7 @@ body.ferme.demande .verrou{display:grid}
   </div>
 </header>
 
-<section class="band scene" style="padding-top:12px">
+<section class="band scene" id="scene" style="padding-top:12px">
   <div class="wrap">
     <div class="plateau" id="plateau" aria-live="polite"></div>
     <div class="info">
@@ -435,9 +453,9 @@ body.ferme.demande .verrou{display:grid}
     <div class="cols">
       <form id="fCarte" autocomplete="off">
         <h3 id="fTitre">Ajouter une carte</h3>
-        <div class="duo">
-          <div><label for="fJour">Jour</label><select id="fJour"></select></div>
+        <div class="duo qui-jour">
           <div><label for="fAuteur">De la part de</label><select id="fAuteur"></select></div>
+          <div><label for="fJour">Jour</label><select id="fJour"></select></div>
         </div>
         <label for="fRare">Rareté</label>
         <select id="fRare"><option value="commune">Commune</option><option value="rare">Rare (reflets nacrés)</option><option value="tres-rare">Très rare (bord doré)</option><option value="legendaire">Légendaire (explose en paillettes)</option></select>
@@ -450,10 +468,14 @@ body.ferme.demande .verrou{display:grid}
         <p class="aide">Au-delà de 250 caractères environ, le texte défile dans la carte. L’aperçu montre le rendu.</p>
         <label for="fImage">Image : photo ou dessin (facultatif)</label>
         <input id="fImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+        <p class="aide seul-at">Sans photo ni musique, la carte reçoit un dessin du carnet (l’espèce du jour d’abord).</p>
         <div class="duo">
-          <div><label for="fMotif">Ou une illustration du carnet (facultatif)</label><select id="fMotif"></select></div>
-          <div style="align-self:end"><button type="button" class="btn creux" id="fSansImg" style="width:100%">Retirer l’image</button></div>
+          <div id="motifBloc"><label for="fMotif">Ou une illustration du carnet (facultatif)</label><select id="fMotif"></select></div>
+          <div style="align-self:end" id="sansImgBloc"><button type="button" class="btn creux" id="fSansImg" style="width:100%">Retirer l’image</button></div>
         </div>
+        <label for="fMus">Musique : lien Spotify (facultatif)</label>
+        <input id="fMus" inputmode="url" autocapitalize="off" spellcheck="false" placeholder="https://open.spotify.com/track/…">
+        <p class="aide" id="fMusAide">Dans Spotify : Partager → Copier le lien.</p>
         <div class="actions" style="margin-top:18px">
           <button class="btn" type="submit" id="fOk">Ajouter la carte</button>
           <button type="button" class="btn creux" id="fAnnule" hidden>Annuler la modification</button>
@@ -461,7 +483,8 @@ body.ferme.demande .verrou{display:grid}
         <div class="etat" id="fEtat" role="status"></div>
       </form>
 
-      <div>
+      <div class="col-liste">
+        <button type="button" class="btn seul-at" id="lVoir" style="width:100%;margin-bottom:18px">Voir la pochette</button>
         <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px">
           <h3 id="lTitre">Toutes les cartes</h3>
           <button type="button" class="btn creux" id="lTout" hidden>Voir tous les jours</button>
@@ -469,7 +492,7 @@ body.ferme.demande .verrou{display:grid}
         <div class="liste" id="liste"></div>
         <button type="button" class="btn creux" id="suppEx" style="margin-top:12px" hidden>Supprimer les cartes d’exemple</button>
 
-        <hr class="sep">
+        <div id="reglagesBloc"><hr class="sep">
         <div id="reglages">
           <h3>Réglages</h3>
           <label for="rPrenom">Prénom de votre amie</label>
@@ -485,7 +508,7 @@ body.ferme.demande .verrou{display:grid}
           <label for="rA2">Encre mauve</label><input id="rA2" maxlength="24">
           <div class="actions" style="margin-top:14px"><button type="button" class="btn" id="rOk">Enregistrer les réglages</button></div>
           <div class="etat" id="rEtat" role="status"></div>
-        </div>
+        </div></div>
         <hr class="sep">
         <label class="bascule"><input type="checkbox" id="apercu"> Mode test : débloquer tous les jours sur cet appareil</label>
         <div class="actions" style="margin-top:12px"><button type="button" class="btn creux" id="raz">Refermer les pochettes sur cet appareil</button></div>
@@ -911,6 +934,10 @@ let BAKED={};try{BAKED=JSON.parse($('recolte').textContent)||{}}catch(e){BAKED={
 /* ---------- Verrou : sur le site public, cartes et photos sont chiffrées avec le code ---------- */
 const VERROU=BAKED.verrou&&typeof BAKED.verrou==='object'&&typeof BAKED.verrou.donnees==='string'?BAKED.verrou:null;
 let CLE=null;
+/* Atelier caché (atelier.html, produit par publier.py) : les cartes viennent de la feuille Google, par son script. */
+const ATELIER=BAKED.atelier===true;
+const PREF=ATELIER?'atelier-':'pochettes-';
+const CLE_AT='lidie-atelier-code';
 const MOISC={};[['janvier','janv','jan'],['fevrier','fevr','fev'],['mars','mar'],['avril','avr'],['mai'],['juin'],['juillet','juil'],['aout'],['septembre','sept','sep'],['octobre','oct'],['novembre','nov'],['decembre','dec']].forEach((n,i)=>n.forEach(x=>{MOISC[x]=i+1}));
 /* Même règle que publier.py : « 7/3/2004 », « 07.03.04 », « 7 mars 2004 » ou « 07032004 » donnent tous 07032004. */
 function normCode(v){
@@ -966,8 +993,8 @@ async function ouvrirVerrou(){
     };
   });
 }
-$('oubli').onclick=()=>{poserCookie('',0);location.reload()};
-function normCfg(d){d=d&&typeof d==='object'?d:{};const a=Array.isArray(d.auteurs)?d.auteurs.map(x=>String(x||'').slice(0,24)):[];return {prenom:typeof d.prenom==='string'?d.prenom.slice(0,30):DEF.prenom,titre:typeof d.titre==='string'&&d.titre.trim()?d.titre.slice(0,40):DEF.titre,debut:pd(d.debut)?d.debut:DEF.debut,fin:pd(d.fin)?d.fin:DEF.fin,essai:d.essai===''?'':pd(d.essai)?d.essai:DEF.essai,auteurs:[0,1,2].map(i=>a[i]||DEF.auteurs[i])}}
+$('oubli').onclick=()=>{if(ATELIER)store.set(CLE_AT,'');else poserCookie('',0);location.reload()};
+function normCfg(d){d=d&&typeof d==='object'?d:{};const a=Array.isArray(d.auteurs)?d.auteurs.map(x=>String(x||'').slice(0,24)):[];return {prenom:typeof d.prenom==='string'?d.prenom.slice(0,30):DEF.prenom,titre:typeof d.titre==='string'&&d.titre.trim()?d.titre.slice(0,40):DEF.titre,debut:pd(d.debut)?d.debut:DEF.debut,fin:pd(d.fin)?d.fin:DEF.fin,essai:d.essai===''?'':pd(d.essai)?d.essai:DEF.essai,auteurs:[0,1,2].map(i=>a[i]||DEF.auteurs[i]),atelier:typeof d.atelier==='string'&&/^https:\/\/script\.google\.com\/[\w\/.-]+$/.test(d.atelier)?d.atelier:''}}
 const sn=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 function parNom(v){const t=sn(v);if(t.length<3)return '';const e=ESPECES.find(e=>sn(e.nom)===t||e.k===t)||ESPECES.find(e=>t.startsWith(sn(e.nom))||sn(e.nom).startsWith(t));return e?e.k:''}
 /* ---------- Musique (Spotify) ---------- */
@@ -1026,7 +1053,7 @@ function norm(x,id){x=x&&typeof x==='object'?x:{};const r=VIEUX[x.brillance]||x.
 
 let cfg=normCfg(BAKED.reglages);
 let cartesDb=null, etat='attente', peutEcrire=false, db=null, assets=null;
-let ouvertes=new Set(store.get('pochettes-ouvertes',[]));
+let ouvertes=new Set(store.get(PREF+'ouvertes',[]));
 let apercu=!!store.get('pochettes-apercu',false);
 let sel=null, pile=null, traction=false, aRefaire=false, enEdition=null, img=null, filtre=null, cleSel='';
 
@@ -1069,8 +1096,8 @@ function imposer(l,j){
   }
   return l;
 }
-function cartesDu(j){
-  const l=toutes().filter(c=>c.jour===j&&(!c.exemple||peutEcrire)).sort((a,b)=>(a.cree-b.cree)||(a.id<b.id?-1:1));
+function cartesDu(j,ap){
+  const l=toutes().filter(c=>c.jour===j&&(!c.exemple||peutEcrire)&&(!ap||c.id!==ap.sauf)).concat(ap?[ap.carte]:[]).sort((a,b)=>(a.cree-b.cree)||(a.id<b.id?-1:1));
   const fin=x=>imposer(x.sort((a,b)=>(a.rarete==='legendaire')-(b.rarete==='legendaire')),j);
   if(estEssai(j))return fin(cartesEssai().concat(l));
   if(l.length)return fin(l);
@@ -1080,7 +1107,10 @@ function cartesDu(j){
 /* Une pochette par jour, préparée à tour de rôle dans l'ordre des auteures (Zo, Nat, Aly, puis on recommence). */
 const personne=j=>estEssai(j)?-1:idx(j)%3;
 const deNom=a=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(qui(a))?'d’':'de ')+qui(a);
-const srcImg=c=>c.imageUrl&&/^blob:/.test(c.imageUrl)?c.imageUrl:!c.image?'':/^(images|exemples)\//.test(c.image)?c.image:'/_blob/'+c.image;
+const DRIVE=id=>'https://drive.google.com/thumbnail?id='+id+'&sz=w1400';
+const srcImg=c=>c.imageUrl&&/^blob:/.test(c.imageUrl)?c.imageUrl:!c.image?'':/^(images|exemples)\//.test(c.image)?c.image:/^drive:[\w-]{20,}$/.test(c.image)?DRIVE(c.image.slice(6)):'/_blob/'+c.image;
+/* Si la vignette Drive ne vient pas, on essaie l'autre adresse des images partagées. */
+document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const m=/^https:\/\/drive\.google\.com\/thumbnail\?id=([\w-]+)/.exec(im.getAttribute('src')||'');if(m)im.src='https://lh3.googleusercontent.com/d/'+m[1]+'=w1400'},true);
 
 /* ---------- Rendu des cartes ---------- */
 /* Une image envoyée l'emporte, sinon l'illustration choisie (ou celle du jour pour les anciennes cartes « dessin » et « photo »), sinon le texte seul. */
@@ -1176,7 +1206,7 @@ function ouvrir(j){
 }
 function rendrePile(){
   const p=$('plateau'),{jour,liste,i}=pile;
-  if(i>=liste.length){ouvertes.add(jour);store.set('pochettes-ouvertes',[...ouvertes]);pile=null;rendreScene();rendreJours();rendreCollection();return}
+  if(i>=liste.length){ouvertes.add(jour);store.set(PREF+'ouvertes',[...ouvertes]);pile=null;rendreScene();rendreJours();rendreCollection();return}
   const reste=liste.length-i,dos='<div class="dos">'+DOS+'</div>';
   p.innerHTML='<div class="indice" id="indice"></div><div class="pile'+(pile.neuf?' neuf':'')+'" id="pileEl" role="button" tabindex="0" aria-label="Carte suivante">'+
     (liste[i].rarete==='legendaire'?'<div class="rayons" id="rayons" aria-hidden="true"></div>':'')+
@@ -1337,7 +1367,7 @@ function bouffee(el,n){
 /* ---------- En-tête, pochettes, collection ---------- */
 const titreHTML=t=>{const m=String(t).trim().split(/\s+/),a=m.shift()||'',b=m.join(' ');return esc(a)+(b?' <em>'+esc(b)+'</em>':'')};
 function poserTitre(t){
-  const h=$('titre');document.title=t;if(h.dataset.t===t)return;h.dataset.t=t;
+  const h=$('titre');document.title=(ATELIER?'Atelier · ':'')+t;if(h.dataset.t===t)return;h.dataset.t=t;
   h.innerHTML=titreHTML(t);
 }
 function bloc(v,s){return '<div><b>'+v+'</b><span>'+esc(s)+'</span></div>'}
@@ -1352,6 +1382,10 @@ function rendreTete(){
   $('compte').innerHTML=h;
   $('pied').textContent='Préparé par '+et(cfg.auteurs)+'. Une nouvelle pochette s’ouvre chaque jour à minuit.';
   $('atNote').textContent='Vous seuls voyez cette partie. '+(cfg.prenom||'Votre amie')+' ne voit que les pochettes et sa collection, sans les cartes d’exemple.';
+  if(modeFeuille){
+    $('sous').textContent='L’atelier de '+et(cfg.auteurs)+' : ici, vous écrivez les cartes et vous voyez chaque pochette comme '+(cfg.prenom||'votre amie')+' la verra. Elle ne voit pas cette page.';
+    $('atNote').textContent='Les cartes sont rangées dans la feuille Google. Chacune part sur le site de '+(cfg.prenom||'votre amie')+' la veille de son jour, à la publication de 18 h 10.';
+  }
 }
 function rendreJours(){
   const l=jours(),t=auj();
@@ -1386,21 +1420,46 @@ function toutRendre(){
 
 /* ---------- Atelier ---------- */
 $('fMotif').innerHTML='<option value="">Aucune</option>'+GROUPES.map(g=>'<optgroup label="'+g+'">'+ESPECES.filter(e=>e.g===g).map(e=>'<option value="'+e.k+'">'+esc(e.nom)+'</option>').join('')+'</optgroup>').join('');
+let modeFeuille=false,musForm=null,musLien='',musAttente=0,musMinuteur=0;
 function lireForm(){
-  return {id:'apercu',jour:$('fJour').value||sel,auteur:+$('fAuteur').value||0,type:img?'photo':$('fMotif').value?'dessin':'mot',rarete:$('fRare').value,titre:$('fNom').value.trim(),latin:$('fLatin').value.trim(),texte:$('fTexte').value.trim(),motif:$('fMotif').value,image:img&&img.id||'',imageUrl:img&&img.local||'',cree:0};
+  const motif=modeFeuille?'':$('fMotif').value;
+  return {id:'apercu',jour:$('fJour').value||sel,auteur:+$('fAuteur').value||0,type:img?'photo':motif?'dessin':'mot',rarete:$('fRare').value,titre:$('fNom').value.trim(),latin:$('fLatin').value.trim(),texte:$('fTexte').value.trim(),motif,image:img&&img.id||'',imageUrl:img&&img.local||'',musique:musForm,cree:0};
 }
-function apercuForm(){$('fApercu').innerHTML=carteHTML(lireForm(),1,1)}
+/* L'aperçu place la carte dans sa pochette, pour montrer le dessin du carnet qu'elle y recevra. */
+function apercuForm(){
+  const c=lireForm(),anc=enEdition?(cartesDb||[]).find(x=>x.id===enEdition):null;
+  c.cree=anc?anc.cree:Date.now();
+  if(c.jour)cartesDu(c.jour,{carte:c,sauf:enEdition});
+  $('fApercu').innerHTML=carteHTML(c,1,1);
+  $('sansImgBloc').hidden=modeFeuille&&!img;
+}
+/* Chacune ne voit que ses jours (à tour de rôle), plus la pochette d'essai. */
+const joursDe=a=>jours().filter(j=>personne(j)===a);
+function majJoursForm(v,garder){
+  const fj=$('fJour'),a=+$('fAuteur').value||0;v=v||fj.value||'';
+  let l=joursDe(a);if(essaiActif())l=[cfg.essai,...l];
+  if(garder&&v&&!l.includes(v)&&lesJours().includes(v))l=[...l,v].sort();  /* carte modifiée posée un autre jour */
+  fj.innerHTML=l.map(j=>'<option value="'+j+'">'+(estEssai(j)?'Pochette d’essai':esc(lib(j)))+'</option>').join('');
+  fj.value=l.includes(v)?v:(l.find(j=>!estEssai(j)&&j>=auj())||l[0]||'');
+}
+/* Toucher un jour : le formulaire, la liste et l'aperçu de la pochette passent à ce jour (et à la personne de ce jour). */
+function choisirJour(j){
+  if(!j)return;
+  filtre=j;const a=personne(j);
+  if(a>=0&&$('fAuteur').value!==String(a)){$('fAuteur').value=String(a);store.set(PREF+'auteur2',String(a))}
+  majJoursForm(j);
+  if(sel!==j&&!traction){sel=j;pile=null;rendreJours();rendreScene();rendreCollection()}
+  apercuForm();rendreAtelier();
+}
 function rendreAtelier(){
   $('atelier').hidden=false;
-  const l=jours(),cle=l.join()+'|'+cfg.auteurs.join();
+  const l=jours(),cle=l.join()+'|'+cfg.auteurs.join()+'|'+essaiActif();
   if(cle!==cleSel){
     cleSel=cle;
-    const fj=$('fJour'),v=fj.value||sel;
-    fj.innerHTML=l.map((j,k)=>'<option value="'+j+'">n° '+(k+1)+' · '+esc(lib(j))+'</option>').join('');
-    fj.value=l.includes(v)?v:l[0];
-    const fa=$('fAuteur'),va=fa.value||String(store.get('pochettes-auteur2','2'));
+    const fa=$('fAuteur'),va=fa.value||String(store.get(PREF+'auteur2','2'));
     fa.innerHTML=[0,1,2].map(i=>'<option value="'+i+'">'+esc(nomAut(i))+'</option>').join('');
     fa.value=['0','1','2'].includes(va)?va:'2';
+    majJoursForm($('fJour').value||filtre||'');
   }
   if(!$('reglages').contains(document.activeElement)){
     $('rPrenom').value=cfg.prenom;$('rDebut').value=cfg.debut;$('rFin').value=cfg.fin;
@@ -1411,13 +1470,15 @@ function rendreAtelier(){
   const vides=l.filter(j=>!par[j]).length;
   $('lResume').textContent=cartesDb==null?'Chargement des cartes…':pl(vraies.length,'carte')+' prévue'+(vraies.length>1?'s':'')+' sur '+l.length+' jours. '+(vides?(vides>1?vides+' jours encore vides':'1 jour encore vide')+' : une note de terrain s’affichera à la place. Touche un jour pour le remplir.':'Chaque jour a au moins une carte.');
   $('remp').innerHTML=l.map((j,k)=>{const c=par[j]||[],d=pd(j),dots=[0,1,2].filter(a=>c.some(x=>x.auteur===a)).map(a=>'<b style="--a:'+ENCRES[a]+'"></b>').join('');
-    return '<button type="button" data-j="'+j+'" class="'+(c.length?'plein':'')+(j===filtre?' choisi':'')+'" title="'+esc(lib(j))+'" aria-label="'+esc(lib(j))+', '+pl(c.length,'carte')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+dots+'</i></button>'}).join('');
-  $('remp').querySelectorAll('button').forEach(b=>b.onclick=()=>{filtre=b.dataset.j;$('fJour').value=filtre;apercuForm();rendreAtelier()});
+    return '<button type="button" data-j="'+j+'" class="'+(c.length?'plein':'')+(j===filtre?' choisi':'')+'" style="--p:'+SACHETS[personne(j)]+'" title="'+esc(lib(j))+' · '+esc(nomAut(personne(j)))+'" aria-label="'+esc(lib(j))+', pochette '+esc(deNom(personne(j)))+', '+pl(c.length,'carte')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+dots+'</i></button>'}).join('');
+  $('remp').querySelectorAll('button').forEach(b=>b.onclick=()=>choisirJour(b.dataset.j));
   $('parqui').innerHTML=[0,1,2].map(a=>'<span style="--a:'+ENCRES[a]+'"><i></i>'+esc(nomAut(a))+' : '+vraies.filter(c=>c.auteur===a).length+'</span>').join('');
   const vue=(filtre?tout.filter(c=>c.jour===filtre):tout).slice().sort((a,b)=>a.jour<b.jour?-1:a.jour>b.jour?1:(a.cree-b.cree));
   $('lTitre').textContent=filtre?'Cartes du '+court(filtre):'Toutes les cartes';
   $('lTout').hidden=!filtre;
-  $('liste').innerHTML=vue.length?vue.map(c=>'<div class="ligne"><span class="d">'+esc(court(c.jour))+'</span><i style="--a:'+ENCRES[c.auteur]+'"></i><button type="button" class="t" data-e="'+esc(c.id)+'" title="Modifier cette carte">'+esc(c.titre||c.texte||'Sans titre')+'</button>'+(c.exemple?'<em>exemple</em>':'')+'<button type="button" data-s="'+esc(c.id)+'">Supprimer</button></div>').join(''):'<p class="aide">'+(filtre?'Aucune carte ce jour-là pour l’instant.':'Aucune carte pour l’instant.')+'</p>';
+  const jv=filtre||$('fJour').value;
+  $('lVoir').textContent=jv?(estEssai(jv)?'Voir la pochette d’essai':'Voir la pochette du '+court(jv)):'Voir la pochette';
+  $('liste').innerHTML=vue.length?vue.map(c=>'<div class="ligne"><span class="d">'+esc(court(c.jour)||'?')+'</span><i style="--a:'+ENCRES[c.auteur]+'"></i><button type="button" class="t" data-e="'+esc(c.id)+'" title="Modifier cette carte">'+esc(c.titre||c.texte||(c.musique?c.musique.titre||'Une musique':'')||'Sans titre')+'</button>'+(c.souci?'<em class="souci">'+esc(c.souci)+'</em>':'')+(c.exemple?'<em>exemple</em>':'')+'<button type="button" data-s="'+esc(c.id)+'">Supprimer</button></div>').join(''):'<p class="aide">'+(filtre?'Aucune carte ce jour-là pour l’instant.':'Aucune carte pour l’instant.')+'</p>';
   $('liste').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editer(b.dataset.e));
   $('liste').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>supprimer(b.dataset.s,b));
   $('suppEx').hidden=!tout.some(c=>c.exemple);
@@ -1428,21 +1489,27 @@ $('lTout').onclick=()=>{filtre=null;rendreAtelier()};
 function editer(id){
   const c=(cartesDb||[]).find(x=>x.id===id);if(!c)return;
   enEdition=id;
-  $('fJour').value=c.jour;$('fAuteur').value=String(c.auteur);$('fRare').value=c.rarete;
+  $('fAuteur').value=String(c.auteur);majJoursForm(c.jour,true);$('fRare').value=c.rarete;
   $('fNom').value=c.titre;$('fLatin').value=c.latin;$('fTexte').value=c.texte;$('fMotif').value=c.motif;
   img=c.image?{id:c.image}:null;$('fImage').value='';
+  clearTimeout(musMinuteur);musForm=c.musique;musLien=$('fMus').value=c.brut?c.brut.musique:(c.musique?'https://open.spotify.com/'+cleMus(c.musique):'');majMusAide();
   $('fTitre').textContent='Modifier la carte';$('fOk').textContent='Enregistrer';$('fAnnule').hidden=false;$('fEtat').textContent='';
   apercuForm();$('fCarte').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'});
 }
 function viderForm(){
   enEdition=null;img=null;
-  ['fNom','fLatin','fTexte','fImage'].forEach(i=>$(i).value='');$('fMotif').value='';$('fRare').value='commune';
+  ['fNom','fLatin','fTexte','fImage','fMus'].forEach(i=>$(i).value='');$('fMotif').value='';$('fRare').value='commune';
+  clearTimeout(musMinuteur);musForm=null;musLien='';majMusAide();
   $('fTitre').textContent='Ajouter une carte';$('fOk').textContent='Ajouter la carte';$('fAnnule').hidden=true;apercuForm();
 }
 async function supprimer(id,b){
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr·e ?';setTimeout(()=>{b.dataset.ok='';b.textContent='Supprimer'},3000);return}
   b.disabled=true;
-  try{await db.doc('cartes/'+id).delete();$('fEtat').textContent='Carte supprimée.';if(enEdition===id)viderForm()}catch(e){b.disabled=false;$('fEtat').textContent='Suppression impossible : '+(e&&e.message||'erreur')}
+  try{
+    if(modeFeuille){const r=await FEUILLE.appel({action:'supprimer',id});if(!r||!r.ok)throw erreurFeuille(r);if(enEdition===id)viderForm();majCartes(r.cartes)}
+    else{await db.doc('cartes/'+id).delete();if(enEdition===id)viderForm()}
+    $('fEtat').textContent='Carte supprimée.';
+  }catch(e){b.disabled=false;$('fEtat').textContent='Suppression impossible : '+msgErr(e)+'.'}
 }
 $('suppEx').onclick=async()=>{
   const b=$('suppEx');
@@ -1462,35 +1529,56 @@ async function reduire(f){
 }
 $('fImage').onchange=async()=>{
   const fi=$('fImage').files[0];if(!fi)return;
-  if(!assets){$('fEtat').textContent='Pour ajouter des images, il faut être invité·e sur la page comme éditeur·rice.';$('fImage').value='';return}
+  if(!assets&&!modeFeuille){$('fEtat').textContent='Pour ajouter des images, il faut être invité·e sur la page comme éditeur·rice.';$('fImage').value='';return}
   $('fEtat').textContent='Envoi de l’image…';$('fOk').disabled=true;
   try{
     const b=await reduire(fi),local=URL.createObjectURL(b);
     img={local};apercuForm();
-    const r=await assets.upload(b);
-    img={id:r.id,local};$('fEtat').textContent='Image prête.';$('fMotif').value='';
-  }catch(e){img=null;$('fImage').value='';$('fEtat').textContent='L’image n’a pas pu être envoyée : '+(e&&e.message||'erreur')}
+    if(modeFeuille){
+      const r=await FEUILLE.appel({action:'photo',base64:await en64(b),type:b.type||'image/jpeg',nom:fi.name||'photo.jpg'});
+      if(!r||!r.ok||!r.photo||!/^[\w-]{20,}$/.test(r.photo.id))throw erreurFeuille(r);
+      if(img&&img.local===local)img={id:'drive:'+r.photo.id,local};
+    }else{const r=await assets.upload(b);img={id:r.id,local}}
+    $('fEtat').textContent='Image prête.';$('fMotif').value='';
+  }catch(e){img=null;$('fImage').value='';$('fEtat').textContent='L’image n’a pas pu être envoyée : '+msgErr(e)+'.'}
   $('fOk').disabled=false;apercuForm();
 };
 $('fSansImg').onclick=()=>{img=null;$('fImage').value='';$('fMotif').value='';apercuForm()};
 ['fJour','fAuteur','fRare','fNom','fLatin','fTexte'].forEach(i=>$(i).addEventListener('input',apercuForm));
 $('fMotif').addEventListener('change',()=>{if($('fMotif').value&&img){img=null;$('fImage').value=''}apercuForm()});
-$('fAuteur').addEventListener('change',()=>store.set('pochettes-auteur2',$('fAuteur').value));
+$('fAuteur').addEventListener('change',()=>{store.set(PREF+'auteur2',$('fAuteur').value);majJoursForm();choisirJour($('fJour').value)});
+$('fJour').addEventListener('change',()=>choisirJour($('fJour').value));
+$('fMus').addEventListener('input',()=>{clearTimeout(musMinuteur);musMinuteur=setTimeout(lireMus,700)});
+$('fMus').addEventListener('change',lireMus);
+$('lVoir').onclick=()=>{const j=filtre||$('fJour').value;if(!j)return;sel=j;pile=null;ouvertes.delete(j);store.set(PREF+'ouvertes',[...ouvertes]);rendreJours();rendreScene();rendreCollection();$('scene').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'})};
 $('fAnnule').onclick=()=>{viderForm();$('fEtat').textContent=''};
 $('fCarte').onsubmit=async e=>{
-  e.preventDefault();if(!db)return;
-  const c=lireForm();
-  if(!c.texte&&!c.image&&!c.titre){$('fEtat').textContent='Écris au moins un petit mot, ou ajoute une image.';return}
+  e.preventDefault();if(!db&&!modeFeuille)return;
+  if($('fMus').value.trim()!==musLien)await lireMus();
+  if(musAttente){$('fEtat').textContent='Un instant : je cherche encore la musique.';return}
+  const c=lireForm(),lien=$('fMus').value.trim();
+  if(lien&&!c.musique){$('fEtat').textContent='Le lien de musique n’est pas reconnu : colle un lien Spotify (Partager → Copier le lien), ou vide le champ.';return}
+  if(!c.texte&&!c.image&&!c.titre&&!c.musique){$('fEtat').textContent='Écris au moins un petit mot, ou ajoute une image.';return}
   if(img&&img.local&&!img.id){$('fEtat').textContent='L’image est encore en train de s’envoyer.';return}
+  if(!c.jour){$('fEtat').textContent='Choisis un jour.';return}
   const ancien=enEdition?(cartesDb||[]).find(x=>x.id===enEdition):null;
-  const doc={jour:c.jour,auteur:c.auteur,type:c.type,rarete:c.rarete,titre:c.titre,latin:c.latin,texte:c.texte,motif:c.motif,image:c.image,cree:ancien?ancien.cree:Date.now()};
   $('fOk').disabled=true;
   try{
-    const ref=enEdition?db.doc('cartes/'+enEdition):db.collection('cartes').doc();
-    await ref.set(doc);
-    $('fEtat').textContent=(enEdition?'Carte modifiée':'Carte ajoutée')+' pour le '+lib(c.jour)+'.';
-    viderForm();
-  }catch(err){$('fEtat').textContent=err&&err.code==='quota_exceeded'?'La réserve est pleine : supprime quelques cartes.':err&&err.code==='invalid_argument'?'Ton accès ne permet pas d’ajouter des cartes. Demande à être invité·e comme éditeur·rice.':'Enregistrement impossible : '+(err&&err.message||'erreur')}
+    if(modeFeuille){
+      const brut=ancien&&ancien.brut||{};
+      const photo=!c.image?'':ancien&&c.image===ancien.image&&brut.photo?brut.photo:/^drive:/.test(c.image)?'https://drive.google.com/open?id='+c.image.slice(6):'';
+      const carte={id:enEdition||'',qui:nomAut(c.auteur),jour:c.jour===cfg.essai?'Pochette d’essai':lib(c.jour),rarete:RARE[c.rarete],titre:c.titre,latin:c.latin,texte:c.texte,photo,musique:lien,donnees:{cree:ancien?ancien.cree:Date.now(),musique:c.musique||undefined}};
+      const r=await FEUILLE.appel({action:'enregistrer',carte});
+      if(!r||!r.ok)throw erreurFeuille(r);
+      majCartes(r.cartes);
+    }else{
+      const doc={jour:c.jour,auteur:c.auteur,type:c.type,rarete:c.rarete,titre:c.titre,latin:c.latin,texte:c.texte,motif:c.motif,image:c.image,musique:c.musique||null,cree:ancien?ancien.cree:Date.now()};
+      const ref=enEdition?db.doc('cartes/'+enEdition):db.collection('cartes').doc();
+      await ref.set(doc);
+    }
+    $('fEtat').textContent=(enEdition?'Carte modifiée':'Carte ajoutée')+(c.jour===cfg.essai?' dans la pochette d’essai.':' pour le '+lib(c.jour)+'.');
+    filtre=c.jour;viderForm();if(peutEcrire)rendreAtelier();
+  }catch(err){$('fEtat').textContent=err&&err.code==='quota_exceeded'?'La réserve est pleine : supprime quelques cartes.':err&&err.code==='invalid_argument'?'Ton accès ne permet pas d’ajouter des cartes. Demande à être invité·e comme éditeur·rice.':'Enregistrement impossible : '+msgErr(err)+'.'}
   $('fOk').disabled=false;
 };
 $('rOk').onclick=async()=>{
@@ -1501,7 +1589,117 @@ $('rOk').onclick=async()=>{
   try{await db.doc('config/reglages').set(n);$('rEtat').textContent='Réglages enregistrés.'}catch(e){$('rEtat').textContent='Enregistrement impossible : '+(e&&e.message||'erreur')}
 };
 $('apercu').onchange=()=>{apercu=$('apercu').checked;store.set('pochettes-apercu',apercu);pile=null;toutRendre()};
-$('raz').onclick=()=>{ouvertes=new Set();store.set('pochettes-ouvertes',[]);pile=null;toutRendre()};
+$('raz').onclick=()=>{ouvertes=new Set();store.set(PREF+'ouvertes',[]);pile=null;toutRendre()};
+
+/* ---------- Atelier caché : la feuille Google, par son script (atelier/script-google.gs) ---------- */
+const FEUILLE={code:'',async appel(d,code){
+  const r=await fetch(cfg.atelier,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({},d,{code:code==null?this.code:code}))});
+  if(!r.ok)throw new Error('http '+r.status);
+  return r.json();
+}};
+function erreurFeuille(r){const e=new Error(r&&r.erreur==='code'?'le code de l’atelier a changé, recharge la page':r&&r.erreur==='reglage'?'le script de la feuille n’a pas encore de code':'la feuille Google a répondu « '+String(r&&r.message||'erreur').slice(0,140)+' »');e.feuille=true;return e}
+const msgErr=e=>e&&e.feuille?e.message:modeFeuille?'la feuille Google ne répond pas. Vérifie ta connexion et réessaie':(e&&e.message||'erreur');
+const en64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=()=>ko(r.error);r.readAsDataURL(b)});
+/* Même lecture que publier.py : « samedi 19 décembre », « 19/12 », « 2026-12-19 » ou « Pochette d’essai ». */
+function jourDeTexte(v){
+  const s=sn(v);if(!s)return '';
+  if(s.includes('essai'))return cfg.essai||'';
+  let m=/(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return m[0];
+  const tous=jours(),trouve=f=>tous.find(j=>f(pd(j)))||'';
+  m=/(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?/.exec(s);
+  if(m){const a=+m[1],b=+m[2];return trouve(d=>d.getDate()===a&&d.getMonth()+1===b)||trouve(d=>d.getDate()===b&&d.getMonth()+1===a)}
+  m=/(\d{1,2})(?:er)?\s+([a-z]+)/.exec(s);
+  if(m){const a=+m[1],n=m[2].slice(0,4);return trouve(d=>d.getDate()===a&&sn(MOISL[d.getMonth()]).startsWith(n))}
+  return '';
+}
+const autDeTexte=v=>{const q=sn(v);return q?cfg.auteurs.map(sn).findIndex(a=>q.startsWith(a.slice(0,4))||a.startsWith(q.slice(0,4))):-1};
+const rareteDe=v=>{const s=sn(v);return s.includes('legend')?'legendaire':s.includes('tres')?'tres-rare':s.includes('rare')?'rare':'commune'};
+const idDrive=v=>{const m=/(?:[?&]id=|\/d\/)([\w-]{20,})/.exec(String(v||''));return m?m[1]:''};
+function heureDe(v){
+  const s=String(v||'').trim();let m=/^(\d{4})-(\d{2})-(\d{2})[ T](\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s);
+  if(m)return +new Date(+m[1],m[2]-1,+m[3],+m[4],+m[5],+(m[6]||0));
+  m=/^(\d{1,2})\/(\d{1,2})\/(\d{4})\s+(\d{1,2}):(\d{2})(?::(\d{2}))?/.exec(s);if(!m)return 0;
+  let d=+m[1],mo=+m[2];if(mo>12&&d<=12)[d,mo]=[mo,d];
+  return +new Date(+m[3],mo-1,d,+m[4],+m[5],+(m[6]||0));
+}
+const musDeLien=v=>{const s=String(v||''),m=/spotify:(track|album|playlist|episode|show|artist):([A-Za-z0-9]{22})/.exec(s)||/open\.spotify\.com\/(?:intl-[a-z-]+\/|embed\/)?(track|album|playlist|episode|show|artist)\/([A-Za-z0-9]{22})/.exec(s);return m?normMus({type:m[1],id:m[2]}):null};
+/* Une ligne de la feuille devient une carte, comme à la publication. */
+function depuisFeuille(rows){
+  return (Array.isArray(rows)?rows:[]).map((r,i)=>{
+    r=r&&typeof r==='object'?r:{};let d={};try{d=JSON.parse(r.donnees||'{}')||{}}catch(e){d={}}
+    const jour=jourDeTexte(r.jour),aut=autDeTexte(r.qui),ph=String(r.photo||'').trim(),id=idDrive(ph),lien=String(r.musique||'').trim();
+    const ml=musDeLien(lien),md=normMus(d.musique),mus=!lien?null:md&&(!ml||cleMus(ml)===cleMus(md))?md:ml;
+    const c=norm({jour,auteur:Math.max(0,aut),type:id?'photo':'mot',rarete:rareteDe(r.rarete),titre:r.titre,latin:r.latin,texte:r.texte,image:id?'drive:'+id:'',musique:mus,cree:+d.cree||heureDe(r.cree)||i+1},String(r.id||'ligne-'+i));
+    c.brut={photo:ph,musique:lien};
+    c.souci=!jour?'jour illisible':aut<0?'auteure inconnue':ph&&!id?'photo hors Drive':lien&&!mus&&!/spotify\.(app\.)?link/.test(lien)?'musique illisible':'';
+    return c;
+  });
+}
+let dernierLu=0;
+function majCartes(rows){dernierLu=Date.now();cartesDb=depuisFeuille(rows);etat='ok';if(pile){rendreJours();rendreCollection();rendreAtelier()}else toutRendre()}
+async function rafraichir(){if(!modeFeuille||Date.now()-dernierLu<15000)return;dernierLu=Date.now();try{const r=await FEUILLE.appel({action:'lire'});if(r&&r.ok)majCartes(r.cartes)}catch(e){}}
+function majMusAide(t){$('fMusAide').textContent=t||(musForm?'♪ '+(titreAffiche(musForm.titre)||'Musique Spotify reconnue')+(musForm.artiste?' · '+musForm.artiste:''):'Dans Spotify : Partager → Copier le lien.')}
+async function lireMus(){
+  clearTimeout(musMinuteur);
+  const v=$('fMus').value.trim();if(v===musLien)return;musLien=v;
+  const base=musDeLien(v);musForm=base;apercuForm();
+  if(!v){majMusAide();return}
+  if(!modeFeuille||!/spotify/i.test(v)){majMusAide(base?'':'Ce n’est pas un lien Spotify : dans Spotify, Partager → Copier le lien.');return}
+  majMusAide('Je cherche la musique…');musAttente++;
+  try{
+    const r=await FEUILLE.appel({action:'musique',lien:v});
+    if(musLien===v){
+      const m=r&&r.ok?normMus(r.musique):null;
+      if(m)musForm=m;else if(r&&r.ok)musForm=null;
+      majMusAide(musForm?'':r&&r.ok?'Lien Spotify illisible : dans Spotify, Partager → Copier le lien.':'La feuille Google ne répond pas : réessaie dans un instant.');
+    }
+  }catch(e){if(musLien===v)majMusAide(base?'Titre introuvable pour l’instant : la carte garde ses boutons.':'Impossible de vérifier ce lien pour l’instant : réessaie dans un instant.')}
+  finally{musAttente--;if(musLien===v)apercuForm()}
+}
+async function ouvrirAtelier(){
+  document.body.classList.add('ferme','demande');
+  const f=$('porte'),champ=$('code'),ok=$('porteOk'),err=$('porteErr'),txt='L’atelier de '+et(cfg.auteurs)+'. '+(cfg.prenom||'Votre amie')+' ne voit pas cette page.';
+  $('porteEmb').innerHTML=DESS.trefle;$('porteTitre').innerHTML=titreHTML(cfg.titre||'Lidie Master');
+  $('porteTexte').textContent=txt;$('porteLabel').textContent='Le code de l’atelier';champ.placeholder='';ok.textContent='Entrer';
+  $('oubli').hidden=false;$('oubli').textContent='Oublier le code de l’atelier sur cet appareil';
+  if(!cfg.atelier){err.textContent='L’atelier n’est pas encore relié à la feuille Google : il manque le secret ATELIER_URL dans GitHub.';ok.disabled=true;champ.disabled=true;return}
+  const essayerCode=async(code,auto)=>{
+    try{
+      const r=await FEUILLE.appel({action:'lire'},code);
+      if(r&&r.ok){FEUILLE.code=code;store.set(CLE_AT,code);finAtelier(r.cartes);return true}
+      if(r&&r.erreur==='code'){if(auto)store.set(CLE_AT,'');else err.textContent='Ce n’est pas le bon code.';return false}
+      err.textContent=r&&r.erreur==='reglage'?'Le script de la feuille n’a pas encore de code : change la ligne CODE, puis déploie une nouvelle version.':'La feuille Google a répondu « '+String(r&&r.message||'erreur').slice(0,140)+' ».';
+      return false;
+    }catch(e){err.textContent='La feuille Google ne répond pas. Vérifie ta connexion, puis réessaie.';return false}
+  };
+  const garde=store.get(CLE_AT,'');
+  if(garde){
+    f.classList.add('charge');$('porteTexte').textContent='Ouverture de l’atelier…';
+    const bon=await essayerCode(garde,true);
+    f.classList.remove('charge');$('porteTexte').textContent=txt;
+    if(bon)return;
+    if(store.get(CLE_AT,''))champ.value=garde;
+  }
+  setTimeout(()=>champ.focus(),60);
+  f.onsubmit=async e=>{
+    e.preventDefault();if(ok.disabled)return;
+    const v=champ.value.trim();if(!v){err.textContent='Écris le code d’abord.';champ.focus();return}
+    ok.disabled=true;ok.textContent='Vérification…';err.textContent='';
+    const bon=await essayerCode(v,false);
+    ok.disabled=false;ok.textContent='Entrer';
+    if(!bon){f.classList.remove('secoue');void f.offsetWidth;f.classList.add('secoue');champ.select()}
+  };
+}
+function finAtelier(rows){
+  modeFeuille=true;peutEcrire=true;apercu=true;
+  document.body.classList.remove('ferme','demande');document.body.classList.add('mode-atelier');
+  document.querySelector('header.tete').after($('atelier'));
+  $('barreAt').hidden=false;$('barreTexte').textContent=(cfg.prenom||'Votre amie')+' ne voit pas cette page.';
+  $('raz').textContent='Refermer toutes les pochettes';
+  majCartes(rows);
+  if($('fJour').value&&sel!==$('fJour').value){sel=$('fJour').value;pile=null;rendreJours();rendreScene()}
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rafraichir()});
+}
 
 /* ---------- Démarrage ---------- */
 const ICSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
@@ -1513,6 +1711,7 @@ if(VERROU)document.body.classList.add('ferme');
 toutRendre();
 
 (async()=>{
+  if(ATELIER){await ouvrirAtelier();return}
   if(!window.claude||typeof window.claude.use!=='function'){if(VERROU)await ouvrirVerrou();etat='fige';toutRendre();return}
   const minuteur=setTimeout(()=>{if(etat==='attente'){etat='lent';toutRendre()}},10000);
   (async()=>{
