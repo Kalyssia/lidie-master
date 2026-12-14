@@ -1732,7 +1732,7 @@ async function lireMus(){
 }
 async function ouvrirAtelier(){
   document.body.classList.add('ferme','demande');
-  const f=$('porte'),champ=$('code'),ok=$('porteOk'),err=$('porteErr'),txt='L’atelier de '+et([0,1,2].map(vraiNom))+'. '+(cfg.prenom||'Votre amie')+' ne voit pas cette page.';
+  const f=$('porte'),champ=$('code'),ok=$('porteOk'),err=$('porteErr'),txt='Ceci est notre atelier de fabrication de cartes.';
   $('porteEmb').innerHTML=DESS.trefle;$('porteTitre').innerHTML=titreHTML(cfg.titre||'Lidie Master');
   $('porteTexte').textContent=txt;$('porteLabel').textContent='Le code de l’atelier';champ.placeholder='';ok.textContent='Entrer';
   $('oubli').hidden=false;$('oubli').textContent='Oublier le code de l’atelier sur cet appareil';
