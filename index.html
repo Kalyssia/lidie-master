@@ -1168,7 +1168,7 @@ function carteHTML(c,n,tot){
     (c.exemple?'<span class="ex">exemple</span>':'')+
     '<h3>'+esc(c.titre||'Sans titre')+'</h3>'+(c.latin?'<div class="lat">'+esc(c.latin)+'</div>':'')+
     '<div class="mot">'+esc(c.texte)+'</div>'+(m&&v.g!=='disque'?dqHTML(m,true):'')+
-    '<div class="eti"><span>Récolté par <b>'+esc(qui(c.auteur))+'</b></span><span>'+esc(court(c.jour))+(tot>1?' · '+n+'/'+tot:'')+'</span></div></article>';
+    '<div class="eti"><span>Récolté par <b>'+esc(qui(c.auteur))+'</b></span><span>'+esc(court(c.jour))+'</span></div></article>';
 }
 function miniHTML(c){
   const v=visuel(c),m=c.musique;
