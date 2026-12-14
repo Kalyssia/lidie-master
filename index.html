@@ -62,6 +62,14 @@ body.mode-atelier .voeu,body.mode-atelier #pied,body.mode-atelier .minuit{displa
 .quand{font-family:Kalam,cursive;font-size:22px;color:var(--pollen);margin-bottom:6px}
 .info p{font-size:17px;color:var(--doux);max-width:44ch}
 .de{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 20px}
+/* Gros jour : une puce par pochette (celle du jour, puis celles en plus) */
+.pochettes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 14px}
+.pochettes:empty{display:none}
+.pochettes .dl{flex-basis:100%;font-size:15px;color:var(--doux)}
+.pq{min-height:40px;display:inline-flex;align-items:center;gap:6px;padding:6px 14px;border-radius:6px;border:2px solid transparent;background:var(--sp);color:#2b2a22;font:700 15px/1 Karla,system-ui,sans-serif;cursor:pointer;box-shadow:0 5px 9px -7px #000c}
+.pq.on{border-color:var(--papier);box-shadow:0 0 0 2px var(--vert2),0 5px 9px -7px #000c}
+.pq.vu:not(.on){opacity:.72}
+.pq:focus-visible{outline:3px solid var(--pollen);outline-offset:2px}
 .de:empty{display:none}
 .de .dl{font-size:15px;color:var(--doux);margin-right:2px}
 .de .qui{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border-radius:6px;background:var(--papier);color:#1c3324;font-weight:700;font-size:15px}
@@ -278,6 +286,7 @@ body.joue{padding-bottom:236px}
 .jour.auj{outline:3px solid var(--pollen);outline-offset:4px}
 .jour:focus-visible{outline:3px solid var(--papier);outline-offset:4px}
 .jour.sel{transform:translateY(-6px)}
+.jour.multi{box-shadow:var(--pile),0 8px 12px -8px #000b}  /* d'autres pochettes empilées derrière celle du jour */
 @media(max-width:520px){.jours{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px 8px}.jour{padding:24% 4px 6px}.jour .n{font-size:24px}.jour .cachet{width:20px;height:20px;margin:-10px 0 0 -10px}.jour .tag{font-size:13px;right:-4px}}
 .jour .tag{position:absolute;top:-12px;right:-8px;z-index:4;background:var(--pollen);color:#2b2a22;font-family:Kalam,cursive;font-size:14px;line-height:1;padding:5px 8px 4px;border-radius:3px;transform:rotate(6deg)}
 
@@ -367,6 +376,8 @@ body.mode-atelier #atelier,body.mode-atelier #scene{scroll-margin-top:52px}
 body.moi-fixe .qui-jour{grid-template-columns:minmax(0,1fr)}
 body.moi-fixe .qui-jour>div:first-child{display:none}
 .remp button.autre{opacity:.3;border-style:dotted;cursor:default;background:transparent}
+.remp button.enplus{border-style:dashed}
+.remp button.enplus::before{content:"+";position:absolute;top:2px;right:5px;font-size:13px;font-weight:700;line-height:1;opacity:.75}
 .remp button.autre.rempli{opacity:.75;background:var(--plein)}
 .remp button.autre.rempli.passe{opacity:.45}
 .remp i b.ok{background:var(--ok)}
@@ -445,6 +456,7 @@ body.ferme.demande .verrou{display:grid}
     <div class="info">
       <div class="quand" id="iDate"></div>
       <h2 id="iTitre">Première pochette</h2>
+      <div class="pochettes" id="iPochettes"></div>
       <p id="iTexte"></p>
       <div class="de" id="iDe"></div>
       <div class="actions" id="iActions"></div>
@@ -484,7 +496,7 @@ body.ferme.demande .verrou{display:grid}
         <h3 id="fTitre">Ajouter une carte</h3>
         <div class="duo qui-jour">
           <div><label for="fAuteur">De la part de</label><select id="fAuteur"></select></div>
-          <div><label for="fJour">Jour</label><select id="fJour"></select></div>
+          <div><label for="fJour">Jour</label><select id="fJour"></select><p class="aide" id="fJourAide" hidden></p></div>
         </div>
         <label for="fRare">Rareté</label>
         <select id="fRare"><option value="commune">Commune</option><option value="rare">Rare (reflets nacrés)</option><option value="tres-rare">Très rare (bord doré)</option><option value="legendaire">Légendaire (explose en paillettes)</option></select>
@@ -1085,7 +1097,7 @@ let cfg=normCfg(BAKED.reglages);
 let cartesDb=null, etat='attente', peutEcrire=false, db=null, assets=null;
 let ouvertes=new Set(store.get(PREF+'ouvertes',[]));
 let apercu=!!store.get('pochettes-apercu',false);
-let sel=null, pile=null, traction=false, aRefaire=false, enEdition=null, img=null, filtre=null, cleSel='';
+let sel=null, selP=null, pile=null, traction=false, aRefaire=false, enEdition=null, img=null, filtre=null, cleSel='';
 
 const jours=()=>{const a=pd(cfg.debut),b=pd(cfg.fin),r=[];for(let d=new Date(a);d<=b&&r.length<150;d.setDate(d.getDate()+1))r.push(iso(d));return r.length?r:[cfg.debut]};
 const auj=()=>iso(new Date());
@@ -1108,8 +1120,23 @@ const nomAut=i=>cfg.auteurs[i]||('Autrice '+(i+1));
 const vraiNom=i=>ATELIER&&cfg.prenoms[i]||nomAut(i);
 /* Atelier : chacune choisit qui elle est et ne voit que sa partie (ses jours, et ses cartes dans la pochette d'essai). */
 let jeSuis=-1;
-const vis=c=>jeSuis<0||(estEssai(c.jour)?c.auteur===jeSuis:personne(c.jour)===jeSuis);
+const vis=c=>jeSuis<0||c.auteur===jeSuis;
 const mien=j=>jeSuis<0||personne(j)===jeSuis;
+/* Pochettes en plus (facultatif, pour les gros jours) : chacune peut préparer sa propre pochette le jour d'une autre.
+   La pochette du jour garde la date pour clé ; une pochette en plus a pour clé « date~autrice » (ex. 2027-01-08~1). */
+const jourP=k=>String(k||'').split('~')[0];
+const autP=k=>{const m=/~([0-2])$/.exec(k||'');return m?+m[1]:-1};
+const enPlus=k=>autP(k)>=0;
+const cleP=(j,a)=>a>=0&&!estEssai(j)&&personne(j)>=0&&a!==personne(j)?j+'~'+a:j;
+const paquetDe=c=>c.exemple?c.jour:cleP(c.jour,c.auteur);
+/* Les pochettes d'un jour : celle de la personne du jour, puis une par autrice qui en a préparé une en plus.
+   Dans l'atelier, chacune ne voit que la sienne. */
+function pochettesDu(j){
+  if(estEssai(j)||personne(j)<0)return [j];
+  if(jeSuis>=0)return [cleP(j,jeSuis)];
+  const a0=personne(j),l=toutes();
+  return [j,...[0,1,2].filter(a=>a!==a0&&l.some(c=>c.jour===j&&c.auteur===a&&!c.exemple&&vis(c))).map(a=>j+'~'+a)];
+}
 const deVrai=a=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(vraiNom(a))?'d’':'de ')+vraiNom(a);
 const encre=i=>i>=0?ENCRES[i]:'#2f6b45';
 const qui=i=>i>=0?nomAut(i):'Le carnet';
@@ -1139,13 +1166,14 @@ const legLibre=c=>c.rarete==='legendaire'&&!(c.ordre>0);
 const rangP=c=>c.ordre>0?c.ordre:legLibre(c)?2e4:1e4;
 const parOrdre=(a,b)=>(rangP(a)-rangP(b))||(a.cree-b.cree)||(String(a.id)<String(b.id)?-1:1);
 const enDernier=l=>l.filter(c=>!legLibre(c)).concat(l.filter(legLibre));
-function cartesDu(j,ap){
-  const l=toutes().filter(c=>c.jour===j&&(!c.exemple||peutEcrire)&&(!ap||c.id!==ap.sauf)&&vis(c)).concat(ap?[ap.carte]:[]).sort(parOrdre);
+function cartesDu(k,ap){
+  const j=jourP(k);
+  const l=toutes().filter(c=>c.jour===j&&paquetDe(c)===k&&(!c.exemple||peutEcrire)&&(!ap||c.id!==ap.sauf)&&vis(c)).concat(ap?[ap.carte]:[]).sort(parOrdre);
   const fin=x=>imposer(enDernier(x),j);
   if(estEssai(j))return fin(cartesEssai().concat(l));
   if(l.length)return fin(l);
   const s=spec(j);
-  return [{id:'note-'+j,jour:j,auteur:-1,type:'dessin',rarete:'commune',titre:s.nom,latin:s.lat,texte:s.fait,motif:s.k,image:'',cree:0}];
+  return [{id:'note-'+k,jour:j,auteur:-1,type:'dessin',rarete:'commune',titre:s.nom,latin:s.lat,texte:s.fait,motif:s.k,image:'',cree:0}];
 }
 /* Une pochette par jour, préparée à tour de rôle dans l'ordre des auteures (Zo, Nat, Aly, puis on recommence). */
 const personne=j=>estEssai(j)?-1:idx(j)%3;
@@ -1175,10 +1203,10 @@ function miniHTML(c){
   const haut=v.g==='disque'?'<div class="pl pl-dq'+(m.pochette?'':' sans')+'">'+VINYLE+imgPochette(m)+'</div>':v.g==='image'?'<div class="pl"><img alt="" '+attrSrc(v.im)+'></div>':v.g==='dessin'?'<div class="pl">'+DESS[v.mo]+'</div>':'<div class="ext">'+esc(c.texte)+'</div>';
   return '<div class="mi '+c.rarete+'" style="--a:'+encre(c.auteur)+'">'+(m?'<i class="mus-b" aria-hidden="true">♪</i>':'')+haut+'<b>'+esc(c.titre||'Sans titre')+'</b><span>'+esc(qui(c.auteur))+' · '+esc(court(c.jour))+(c.rarete!=='commune'?' · '+RARE[c.rarete].toLowerCase():'')+'</span></div>';
 }
-function packHTML(j){
-  const k=idx(j)+1,s=spec(j),ferme=!dispo(j),pret=peutOuvrir(),a=personne(j),perso=a>=0,n=pret&&!ferme?cartesDu(j).length:0;
+function packHTML(cle){
+  const j=jourP(cle),plus=enPlus(cle),k=idx(j)+1,s=spec(j),ferme=!dispo(j),pret=peutOuvrir(),a=plus?autP(cle):personne(j),perso=a>=0,n=pret&&!ferme?cartesDu(cle).length:0;
   const attente=etat==='hors'?'connecte-toi pour l’ouvrir':etat==='erreur'?'réessaie plus tard':'un instant…';
-  const no=estEssai(j)?'d’essai':'n° '+k;
+  const no=estEssai(j)?'d’essai':plus?'en plus':'n° '+k;
   return '<div class="sachet'+(ferme?' ferme':pret?'':' attend')+(perso?' perso':'')+'" id="pack" style="--sp:'+(perso?SACHETS[a]+';--a:'+encre(a):papier(j))+'">'+
     '<div class="rabat" id="rabat"'+(ferme||!pret?'':' role="button" tabindex="0" aria-label="Déchirer la pochette '+no+(perso?' '+esc(deNom(a)):'')+'"')+'>'+
     (ferme?'<span class="cachet"></span><span class="tirer">fermée jusqu’au '+esc(court(j))+'</span>':'<span class="tirer">'+(pret?'déchirer ici →':attente)+'</span>')+'<span class="fente"></span></div>'+
@@ -1192,44 +1220,56 @@ function puces(list){
   const a=[...new Set(list.map(c=>c.auteur))];
   return a.length?'<span class="dl">De la part de</span>'+a.map(x=>'<span class="qui" style="--a:'+encre(x)+'"><i></i>'+esc(qui(x))+'</span>').join(''):'';
 }
-function boutonDechirer(j){$('iActions').innerHTML='<button type="button" class="btn" id="dechirer">Déchirer d’un coup</button>';$('dechirer').onclick=()=>ouvrir(j)}
+function boutonDechirer(cle){$('iActions').innerHTML='<button type="button" class="btn" id="dechirer">Déchirer d’un coup</button>';$('dechirer').onclick=()=>ouvrir(cle)}
+/* La pochette montrée : celle choisie, sinon la première pas encore ouverte du jour, sinon la première. */
+function packCourant(){const l=pochettesDu(sel);return selP&&l.includes(selP)?selP:l.find(k=>!ouvertes.has(k))||l[0]}
+/* Un gros jour : une puce par pochette, pour passer de l'une à l'autre (une seule pochette à la fois sur la scène). */
+function majPochettes(cle){
+  const j=sel,el=$('iPochettes'),l=pochettesDu(j);
+  if(l.length<2||!dispo(j)||!peutOuvrir()){el.innerHTML='';return}
+  el.innerHTML='<span class="dl">'+(j===auj()?'Aujourd’hui':'Ce jour-là')+', '+l.length+' pochettes :</span>'+l.map(k=>{const a=enPlus(k)?autP(k):personne(j),o=ouvertes.has(k);
+    return '<button type="button" class="pq'+(k===cle?' on':'')+(o?' vu':'')+'" data-k="'+k+'" style="--sp:'+(a>=0?SACHETS[a]:papier(j))+'" aria-pressed="'+(k===cle)+'" aria-label="Pochette '+esc(deNom(a))+(o?', déjà ouverte':', à ouvrir')+'">'+esc(qui(a))+(o?' <span aria-hidden="true">✓</span>':'')+'</button>'}).join('');
+  el.querySelectorAll('.pq').forEach(b=>b.onclick=()=>{if(traction||(pile&&pile.cle===b.dataset.k)||(!pile&&b.dataset.k===packCourant()))return;selP=b.dataset.k;pile=null;rendreScene()});
+}
 function rendreScene(){
   if(traction){aRefaire=true;return}
-  const j=sel,l=jours(),k=idx(j)+1,p=$('plateau'),act=$('iActions'),a=personne(j),de=a>=0?'La pochette '+deNom(a)+'. ':'';
+  const j=sel,l=jours(),k=idx(j)+1,p=$('plateau'),act=$('iActions'),cle=packCourant(),plus=enPlus(cle),a=plus?autP(cle):personne(j);
+  const de=plus?'Une pochette en plus, de la part '+deNom(a)+' ! ':a>=0?'La pochette '+deNom(a)+'. ':'';
   $('iDate').textContent=lib(j)+(j===auj()?', aujourd’hui':'');
   $('iTitre').textContent=estEssai(j)?'Pochette d’essai':titreJour(k);
+  majPochettes(cle);
   if(!dispo(j)){
-    pile=null;p.innerHTML=packHTML(j);$('iDe').innerHTML='';act.innerHTML='';
+    pile=null;p.innerHTML=packHTML(cle);$('iDe').innerHTML='';act.innerHTML='';
     const t=auj();
     $('iTexte').textContent=de+(t<l[0]&&j===l[0]?'Ta première pochette s’ouvre '+lib(j)+'. Encore '+pl(entre(t,j),'jour')+' de patience.':'Elle s’ouvre '+lib(j)+'. Pas avant, même en insistant.');
     return;
   }
-  if(pile&&pile.jour===j){if(!pile.attente)rendrePile();return}
+  if(pile&&pile.cle===cle){if(!pile.attente)rendrePile();return}
   pile=null;
   if(!peutOuvrir()){
-    p.innerHTML=packHTML(j);$('iDe').innerHTML='';act.innerHTML='';
+    p.innerHTML=packHTML(cle);$('iDe').innerHTML='';act.innerHTML='';
     $('iTexte').textContent=etat==='hors'?'Pour ouvrir tes pochettes, connecte-toi à ton compte Claude, puis rouvre ce lien.':etat==='erreur'?'Les cartes ne peuvent pas être chargées pour le moment. Réessaie un peu plus tard.':etat==='lent'?'Les cartes mettent du temps à arriver. Vérifie ta connexion, elles s’afficheront toutes seules.':'Un instant, les cartes arrivent…';
     return;
   }
-  const list=cartesDu(j);
+  const list=cartesDu(cle),reste=pochettesDu(j).filter(x=>x!==cle&&!ouvertes.has(x)).length;
   $('iDe').innerHTML=puces(list);
-  if(ouvertes.has(j)){
-    rendreRangee(j,list);
-    $('iTexte').textContent='Déjà ouverte. Fais défiler pour relire tes cartes, ou touches-en une pour l’agrandir.';
+  if(ouvertes.has(cle)){
+    rendreRangee(cle,list);
+    $('iTexte').textContent='Déjà ouverte. Fais défiler pour relire tes cartes, ou touches-en une pour l’agrandir.'+(reste?(reste>1?' Il te reste '+reste+' pochettes à ouvrir ce jour-là.':' Il te reste une pochette à ouvrir ce jour-là.'):'');
     act.innerHTML='<button type="button" class="btn creux" id="rejouer">Rouvrir la pochette</button>';boutonIncliner(act);
-    $('rejouer').onclick=()=>{p.innerHTML=packHTML(j);brancher(j);$('iTexte').textContent='Fais glisser ton doigt le long du pointillé pour la déchirer encore une fois.';boutonDechirer(j)};
+    $('rejouer').onclick=()=>{p.innerHTML=packHTML(cle);brancher(cle);$('iTexte').textContent='Fais glisser ton doigt le long du pointillé pour la déchirer encore une fois.';boutonDechirer(cle)};
     return;
   }
-  p.innerHTML=packHTML(j);
+  p.innerHTML=packHTML(cle);
   $('iTexte').textContent=(estEssai(j)?'Une pochette pour tester avant le grand jour. ':de)+'Fais glisser ton doigt le long du pointillé, d’un bout à l’autre, pour la déchirer. '+(list.length>1?list.length+' cartes t’attendent dedans.':'Une carte t’attend dedans.');
-  boutonDechirer(j);
-  brancher(j);
+  boutonDechirer(cle);
+  brancher(cle);
 }
-function brancher(j){
+function brancher(cle){
   const r=$('rabat'),pk=$('pack');if(!r||pk.classList.contains('ferme')||pk.classList.contains('attend'))return;
   let x0=null,w=1,p=0,bouge=false;
   const fin=force=>{traction=false;pk.classList.remove('tire');
-    if(force||p>.55){aRefaire=false;ouvrir(j);return}
+    if(force||p>.55){aRefaire=false;ouvrir(cle);return}
     pk.style.setProperty('--p',0);
     if(!bouge){pk.classList.remove('secoue');void pk.offsetWidth;pk.classList.add('secoue');$('iTexte').textContent='Pose ton doigt sur le pointillé et glisse jusqu’au bout, sans lever.'}
     if(aRefaire){aRefaire=false;rendreScene()}};
@@ -1237,19 +1277,19 @@ function brancher(j){
   r.onpointermove=e=>{if(x0==null)return;const dx=Math.abs(e.clientX-x0);if(dx>6)bouge=true;p=Math.min(1,dx/(w*.8));pk.style.setProperty('--p',p.toFixed(3));SON.dechire(p);if(p>=1){x0=null;fin(true)}};
   r.onpointerup=()=>{if(x0==null)return;x0=null;fin(false)};
   r.onpointercancel=()=>{if(x0==null)return;x0=null;p=0;bouge=true;fin(false)};
-  r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ouvrir(j)}};
+  r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ouvrir(cle)}};
 }
-function ouvrir(j){
-  const pk=$('pack');if(!pk||pk.classList.contains('ouvert')||!peutOuvrir()||!dispo(j))return;
+function ouvrir(cle){
+  const j=jourP(cle),pk=$('pack');if(!pk||pk.classList.contains('ouvert')||!peutOuvrir()||!dispo(j))return;
   pk.style.setProperty('--p',1);pk.classList.add('ouvert');SON.rip();
   $('iActions').innerHTML='';$('iTexte').textContent='';
-  pile={jour:j,liste:cartesDu(j),i:0,face:false,neuf:true,attente:true};
+  pile={cle,jour:j,liste:cartesDu(cle),i:0,face:false,neuf:true,attente:true};
   const moi=pile;
   setTimeout(()=>{if(pile!==moi)return;pile.attente=false;SON.passe(.25);rendrePile();const e=$('pileEl');if(e)e.focus({preventScroll:true})},delai(1000));
 }
 function rendrePile(){
   const p=$('plateau'),{jour,liste,i}=pile;
-  if(i>=liste.length){ouvertes.add(jour);store.set(PREF+'ouvertes',[...ouvertes]);pile=null;rendreScene();rendreJours();rendreCollection();return}
+  if(i>=liste.length){const fini=pile.cle;ouvertes.add(fini);store.set(PREF+'ouvertes',[...ouvertes]);selP=pochettesDu(jour).find(k=>!ouvertes.has(k))||fini;pile=null;rendreScene();rendreJours();rendreCollection();return}
   const reste=liste.length-i,dos='<div class="dos">'+DOS+'</div>';
   p.innerHTML='<div class="indice" id="indice"></div><div class="pile'+(pile.neuf?' neuf':'')+'" id="pileEl" role="button" tabindex="0" aria-label="Carte suivante">'+
     (liste[i].rarete==='legendaire'?'<div class="rayons" id="rayons" aria-hidden="true"></div>':'')+
@@ -1290,8 +1330,8 @@ function avancer(){
   const moi=pile;
   setTimeout(()=>{if(pile!==moi)return;pile.i++;pile.face=false;pile.part=false;rendrePile();const e=$('pileEl');if(e)e.focus({preventScroll:true})},delai(380));
 }
-function rendreRangee(j,l){
-  const p=$('plateau');l=l||cartesDu(j);
+function rendreRangee(cle,l){
+  const p=$('plateau');l=l||cartesDu(cle);
   p.innerHTML='<div class="rangee" id="rangee" tabindex="0" aria-label="Cartes de la pochette">'+l.map((c,i)=>carteHTML(c,i+1,l.length)).join('')+'</div>'+
     (l.length>1?'<div class="nav"><button type="button" id="prec" aria-label="Carte précédente">‹</button><button type="button" id="suiv" aria-label="Carte suivante">›</button></div>':'');
   const r=$('rangee'),pas=d=>{const c=r.querySelector('.fiche');if(c)r.scrollBy({left:d*(c.offsetWidth+18),behavior:reduit.matches?'auto':'smooth'})};
@@ -1448,14 +1488,14 @@ function rendreTete(){
 }
 function rendreJours(){
   const l=jours(),t=auj();
-  $('jours').innerHTML=lesJours().map(j=>{const d=pd(j),ok=dispo(j),o=ok&&ouvertes.has(j),e=estEssai(j),a=personne(j);
-    return '<button type="button" class="jour'+(ok?'':' ferme')+(o?' ouvert':'')+(j===t?' auj':'')+(j===sel?' sel':'')+'" data-j="'+j+'" style="--sp:'+(a>=0?SACHETS[a]:papier(j))+'" aria-label="'+(e?'Pochette d’essai':'Pochette n° '+(idx(j)+1)+' '+deNom(a))+', '+lib(j)+(ok?(o?', ouverte':', à ouvrir'):', pas encore disponible')+'"'+(j===sel?' aria-current="true"':'')+'>'+
+  $('jours').innerHTML=lesJours().map(j=>{const d=pd(j),ok=dispo(j),lp=ok&&peutOuvrir()?pochettesDu(j):[j],o=ok&&lp.every(k=>ouvertes.has(k)),e=estEssai(j),a=personne(j),n=lp.length,tas=lp.slice(1).map((k,i)=>(4+3*i)+'px '+(4+3*i)+'px 0 '+SACHETS[autP(k)]).join(',');
+    return '<button type="button" class="jour'+(ok?'':' ferme')+(o?' ouvert':'')+(j===t?' auj':'')+(j===sel?' sel':'')+(n>1?' multi':'')+'" data-j="'+j+'" style="--sp:'+(a>=0?SACHETS[a]:papier(j))+(tas?';--pile:'+tas:'')+'" aria-label="'+(e?'Pochette d’essai':'Pochette n° '+(idx(j)+1)+' '+deNom(a))+(n>1?(n>2?', et '+(n-1)+' pochettes en plus':', et une pochette en plus'):'')+', '+lib(j)+(ok?(o?', ouverte':', à ouvrir'):', pas encore disponible')+'"'+(j===sel?' aria-current="true"':'')+'>'+
       (ok?'':'<span class="cachet"></span>')+
       '<span class="lab">'+(o?DESS[spec(j).k]+'<span class="m">'+court(j)+'</span>':'<span class="n">'+d.getDate()+'</span><span class="m">'+MOIS[d.getMonth()]+'</span>')+'</span>'+
       (e?'<span class="tag">essai</span>':j===t?'<span class="tag">aujourd’hui</span>':'')+'</button>'}).join('');
   $('jours').querySelectorAll('.jour').forEach(b=>b.onclick=()=>{
     if(b.dataset.j===sel&&pile)return;
-    sel=b.dataset.j;pile=null;rendreJours();rendreScene();
+    sel=b.dataset.j;selP=null;pile=null;rendreJours();rendreScene();
     $('plateau').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'center'});
   });
   $('calNote').textContent=t<l[0]?'La première s’ouvre '+lib(l[0])+'. Ensuite, une nouvelle chaque jour à minuit.':t>l[l.length-1]?'Toutes les pochettes sont ouvertes. Elles restent ici, tu peux revenir les relire.':'Une nouvelle pochette s’ouvre chaque jour à minuit, jusqu’au '+lib(l[l.length-1])+'.';
@@ -1463,7 +1503,7 @@ function rendreJours(){
 }
 function rendreCollection(){
   const items=[];
-  if(peutOuvrir())lesJours().forEach(j=>{if(dispo(j)&&ouvertes.has(j)){const c=cartesDu(j);c.forEach((x,i)=>items.push([x,i+1,c.length]))}});
+  if(peutOuvrir())lesJours().forEach(j=>{if(dispo(j))pochettesDu(j).forEach(k=>{if(ouvertes.has(k)){const c=cartesDu(k);c.forEach((x,i)=>items.push([x,i+1,c.length]))}})});
   $('clNote').textContent=items.length?pl(items.length,'carte')+' dans ta collection. Touche une carte pour la relire en grand.':'Rien ici pour l’instant. Chaque carte que tu ouvres vient se ranger ici.';
   const g=$('grille');
   g.innerHTML=items.length?items.map((x,i)=>'<button type="button" class="mini" data-i="'+i+'" aria-label="'+esc((x[0].titre||'Carte')+', de '+qui(x[0].auteur)+', '+court(x[0].jour))+'">'+miniHTML(x[0])+'</button>').join(''):'<div class="vide"></div><div class="vide"></div><div class="vide"></div>';
@@ -1488,25 +1528,38 @@ function lireForm(){
 function apercuForm(){
   const c=lireForm(),anc=enEdition?(cartesDb||[]).find(x=>x.id===enEdition):null;
   c.cree=anc?anc.cree:Date.now();c.ordre=anc&&anc.jour===c.jour?anc.ordre:0;
-  if(c.jour)cartesDu(c.jour,{carte:c,sauf:enEdition});
+  if(c.jour)cartesDu(paquetDe(c),{carte:c,sauf:enEdition});
   $('fApercu').innerHTML=carteHTML(c,1,1);
   $('sansImgBloc').hidden=modeFeuille&&!img;
 }
 /* Chacune ne voit que ses jours (à tour de rôle), plus la pochette d'essai. */
 const joursDe=a=>jours().filter(j=>personne(j)===a);
+let plusChoisi=null;  /* {a,j} : le jour d'une autre choisi expres pour une pochette en plus */
 function majJoursForm(v,garder){
   const fj=$('fJour'),a=+$('fAuteur').value||0;v=v||fj.value||'';
   let l=joursDe(a);if(essaiActif())l=[cfg.essai,...l];
-  if(garder&&v&&!l.includes(v)&&lesJours().includes(v))l=[...l,v].sort();  /* carte modifiée posée un autre jour */
-  fj.innerHTML=l.map(j=>'<option value="'+j+'">'+(estEssai(j)?'Pochette d’essai':esc(lib(j))+(j<auj()?' (passé)':''))+'</option>').join('');
-  fj.value=l.includes(v)?v:(l.find(j=>!estEssai(j)&&j>=auj())||l[0]||'');
+  if(garder&&v&&!l.includes(v)&&lesJours().includes(v)&&jeSuis<0)l=[...l,v].sort();  /* carte modifiée posée un autre jour */
+  /* Pochette en plus : les jours des autres, à part (chacune sa partie seulement) */
+  const autres=jeSuis>=0?jours().filter(j=>personne(j)!==a):[];
+  const opt=j=>'<option value="'+j+'">'+(estEssai(j)?'Pochette d’essai':esc(lib(j))+(personne(j)!==a?' · jour '+esc(deVrai(personne(j))):'')+(j<auj()?' (passé)':''))+'</option>';
+  fj.innerHTML=l.map(opt).join('')+(autres.length?'<optgroup label="Pochette en plus, le jour d’une autre">'+autres.map(opt).join('')+'</optgroup>':'');
+  if(garder&&autres.includes(v))plusChoisi={a,j:v};
+  const expres=plusChoisi&&plusChoisi.a===a&&plusChoisi.j===v;
+  fj.value=l.includes(v)||(expres&&autres.includes(v))?v:(l.find(j=>!estEssai(j)&&j>=auj())||l[0]||'');
+  majJourAide();
+}
+function majJourAide(){
+  const j=$('fJour').value,a=+$('fAuteur').value||0,o=j&&!estEssai(j)?personne(j):-1,x=o>=0&&o!==a;
+  $('fJourAide').hidden=!x;
+  $('fJourAide').textContent=x?'C’est le jour '+deVrai(o)+' : ta carte ira dans ta propre pochette en plus, que '+(cfg.prenom||'ton amie')+' ouvrira après la sienne.':'';
 }
 /* Toucher un jour : le formulaire, la liste et l'aperçu de la pochette passent à ce jour (et à la personne de ce jour). */
 function choisirJour(j){
   if(!j)return;
-  if(!estEssai(j)&&!mien(j))return;
+  if(!lesJours().includes(j)||(!estEssai(j)&&!mien(j)&&jeSuis<0))return;
   if(filtre!==j)msgOrdre='';
-  filtre=j;const a=personne(j);
+  filtre=j;const a=jeSuis>=0?jeSuis:personne(j);
+  plusChoisi=jeSuis>=0&&!estEssai(j)&&personne(j)!==a?{a,j}:null;
   if(a>=0&&$('fAuteur').value!==String(a)){$('fAuteur').value=String(a);store.set(PREF+'auteur2',String(a))}
   majJoursForm(j);
   if(sel!==j&&!traction){sel=j;pile=null;rendreJours();rendreScene();rendreCollection()}
@@ -1526,25 +1579,28 @@ function rendreAtelier(){
     $('rPrenom').value=cfg.prenom;$('rDebut').value=cfg.debut;$('rFin').value=cfg.fin;
     [0,1,2].forEach(i=>$('rA'+i).value=cfg.auteurs[i]);
   }
-  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple&&vis(c)),par={},miens=l.filter(mien),ta=jeSuis>=0,remplis=new Set(tout.filter(c=>!c.exemple).map(c=>c.jour));
+  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple&&vis(c)),par={},miens=l.filter(mien),ta=jeSuis>=0,remplis=new Set(tout.filter(c=>!c.exemple&&paquetDe(c)===c.jour).map(c=>c.jour));
   vraies.forEach(c=>(par[c.jour]=par[c.jour]||[]).push(c));
   const vides=miens.filter(j=>!par[j]).length;
   $('lResume').textContent=cartesDb==null?'Chargement des cartes…':pl(vraies.length,'carte')+' prévue'+(vraies.length>1?'s':'')+' sur '+(ta?'tes ':'')+miens.length+' jours. '+(vides?(vides>1?vides+' jours encore vides':'1 jour encore vide')+' : une note de terrain s’affichera à la place. Touche '+(ta?'un de tes jours':'un jour')+' pour le remplir.':ta?'Chacun de tes jours a au moins une carte.':'Chaque jour a au moins une carte.');
   const t0=auj();
-  $('remp').innerHTML=l.map((j,k)=>{if(!mien(j)){const d=pd(j),r=remplis.has(j),etat=r?'déjà remplie':'encore vide';return '<button type="button" class="autre'+(r?' rempli':'')+(j<t0?' passe':'')+'" disabled tabindex="-1" title="'+esc(lib(j))+' · pochette '+esc(deVrai(personne(j)))+' · '+etat+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+etat+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+(r?'<b class="ok"></b>':'')+'</i></button>'}
+  $('remp').innerHTML=l.map((j,k)=>{if(!mien(j)&&ta&&(par[j]||j===filtre)){/* sa pochette en plus, le jour d'une autre */
+      const c=par[j]||[],d=pd(j),o=personne(j),r=remplis.has(j);
+      return '<button type="button" data-j="'+j+'" class="enplus'+(c.length?' plein':'')+(j===filtre?' choisi':'')+(j<t0?' passe':'')+'" style="--p:'+SACHETS[jeSuis]+'" title="'+esc(lib(j))+' · ta pochette en plus, jour '+esc(deVrai(o))+(j<t0?' · passé':'')+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', ta pochette en plus, jour '+esc(deVrai(o))+', '+pl(c.length,'carte')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+(c.length?'<b style="--a:'+ENCRES[jeSuis]+'"></b>':'')+(r?'<b class="ok"></b>':'')+'</i></button>'}
+    if(!mien(j)){const d=pd(j),r=remplis.has(j),etat=r?'déjà remplie':'encore vide';return '<button type="button" class="autre'+(r?' rempli':'')+(j<t0?' passe':'')+'" disabled tabindex="-1" title="'+esc(lib(j))+' · pochette '+esc(deVrai(personne(j)))+' · '+etat+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+etat+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+(r?'<b class="ok"></b>':'')+'</i></button>'}
     const c=par[j]||[],d=pd(j),dots=[0,1,2].filter(a=>c.some(x=>x.auteur===a)).map(a=>'<b style="--a:'+ENCRES[a]+'"></b>').join('');
     return '<button type="button" data-j="'+j+'" class="'+(c.length?'plein':'')+(j===filtre?' choisi':'')+(j<t0?' passe':'')+'" style="--p:'+SACHETS[personne(j)]+'" title="'+esc(lib(j))+' · '+esc(vraiNom(personne(j)))+(j<t0?' · passé':'')+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+pl(c.length,'carte')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+dots+'</i></button>'}).join('');
   $('remp').querySelectorAll('button[data-j]').forEach(b=>b.onclick=()=>choisirJour(b.dataset.j));
-  const vue=(filtre?tout.filter(c=>c.jour===filtre):tout).filter(vis).sort((a,b)=>a.jour<b.jour?-1:a.jour>b.jour?1:parOrdre(a,b));
+  const vue=(filtre?tout.filter(c=>c.jour===filtre):tout).filter(vis).sort((a,b)=>{const x=paquetDe(a),y=paquetDe(b);return a.jour<b.jour?-1:a.jour>b.jour?1:x<y?-1:x>y?1:parOrdre(a,b)});
   /* Flèches ↑ ↓ sur chaque carte d'une pochette qui en a au moins deux, dans la liste d'un jour comme dans « Toutes tes cartes ». */
   const grp={},idsDe=j=>grp[j]||(grp[j]=mobiles(j).map(c=>c.id));
-  const fleches=c=>{const ids=idsDe(c.jour),k=ids.indexOf(c.id),n=ids.length;return k<0||n<2?'':'<span class="fl"><button type="button" data-m="'+esc(c.id)+'" data-v="-1" title="Plus tôt dans la pochette" aria-label="Monter"'+(k===0||rangement?' disabled':'')+'>↑</button><button type="button" data-m="'+esc(c.id)+'" data-v="1" title="Plus tard dans la pochette" aria-label="Descendre"'+(k===n-1||rangement?' disabled':'')+'>↓</button></span>'};
-  const rangeable=vue.some(c=>idsDe(c.jour).length>1&&idsDe(c.jour).includes(c.id));
-  $('lTitre').textContent=filtre?'Cartes du '+court(filtre):ta?'Toutes tes cartes':'Toutes les cartes';
+  const fleches=c=>{const ids=idsDe(paquetDe(c)),k=ids.indexOf(c.id),n=ids.length;return k<0||n<2?'':'<span class="fl"><button type="button" data-m="'+esc(c.id)+'" data-v="-1" title="Plus tôt dans la pochette" aria-label="Monter"'+(k===0||rangement?' disabled':'')+'>↑</button><button type="button" data-m="'+esc(c.id)+'" data-v="1" title="Plus tard dans la pochette" aria-label="Descendre"'+(k===n-1||rangement?' disabled':'')+'>↓</button></span>'};
+  const rangeable=vue.some(c=>idsDe(paquetDe(c)).length>1&&idsDe(paquetDe(c)).includes(c.id));
+  $('lTitre').textContent=filtre?(ta&&enPlus(cleP(filtre,jeSuis))?'Ta pochette en plus du ':'Cartes du ')+court(filtre):ta?'Toutes tes cartes':'Toutes les cartes';
   $('lTout').hidden=!filtre;
   const jv=filtre||$('fJour').value;
-  $('lVoir').textContent=jv?(estEssai(jv)?'Voir la pochette d’essai':'Voir la pochette du '+court(jv)):'Voir la pochette';
-  $('liste').innerHTML=vue.length?vue.map(c=>'<div class="ligne"><span class="d">'+esc(court(c.jour)||'?')+'</span><i style="--a:'+ENCRES[c.auteur]+'"></i><button type="button" class="t" data-e="'+esc(c.id)+'" title="Modifier cette carte">'+esc(c.titre||c.texte||(c.musique?c.musique.titre||'Une musique':'')||'Sans titre')+'</button>'+(c.souci?'<em class="souci">'+esc(c.souci)+'</em>':'')+(c.exemple?'<em>exemple</em>':'')+fleches(c)+'<button type="button" data-s="'+esc(c.id)+'">Supprimer</button></div>').join(''):'<p class="aide">'+(filtre?'Aucune carte ce jour-là pour l’instant.':'Aucune carte pour l’instant.')+'</p>';
+  $('lVoir').textContent=jv?(estEssai(jv)?'Voir la pochette d’essai':(ta&&enPlus(cleP(jv,jeSuis))?'Voir ta pochette en plus du ':'Voir la pochette du ')+court(jv)):'Voir la pochette';
+  $('liste').innerHTML=vue.length?vue.map(c=>'<div class="ligne"><span class="d">'+esc(court(c.jour)||'?')+'</span><i style="--a:'+ENCRES[c.auteur]+'"></i><button type="button" class="t" data-e="'+esc(c.id)+'" title="Modifier cette carte">'+esc(c.titre||c.texte||(c.musique?c.musique.titre||'Une musique':'')||'Sans titre')+'</button>'+(c.souci?'<em class="souci">'+esc(c.souci)+'</em>':'')+(c.exemple?'<em>exemple</em>':'')+(!filtre&&enPlus(paquetDe(c))?'<em>en plus</em>':'')+fleches(c)+'<button type="button" data-s="'+esc(c.id)+'">Supprimer</button></div>').join(''):'<p class="aide">'+(filtre?'Aucune carte ce jour-là pour l’instant.':'Aucune carte pour l’instant.')+'</p>';
   $('liste').classList.toggle('du-jour',!!filtre);
   $('lAide').textContent=msgOrdre||(rangeable?'Les flèches ↑ ↓ changent l’ordre des cartes dans '+(filtre?'la':'leur')+' pochette.':vue.some(c=>!c.exemple)?'Les flèches ↑ ↓ pour changer l’ordre apparaissent dès qu’une pochette a au moins deux cartes.':'');
   $('liste').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>deplacer(b.dataset.m,+b.dataset.v));
@@ -1558,11 +1614,11 @@ $('lTout').onclick=()=>{filtre=null;msgOrdre='';rendreAtelier()};
 /* Changer l'ordre des cartes d'une pochette : ses cartes sont renumérotées 1, 2, 3… dans le nouvel ordre
    (gardé dans la colonne « Données atelier » de la feuille, puis suivi par le site de Lidie). */
 let rangement=false,msgOrdre='';
-const mobiles=j=>(cartesDb||[]).filter(c=>c.jour===j&&!c.exemple&&!c.souci&&!/^ligne-/.test(c.id)&&vis(c)).sort(parOrdre);
+const mobiles=k=>(cartesDb||[]).filter(c=>paquetDe(c)===k&&!c.exemple&&!c.souci&&!/^ligne-/.test(c.id)&&vis(c)).sort(parOrdre);
 async function deplacer(id,s){
   if(rangement)return;
   const c0=(cartesDb||[]).find(c=>c.id===id);if(!c0)return;
-  const l=mobiles(c0.jour),k=l.indexOf(c0),k2=k+s;
+  const l=mobiles(paquetDe(c0)),k=l.indexOf(c0),k2=k+s;
   if(k<0||k2<0||k2>=l.length)return;
   [l[k],l[k2]]=[l[k2],l[k]];
   const chg=l.map((c,i)=>[c,i+1]).filter(([c,o])=>c.ordre!==o);
@@ -1651,7 +1707,7 @@ $('fAuteur').addEventListener('change',()=>{store.set(PREF+'auteur2',$('fAuteur'
 $('fJour').addEventListener('change',()=>choisirJour($('fJour').value));
 $('fMus').addEventListener('input',()=>{clearTimeout(musMinuteur);musMinuteur=setTimeout(lireMus,700)});
 $('fMus').addEventListener('change',lireMus);
-$('lVoir').onclick=()=>{const j=filtre||$('fJour').value;if(!j)return;sel=j;pile=null;ouvertes.delete(j);store.set(PREF+'ouvertes',[...ouvertes]);rendreJours();rendreScene();rendreCollection();$('scene').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'})};
+$('lVoir').onclick=()=>{const j=filtre||$('fJour').value;if(!j)return;sel=j;selP=null;pile=null;pochettesDu(j).forEach(k=>ouvertes.delete(k));store.set(PREF+'ouvertes',[...ouvertes]);rendreJours();rendreScene();rendreCollection();$('scene').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'})};
 $('fAnnule').onclick=()=>{viderForm();$('fEtat').textContent=''};
 $('fCarte').onsubmit=async e=>{
   e.preventDefault();if(!db&&!modeFeuille)return;
