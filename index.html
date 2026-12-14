@@ -356,6 +356,20 @@ body.mode-atelier #atelier,body.mode-atelier #scene{scroll-margin-top:52px}
 .ligne .souci{background:#b3261e}
 .porte.charge label,.porte.charge input,.porte.charge button,.porte.charge .ind{display:none}
 .qui-jour{grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr)}
+body.moi-fixe .qui-jour{grid-template-columns:minmax(0,1fr)}
+body.moi-fixe .qui-jour>div:first-child{display:none}
+.remp button.autre{opacity:.3;border-style:dotted;cursor:default;background:transparent}
+.barre-at .moi{display:inline-flex;align-items:center;gap:7px;color:inherit;background:none;border:1.5px solid #f4f1e466;border-radius:999px;padding:5px 12px;font:700 14px Karla,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+.barre-at .moi[hidden]{display:none}
+.barre-at .moi:hover{background:#f4f1e41a}
+.barre-at .moi i{width:10px;height:10px;border-radius:50%;background:var(--a);flex:none}
+@media(max-width:480px){.barre-at>b{display:none}}
+.porte.choisir label,.porte.choisir input,.porte.choisir #porteOk,.porte.choisir .ind{display:none}
+.porte .choix[hidden]{display:none}
+.porte .choix .q{font:400 27px/1.1 "IM Fell English",Georgia,serif;color:#2b2a22;margin:18px 0 0}
+.porte .moi-btns{display:grid;gap:9px;margin-top:14px}
+.porte .moi-btns button{margin:0;background:var(--p);color:#2b2a22;border:1px solid #2b2a22;font-size:19px;padding:12px}
+.porte .moi-btns button:hover,.porte .moi-btns button:focus-visible{outline:3px solid #f2c94c;outline-offset:2px}
 
 footer{font-size:15px;color:var(--doux)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
@@ -399,14 +413,15 @@ body.ferme.demande .verrou{display:grid}
     <p class="ind" id="porteIndice" hidden></p>
     <button type="submit" id="porteOk">Ouvrir</button>
     <p class="err" id="porteErr" role="alert"></p>
+    <div class="choix" id="choixMoi" hidden><p class="q">Qui es-tu ?</p><p>Tu verras tes jours et tes pochettes.</p><div class="moi-btns" id="moiBtns"></div></div>
   </form>
 </div>
-<div class="barre-at" id="barreAt" hidden><b>Atelier</b><nav aria-label="Atelier"><a href="#atelier">Écrire</a><a href="#scene">Voir la pochette</a></nav></div>
+<div class="barre-at" id="barreAt" hidden><b>Atelier</b><button type="button" class="moi" id="moiBtn" title="Changer de personne" hidden></button><nav aria-label="Atelier"><a href="#atelier">Écrire</a><a href="#scene">Voir la pochette</a></nav></div>
 <header class="band tete">
   <div class="wrap">
     <h1 id="titre" class="logo">Lidie <em>Master</em></h1>
     <div class="filet" id="filet" aria-hidden="true"></div>
-    <p id="sous">Une pochette à déchirer chaque jour, du samedi 19 décembre au vendredi 22 janvier. Zo, Nat et Aly la préparent à tour de rôle, avec des mots, des dessins et des photos.</p>
+    <p id="sous">Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.</p>
     <div class="compte" id="compte"></div>
   </div>
 </header>
@@ -995,7 +1010,7 @@ async function ouvrirVerrou(){
     };
   });
 }
-$('oubli').onclick=()=>{if(ATELIER)store.set(CLE_AT,'');else poserCookie('',0);location.reload()};
+$('oubli').onclick=()=>{if(ATELIER){store.set(CLE_AT,'');store.set(PREF+'moi','')}else poserCookie('',0);location.reload()};
 function normCfg(d){d=d&&typeof d==='object'?d:{};const a=Array.isArray(d.auteurs)?d.auteurs.map(x=>String(x||'').slice(0,24)):[];return {prenom:typeof d.prenom==='string'?d.prenom.slice(0,30):DEF.prenom,titre:typeof d.titre==='string'&&d.titre.trim()?d.titre.slice(0,40):DEF.titre,debut:pd(d.debut)?d.debut:DEF.debut,fin:pd(d.fin)?d.fin:DEF.fin,essai:d.essai===''?'':pd(d.essai)?d.essai:DEF.essai,auteurs:[0,1,2].map(i=>a[i]||DEF.auteurs[i]),prenoms:[0,1,2].map(i=>Array.isArray(d.prenoms)&&typeof d.prenoms[i]==='string'?d.prenoms[i].trim().slice(0,24):''),atelier:typeof d.atelier==='string'&&/^https:\/\/script\.google\.com\/[\w\/.-]+$/.test(d.atelier)?d.atelier:''}}
 const sn=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 function parNom(v){const t=sn(v);if(t.length<3)return '';const e=ESPECES.find(e=>sn(e.nom)===t||e.k===t)||ESPECES.find(e=>t.startsWith(sn(e.nom))||sn(e.nom).startsWith(t));return e?e.k:''}
@@ -1078,6 +1093,10 @@ const papier=j=>PAPIERS[idx(j)%PAPIERS.length];
 const nomAut=i=>cfg.auteurs[i]||('Auteur·e '+(i+1));
 /* Dans l'atelier : vos vrais prénoms (reglages.json, « prenoms ») ; les cartes et le site de Lidie gardent les surnoms. */
 const vraiNom=i=>ATELIER&&cfg.prenoms[i]||nomAut(i);
+/* Atelier : chacune choisit qui elle est et ne voit que sa partie (ses jours, et ses cartes dans la pochette d'essai). */
+let jeSuis=-1;
+const vis=c=>jeSuis<0||(estEssai(c.jour)?c.auteur===jeSuis:personne(c.jour)===jeSuis);
+const mien=j=>jeSuis<0||personne(j)===jeSuis;
 const deVrai=a=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(vraiNom(a))?'d’':'de ')+vraiNom(a);
 const encre=i=>i>=0?ENCRES[i]:'#2f6b45';
 const qui=i=>i>=0?nomAut(i):'Le carnet';
@@ -1108,7 +1127,7 @@ const rangP=c=>c.ordre>0?c.ordre:legLibre(c)?2e4:1e4;
 const parOrdre=(a,b)=>(rangP(a)-rangP(b))||(a.cree-b.cree)||(String(a.id)<String(b.id)?-1:1);
 const enDernier=l=>l.filter(c=>!legLibre(c)).concat(l.filter(legLibre));
 function cartesDu(j,ap){
-  const l=toutes().filter(c=>c.jour===j&&(!c.exemple||peutEcrire)&&(!ap||c.id!==ap.sauf)).concat(ap?[ap.carte]:[]).sort(parOrdre);
+  const l=toutes().filter(c=>c.jour===j&&(!c.exemple||peutEcrire)&&(!ap||c.id!==ap.sauf)&&vis(c)).concat(ap?[ap.carte]:[]).sort(parOrdre);
   const fin=x=>imposer(enDernier(x),j);
   if(estEssai(j))return fin(cartesEssai().concat(l));
   if(l.length)return fin(l);
@@ -1385,7 +1404,7 @@ function bloc(v,s){return '<div><b>'+v+'</b><span>'+esc(s)+'</span></div>'}
 function rendreTete(){
   const l=jours(),t=auj(),n=l.length;
   poserTitre(cfg.titre||(cfg.prenom?'Les pochettes de '+cfg.prenom:'Une pochette par jour'));
-  $('sous').textContent='Une pochette à déchirer chaque jour, du '+lib(l[0])+' au '+lib(l[n-1])+'. '+et(cfg.auteurs)+' la préparent à tour de rôle, avec des mots, des dessins et des photos.';
+  $('sous').textContent='Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.';
   let h;
   if(t<l[0]){const r=entre(t,l[0]);h=bloc(r,r>1?'jours avant la première pochette':'jour avant la première pochette')+bloc(n,'pochettes en tout')}
   else if(t>l[n-1])h=bloc(n,'pochettes, toutes ouvertes à présent');
@@ -1456,6 +1475,7 @@ function majJoursForm(v,garder){
 /* Toucher un jour : le formulaire, la liste et l'aperçu de la pochette passent à ce jour (et à la personne de ce jour). */
 function choisirJour(j){
   if(!j)return;
+  if(!estEssai(j)&&!mien(j))return;
   if(filtre!==j)msgOrdre='';
   filtre=j;const a=personne(j);
   if(a>=0&&$('fAuteur').value!==String(a)){$('fAuteur').value=String(a);store.set(PREF+'auteur2',String(a))}
@@ -1470,25 +1490,26 @@ function rendreAtelier(){
     cleSel=cle;
     const fa=$('fAuteur'),va=fa.value||String(store.get(PREF+'auteur2','2'));
     fa.innerHTML=[0,1,2].map(i=>'<option value="'+i+'">'+esc(vraiNom(i))+'</option>').join('');
-    fa.value=['0','1','2'].includes(va)?va:'2';
+    fa.value=jeSuis>=0?String(jeSuis):['0','1','2'].includes(va)?va:'2';
     majJoursForm($('fJour').value||filtre||'');
   }
   if(!$('reglages').contains(document.activeElement)){
     $('rPrenom').value=cfg.prenom;$('rDebut').value=cfg.debut;$('rFin').value=cfg.fin;
     [0,1,2].forEach(i=>$('rA'+i).value=cfg.auteurs[i]);
   }
-  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple),par={};
+  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple&&vis(c)),par={},miens=l.filter(mien),ta=jeSuis>=0;
   vraies.forEach(c=>(par[c.jour]=par[c.jour]||[]).push(c));
-  const vides=l.filter(j=>!par[j]).length;
-  $('lResume').textContent=cartesDb==null?'Chargement des cartes…':pl(vraies.length,'carte')+' prévue'+(vraies.length>1?'s':'')+' sur '+l.length+' jours. '+(vides?(vides>1?vides+' jours encore vides':'1 jour encore vide')+' : une note de terrain s’affichera à la place. Touche un jour pour le remplir.':'Chaque jour a au moins une carte.');
+  const vides=miens.filter(j=>!par[j]).length;
+  $('lResume').textContent=cartesDb==null?'Chargement des cartes…':pl(vraies.length,'carte')+' prévue'+(vraies.length>1?'s':'')+' sur '+(ta?'tes ':'')+miens.length+' jours. '+(vides?(vides>1?vides+' jours encore vides':'1 jour encore vide')+' : une note de terrain s’affichera à la place. Touche '+(ta?'un de tes jours':'un jour')+' pour le remplir.':ta?'Chacun de tes jours a au moins une carte.':'Chaque jour a au moins une carte.');
   const t0=auj();
-  $('remp').innerHTML=l.map((j,k)=>{const c=par[j]||[],d=pd(j),dots=[0,1,2].filter(a=>c.some(x=>x.auteur===a)).map(a=>'<b style="--a:'+ENCRES[a]+'"></b>').join('');
+  $('remp').innerHTML=l.map((j,k)=>{if(!mien(j)){const d=pd(j);return '<button type="button" class="autre" disabled tabindex="-1" aria-hidden="true">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i></i></button>'}
+    const c=par[j]||[],d=pd(j),dots=[0,1,2].filter(a=>c.some(x=>x.auteur===a)).map(a=>'<b style="--a:'+ENCRES[a]+'"></b>').join('');
     return '<button type="button" data-j="'+j+'" class="'+(c.length?'plein':'')+(j===filtre?' choisi':'')+(j<t0?' passe':'')+'" style="--p:'+SACHETS[personne(j)]+'" title="'+esc(lib(j))+' · '+esc(vraiNom(personne(j)))+(j<t0?' · passé':'')+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+pl(c.length,'carte')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+dots+'</i></button>'}).join('');
-  $('remp').querySelectorAll('button').forEach(b=>b.onclick=()=>choisirJour(b.dataset.j));
-  const vue=(filtre?tout.filter(c=>c.jour===filtre):tout).slice().sort((a,b)=>a.jour<b.jour?-1:a.jour>b.jour?1:parOrdre(a,b));
+  $('remp').querySelectorAll('button[data-j]').forEach(b=>b.onclick=()=>choisirJour(b.dataset.j));
+  const vue=(filtre?tout.filter(c=>c.jour===filtre):tout).filter(vis).sort((a,b)=>a.jour<b.jour?-1:a.jour>b.jour?1:parOrdre(a,b));
   const mob=filtre?mobiles(filtre):[],ids=mob.map(c=>c.id);
   const fleches=c=>{const k=ids.indexOf(c.id);return k<0||mob.length<2?'':'<span class="fl"><button type="button" data-m="'+esc(c.id)+'" data-v="-1" title="Plus tôt dans la pochette" aria-label="Monter"'+(k===0||rangement?' disabled':'')+'>↑</button><button type="button" data-m="'+esc(c.id)+'" data-v="1" title="Plus tard dans la pochette" aria-label="Descendre"'+(k===mob.length-1||rangement?' disabled':'')+'>↓</button></span>'};
-  $('lTitre').textContent=filtre?'Cartes du '+court(filtre):'Toutes les cartes';
+  $('lTitre').textContent=filtre?'Cartes du '+court(filtre):ta?'Toutes tes cartes':'Toutes les cartes';
   $('lTout').hidden=!filtre;
   const jv=filtre||$('fJour').value;
   $('lVoir').textContent=jv?(estEssai(jv)?'Voir la pochette d’essai':'Voir la pochette du '+court(jv)):'Voir la pochette';
@@ -1506,7 +1527,7 @@ $('lTout').onclick=()=>{filtre=null;msgOrdre='';rendreAtelier()};
 /* Changer l'ordre des cartes d'une pochette : ses cartes sont renumérotées 1, 2, 3… dans le nouvel ordre
    (gardé dans la colonne « Données atelier » de la feuille, puis suivi par le site de Lidie). */
 let rangement=false,msgOrdre='';
-const mobiles=j=>(cartesDb||[]).filter(c=>c.jour===j&&!c.exemple&&!c.souci&&!/^ligne-/.test(c.id)).sort(parOrdre);
+const mobiles=j=>(cartesDb||[]).filter(c=>c.jour===j&&!c.exemple&&!c.souci&&!/^ligne-/.test(c.id)&&vis(c)).sort(parOrdre);
 async function deplacer(id,s){
   if(rangement)return;
   const c0=(cartesDb||[]).find(c=>c.id===id);if(!c0)return;
@@ -1546,7 +1567,9 @@ function viderForm(){
   enEdition=null;img=null;
   ['fNom','fLatin','fTexte','fImage','fMus'].forEach(i=>$(i).value='');$('fMotif').value='';$('fRare').value='commune';
   clearTimeout(musMinuteur);musForm=null;musLien='';majMusAide();
-  $('fTitre').textContent='Ajouter une carte';$('fOk').textContent='Ajouter la carte';$('fAnnule').hidden=true;apercuForm();
+  $('fTitre').textContent='Ajouter une carte';$('fOk').textContent='Ajouter la carte';$('fAnnule').hidden=true;
+  if(jeSuis>=0&&$('fAuteur').value!==String(jeSuis)){$('fAuteur').value=String(jeSuis);majJoursForm()}
+  apercuForm();
 }
 async function supprimer(id,b){
   if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr·e ?';setTimeout(()=>{b.dataset.ok='';b.textContent='Supprimer'},3000);return}
@@ -1712,7 +1735,7 @@ async function ouvrirAtelier(){
   const essayerCode=async(code,auto)=>{
     try{
       const r=await FEUILLE.appel({action:'lire'},code);
-      if(r&&r.ok){FEUILLE.code=code;store.set(CLE_AT,code);finAtelier(r.cartes);return true}
+      if(r&&r.ok){FEUILLE.code=code;store.set(CLE_AT,code);jeSuis=moiGarde();if(jeSuis>=0)finAtelier(r.cartes);else demanderMoi(()=>finAtelier(r.cartes));return true}
       if(r&&r.erreur==='code'){if(auto)store.set(CLE_AT,'');else err.textContent='Ce n’est pas le bon code.';return false}
       err.textContent=r&&r.erreur==='reglage'?'Le script de la feuille n’a pas encore de code : change la ligne CODE, puis déploie une nouvelle version.':'La feuille Google a répondu « '+String(r&&r.message||'erreur').slice(0,140)+' ».';
       return false;
@@ -1736,8 +1759,34 @@ async function ouvrirAtelier(){
     if(!bon){f.classList.remove('secoue');void f.offsetWidth;f.classList.add('secoue');champ.select()}
   };
 }
+const moiGarde=()=>{const v=String(store.get(PREF+'moi',''));return ['0','1','2'].includes(v)?+v:-1};
+function demanderMoi(suite){
+  const f=$('porte');
+  document.body.classList.add('ferme','demande');
+  f.classList.add('choisir');$('choixMoi').hidden=false;$('porteErr').textContent='';
+  $('moiBtns').innerHTML=[0,1,2].map(i=>'<button type="button" data-moi="'+i+'" style="--p:'+SACHETS[i]+'">'+esc(vraiNom(i))+'</button>').join('');
+  $('moiBtns').querySelectorAll('button').forEach(b=>b.onclick=()=>{
+    jeSuis=+b.dataset.moi;store.set(PREF+'moi',String(jeSuis));store.set(PREF+'auteur2',String(jeSuis));
+    f.classList.remove('choisir');$('choixMoi').hidden=true;
+    suite();
+  });
+  setTimeout(()=>{const b=$('moiBtns').querySelector('button[data-moi="'+Math.max(0,jeSuis)+'"]');if(b)b.focus()},60);
+}
+function majMoi(){
+  document.body.classList.toggle('moi-fixe',jeSuis>=0);
+  const b=$('moiBtn');b.hidden=jeSuis<0;
+  b.innerHTML=jeSuis<0?'':'<i style="--a:'+SACHETS[jeSuis]+'"></i>'+esc(vraiNom(jeSuis));
+  b.setAttribute('aria-label',jeSuis<0?'':'Tu es '+vraiNom(jeSuis)+'. Changer de personne');
+}
+/* Le bouton à son nom, en haut : changer de personne (sans retaper le code). */
+$('moiBtn').onclick=()=>demanderMoi(()=>{
+  document.body.classList.remove('ferme','demande');
+  filtre=null;msgOrdre='';cleSel='';viderForm();majMoi();rendreAtelier();
+  const j=$('fJour').value;if(j&&sel!==j){sel=j;pile=null}
+  toutRendre();scrollTo(0,0);
+});
 function finAtelier(rows){
-  modeFeuille=true;peutEcrire=true;apercu=true;
+  modeFeuille=true;peutEcrire=true;apercu=true;majMoi();
   document.body.classList.remove('ferme','demande');document.body.classList.add('mode-atelier');
   document.querySelector('header.tete').after($('atelier'));
   $('barreAt').hidden=false;
