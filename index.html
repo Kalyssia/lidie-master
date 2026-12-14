@@ -37,6 +37,10 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .tete{padding-bottom:12px}
 .tete .wrap{display:flex;flex-direction:column;align-items:center;text-align:center}
 .tete p{color:var(--doux);margin:14px auto 0;font-size:17px;max-width:56ch}
+.tete .voeu{color:inherit;margin-top:12px;font:italic 400 21px/1.3 "IM Fell English",Georgia,serif;text-wrap:balance}
+.tete .voeu .emo{white-space:nowrap;font-style:normal}
+.tete .voeu .sig{display:block;margin-top:2px;font-size:17px;color:var(--doux)}
+body.mode-atelier .voeu{display:none}
 /* Titre centré, façon couverture de carnet de terrain */
 .logo{font-size:clamp(50px,12vw,108px);line-height:1;margin:0;color:var(--papier);letter-spacing:.005em}
 .logo em{font-style:italic;color:var(--pollen)}
@@ -422,6 +426,7 @@ body.ferme.demande .verrou{display:grid}
     <h1 id="titre" class="logo">Lidie <em>Master</em></h1>
     <div class="filet" id="filet" aria-hidden="true"></div>
     <p id="sous">Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.</p>
+    <p class="voeu" id="voeu">On te souhaite une bonne session <span class="emo">🪲 🔋 🕯️</span><span class="sig">Aly, Nat et Zo</span></p>
     <div class="compte" id="compte"></div>
   </div>
 </header>
