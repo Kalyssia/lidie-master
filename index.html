@@ -127,7 +127,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .fixe .fiche,.fixe .c3d.eclat .fiche{animation:none}
 .fiche .ex{position:absolute;z-index:2;left:.8em;top:.8em;background:#2b2a22;color:#fff;font-size:13px;padding:1px 8px;border-radius:4px}
 /* Cartes disque : une musique Spotify (pochette en vignette + vinyle dessiné) */
-.fiche.disque .planche{flex-basis:33%;background:#efe6d3;container-type:size;overflow:hidden;margin-bottom:.45em}
+.fiche.disque .planche{flex-basis:40%;background:#efe6d3;background:radial-gradient(130% 110% at 68% 42%,color-mix(in srgb,var(--a) 17%,#f8f1e2),#ebe1cb 78%);container-type:size;overflow:hidden;margin-bottom:.5em}
 .platine{position:absolute;inset:0}
 .platine .pochette{position:absolute;z-index:2;height:80cqh;aspect-ratio:1;top:10cqh;left:calc(50cqw - 64cqh);border-radius:2px;background:#cdb48a;box-shadow:0 3px 8px -3px #000a,0 0 0 1px #2b2a2238;transform:rotate(-3deg);overflow:hidden}
 .platine .pochette img{width:100%;height:100%;object-fit:cover;display:block}
@@ -139,32 +139,40 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .vinyle svg,.fiche .planche .vinyle svg{display:block;width:100%;height:100%}
 .ecoute .platine .vinyle{transform:translateX(26cqh)}
 .ecoute .vinyle svg,.lecteur .vinyle svg{animation:tourne 2.4s linear infinite}
+.platine .bras{position:absolute;z-index:3;height:84cqh;aspect-ratio:2/5;top:5cqh;right:4cqh;transform-origin:70% 10%;transition:transform .8s cubic-bezier(.3,1.25,.5,1)}
+.platine .bras svg{display:block;width:100%;height:100%}
+.ecoute .platine .bras{transform:rotate(24deg);transition-delay:.3s}
 @keyframes tourne{to{transform:rotate(360deg)}}
-.dq{display:grid;grid-template-columns:minmax(0,1fr);gap:.35em;align-items:center;margin:0 0 .4em}
-.dq.petit{grid-template-columns:2.7em minmax(0,1fr);column-gap:.55em;margin:.5em 0 0;padding-top:.45em;border-top:1px dashed #2b2a2233}
-.dq.petit .vinyle{grid-row:span 2;width:2.7em;height:2.7em}
+.dq{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:.6em;align-items:center;margin:0 0 .45em;padding:0 .1em .45em;border-bottom:1px dashed #2b2a2233}
+.dq.petit{grid-template-columns:2.6em minmax(0,1fr) auto;margin:.45em 0 0;padding:.45em .1em 0;border-bottom:0;border-top:1px dashed #2b2a2233}
+.dq.petit .vinyle{width:2.6em;height:2.6em}
 .dq-t{min-width:0;line-height:1.2}
-.dq-t b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:1.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dq-t span{display:block;font-size:max(12px,.82em);color:#5b5a4e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.dq-b{display:flex;flex-wrap:wrap;gap:.4em}
-.dq .bt{min-height:2.15em}
+.dq-t b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:1.12em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dq-t .l2{display:flex;align-items:baseline;gap:.45em;min-width:0;margin-top:.12em;font-size:max(12px,.76em);color:#5b5a4e;letter-spacing:.05em}
+.dq-t .art{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-transform:uppercase}
+.dq .sp{flex:none;color:#2b2a22;font-weight:700;letter-spacing:0;text-decoration:underline dotted var(--a);text-decoration-thickness:2px;text-underline-offset:.22em;padding:.4em 0;margin:-.4em 0}
+.jouer{position:relative;width:2.6em;height:2.6em;border-radius:50%;border:0;background:#2b2a22;box-shadow:0 .15em .35em -.05em #0006,inset 0 0 0 .15em #ffffff2e;cursor:pointer;display:grid;place-items:center;transition:background .3s;-webkit-tap-highlight-color:transparent}
+.jouer i{width:0;height:0;border-style:solid;border-width:.42em 0 .42em .7em;border-color:transparent transparent transparent #fdfcf6;margin-left:.16em}
+.ecoute .jouer{background:var(--a)}
+.ecoute .jouer i{width:.68em;height:.68em;border:0;background:#fff;border-radius:2px;margin:0}
+.ecoute .jouer::after{content:"";position:absolute;inset:-.22em;border-radius:50%;border:2px solid var(--a);opacity:.55;animation:onde 1.6s ease-out infinite}
+@keyframes onde{to{transform:scale(1.35);opacity:0}}
+.jouer:focus-visible,.dq .sp:focus-visible{outline:2px solid #2f6b45;outline-offset:3px}
 .fiche.image.mus .planche{flex-basis:38%}
 body.joue{padding-bottom:236px}
 .joue .zoom{padding-bottom:250px}
 .bt{display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:2.35em;padding:0 .85em;border-radius:999px;border:1px solid #2b2a2245;background:#fff;color:#2b2a22;font:600 max(12px,.8em)/1 Karla,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.bt.plein{background:#2b2a22;border-color:#2b2a22;color:#fdfcf6}
 .bt:hover{filter:brightness(1.1)}
 .bt:focus-visible{outline:2px solid #2f6b45;outline-offset:2px}
-.ecoute .bt.plein{background:var(--a);border-color:var(--a)}
 .mi{position:relative}
 .mi .pl.pl-dq{position:relative;background:#1f1d19}
 .mi .pl.pl-dq svg{width:80%;height:auto}
 .mi .pl.pl-dq img{position:absolute;inset:0}
 .mi .pl.pl-dq.sans img{display:none}
 .mus-b{position:absolute;z-index:1;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:#2b2a22;color:#fdfcf6;font:700 13px/22px Karla,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 4px #0005}
-.lecteur{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(520px,calc(100vw - 20px));background:#fdfcf6;color:#2b2a22;border-radius:14px;box-shadow:0 18px 44px -10px #000d,0 0 0 1px #2b2a2226;padding:10px 12px;animation:monte .35s cubic-bezier(.2,.9,.3,1)}
+.lecteur{--a:#2f6b45;position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(520px,calc(100vw - 20px));background:#fdfcf6;color:#2b2a22;border-radius:14px;box-shadow:0 18px 44px -10px #000d,0 0 0 1px #2b2a2226;padding:10px 12px;animation:monte .35s cubic-bezier(.2,.9,.3,1)}
 .lecteur[hidden]{display:none}
-.lecteur .lh{display:flex;align-items:center;gap:10px;margin-bottom:8px;--a:#2f6b45}
+.lecteur .lh{display:flex;align-items:center;gap:10px;margin-bottom:8px}
 .lecteur .lh .vinyle{width:34px;height:34px;flex:none}
 .lecteur .t{flex:1;min-width:0}
 .lecteur .t b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:18px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -927,34 +935,40 @@ const VINYLE=S('<circle cx="50" cy="50" r="48.5" fill="#1f1d19" stroke="'+K+'" s
   '<path d="M50 8a42 42 0 0 1 36 20.5" fill="none" stroke="#ffffff42" stroke-width="2.6"/><path d="M50 92a42 42 0 0 1-36-20.5" fill="none" stroke="#ffffff26" stroke-width="2.6"/>'+
   '<circle cx="50" cy="50" r="16.5" style="fill:var(--a,#e5690c)" stroke="#0000002e" stroke-width="1"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fdfcf680" stroke-width=".8" stroke-dasharray="2 2.4"/><circle cx="50" cy="50" r="2.6" fill="#fdfcf6"/>');
 let lecteurDe='';
+/* « Here Comes The Sun - Remastered 2009 » devient « Here Comes The Sun » sur la carte. */
+const titreAffiche=t=>String(t||'').replace(/\s+-\s+(\d{4}\s+)?(remaster(ed|isé|isée)?|digital remaster|single version|radio edit|mono|stereo|\d{4} mix)(\s+(version|\d{4}))*$/i,'').replace(/\s*[([](\d{4}\s+)?remaster(ed)?(\s+\d{4})?(\s+version)?[)\]]$/i,'').trim();
+const BRAS='<svg viewBox="0 0 40 100" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round"><rect x="24.5" y="0.8" width="7" height="5.2" rx="1.2" fill="#8d877a" stroke="'+K+'" stroke-width="1.1"/>'+
+  '<path d="M28 10 L26.2 66 Q25.8 74 19.5 80.5" fill="none" stroke="'+K+'" stroke-width="4.4"/><path d="M28 10 L26.2 66 Q25.8 74 19.5 80.5" fill="none" stroke="#d8d1bf" stroke-width="2.2"/>'+
+  '<circle cx="28" cy="10" r="7.2" fill="#e4ddcc" stroke="'+K+'" stroke-width="1.3"/><circle cx="28" cy="10" r="2.6" fill="#8d877a"/>'+
+  '<path d="M13.2 77.6 L23.4 81 L20.8 90.4 L10.6 87 Z" fill="#efe9da" stroke="'+K+'" stroke-width="1.2"/><path d="M15 88.4 L14.2 91.6" stroke="'+K+'" stroke-width="1.2"/></svg>';
 const imgPochette=m=>m.pochette?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(m.pochette)+'">':'';
-function platineHTML(m){return '<div class="platine"><span class="vinyle">'+VINYLE+'</span><span class="pochette'+(m.pochette?'':' sans')+'">'+imgPochette(m)+'</span></div>'}
+function platineHTML(m){return '<div class="platine"><span class="vinyle">'+VINYLE+'</span><span class="pochette'+(m.pochette?'':' sans')+'">'+imgPochette(m)+'</span><span class="bras">'+BRAS+'</span></div>'}
 function dqHTML(m,petit){
-  const t=m.titre||'Une musique',a=m.artiste,k=cleMus(m);
+  const t=titreAffiche(m.titre)||'Une musique',a=m.artiste,k=cleMus(m);
   return '<div class="dq'+(petit?' petit':'')+'" data-mus="'+k+'">'+(petit?'<span class="vinyle">'+VINYLE+'</span>':'')+
-    '<div class="dq-t"><b>'+esc(t)+'</b>'+(a?'<span>'+esc(a)+'</span>':'')+'</div>'+
-    '<div class="dq-b"><button type="button" class="bt plein" data-ecoute="'+k+'" aria-label="Écouter un extrait de '+esc(t)+'">▶ Extrait</button><a class="bt" href="https://open.spotify.com/'+k+'" target="_blank" rel="noopener" aria-label="Ouvrir '+esc(t)+' dans Spotify">Spotify ↗</a></div></div>';
+    '<div class="dq-t"><b>'+esc(t)+'</b><span class="l2">'+(a?'<span class="art">'+esc(a)+'</span>':'')+'<a class="sp" href="https://open.spotify.com/'+k+'" target="_blank" rel="noopener" aria-label="Ouvrir '+esc(t)+' dans Spotify">Spotify ↗</a></span></div>'+
+    '<button type="button" class="jouer" data-ecoute="'+k+'" aria-pressed="'+(lecteurDe===k)+'" aria-label="Écouter un extrait de '+esc(t)+'"><i></i></button></div>';
 }
 function ouvrirLecteur(dq){
   const k=(dq&&dq.dataset.mus)||'',[type,id]=k.split('/');
   if(!normMus({type,id}))return;
   const L=$('lecteur');
   if(lecteurDe===k&&!L.hidden)return;
-  const t=(dq.querySelector('.dq-t b')||{}).textContent||'Une musique',a=(dq.querySelector('.dq-t span')||{}).textContent||'';
-  lecteurDe=k;
+  const t=(dq.querySelector('.dq-t b')||{}).textContent||'Une musique',a=(dq.querySelector('.dq-t .art')||{}).textContent||'';
+  lecteurDe=k;L.style.setProperty('--a',getComputedStyle(dq).getPropertyValue('--a').trim()||'#2f6b45');
   L.innerHTML='<div class="lh"><span class="vinyle">'+VINYLE+'</span><div class="t"><b>'+esc(t)+'</b>'+(a?'<span>'+esc(a)+'</span>':'')+'</div><button type="button" class="bt" id="lectFermer">Fermer</button></div>'+
     '<iframe title="Lecteur Spotify : '+esc(t)+'" src="https://open.spotify.com/embed/'+k+'?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>'+
     '<p class="ln">Ici, Spotify ne joue parfois qu’un extrait de 30 secondes. Pour la chanson entière : <a href="https://open.spotify.com/'+k+'" target="_blank" rel="noopener">ouvrir dans Spotify</a>.</p>';
   L.hidden=false;document.body.classList.add('joue');$('lectFermer').onclick=fermerLecteur;marquerEcoute();
 }
 function fermerLecteur(){const L=$('lecteur');if(L.hidden)return;L.hidden=true;L.innerHTML='';lecteurDe='';document.body.classList.remove('joue');marquerEcoute()}
-function marquerEcoute(){document.querySelectorAll('.fiche').forEach(f=>{const d=f.querySelector('.dq');f.classList.toggle('ecoute',!!(d&&lecteurDe&&d.dataset.mus===lecteurDe))})}
+function marquerEcoute(){document.querySelectorAll('.fiche').forEach(f=>{const d=f.querySelector('.dq'),on=!!(d&&lecteurDe&&d.dataset.mus===lecteurDe);f.classList.toggle('ecoute',on);const b=f.querySelector('.jouer');if(b)b.setAttribute('aria-pressed',on)})}
 /* Les boutons d'une carte ne la retournent pas, ne l'agrandissent pas et ne font pas passer à la suivante. */
 document.addEventListener('click',e=>{
-  const b=e.target.closest&&e.target.closest('.dq .bt');if(!b)return;
+  const b=e.target.closest&&e.target.closest('.dq .jouer,.dq .sp');if(!b)return;
   const c3=b.closest('.c3d');if(c3&&!c3.classList.contains('face'))return;
   e.stopPropagation();
-  if(b.dataset.ecoute){e.preventDefault();ouvrirLecteur(b.closest('.dq'))}
+  if(b.dataset.ecoute){e.preventDefault();if(lecteurDe===b.dataset.ecoute&&!$('lecteur').hidden)fermerLecteur();else ouvrirLecteur(b.closest('.dq'))}
 },true);
 document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const p=im.closest('.pochette,.pl-dq');if(p)p.classList.add('sans')},true);
 
@@ -977,7 +991,7 @@ function cartesEssai(){const d=cfg.essai;return [
  {id:'essai-1',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Un petit mot',latin:'Verbum breve',texte:'Exemple de carte avec seulement du texte. Quelques lignes suffisent ; si c’est plus long, le texte défile dans la carte. Les vraies pochettes s’ouvriront à partir du '+lib(cfg.debut)+'.',motif:'',image:'',cree:-3},
  {id:'essai-2',jour:d,auteur:1,type:'photo',rarete:'rare',titre:'Un dessin',latin:'Pictura rara',texte:'Exemple avec un dessin pris en photo. L’image est facultative, sur n’importe quelle carte. Les rares ont des reflets nacrés : bouge la souris ou ton doigt dessus.',motif:'',image:'exemples/dessin.jpg',ratio:1.3333,cree:-2},
  {id:'essai-3',jour:d,auteur:2,type:'photo',rarete:'tres-rare',titre:'Une photo',latin:'Imago aurea',texte:'Exemple avec une photo. Les très rares ont un bord doré et des paillettes : à garder pour les grands jours.',motif:'',image:'exemples/photo.jpg',ratio:1.3333,cree:-1},
- {id:'essai-4',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Une musique',latin:'Carmen solare',texte:'Exemple avec une musique Spotify. Touche « Extrait » pour l’écouter ici, ou « Spotify » pour l’ouvrir dans l’appli.',motif:'',image:'',musique:{type:'track',id:'6dGnYIeXmHdcikdzNNDMm2',titre:'Here Comes The Sun - Remastered 2009',artiste:'The Beatles',pochette:'https://i.scdn.co/image/ab67616d0000b273dc30583ba717007b00cceb25'},cree:-.5}]}
+ {id:'essai-4',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Une musique',latin:'Carmen solare',texte:'Exemple avec une musique Spotify. Touche ▶ pour l’écouter ici, ou « Spotify » pour l’ouvrir dans l’appli.',motif:'',image:'',musique:{type:'track',id:'6dGnYIeXmHdcikdzNNDMm2',titre:'Here Comes The Sun - Remastered 2009',artiste:'The Beatles',pochette:'https://i.scdn.co/image/ab67616d0000b273dc30583ba717007b00cceb25'},cree:-.5}]}
 const dispo=j=>(apercu&&peutEcrire)||j<=auj();
 const idx=j=>Math.max(0,jours().indexOf(j));
 const spec=j=>estEssai(j)?ESSAI:SPEC[idx(j)%SPEC.length];
@@ -1109,7 +1123,7 @@ function rendrePile(){
 function textesPile(){
   const {liste,i,face}=pile,apres=liste.length-i-1,r=liste[i].rarete;
   $('indice').classList.toggle('brille',r!=='commune');
-  $('indice').textContent=face?(apres?'Touche pour la suivante':'Touche pour ranger tes cartes'):r==='tres-rare'?'Celle-ci brille très fort… Touche pour la retourner':r==='rare'?'Celle-ci brille un peu… Touche pour la retourner':'Touche la carte pour la retourner';
+  $('indice').textContent=face?(liste[i].musique?'Touche ▶ pour l’écouter, ailleurs pour '+(apres?'la suivante':'ranger tes cartes'):apres?'Touche pour la suivante':'Touche pour ranger tes cartes'):r==='tres-rare'?'Celle-ci brille très fort… Touche pour la retourner':r==='rare'?'Celle-ci brille un peu… Touche pour la retourner':'Touche la carte pour la retourner';
   $('iTexte').textContent=(face&&r!=='commune'?(r==='rare'?'Une carte rare ! ':'Une carte très rare ! '):'')+(face?(apres?'Encore '+pl(apres,'carte')+' après celle-ci.':'C’était la dernière. Elles vont toutes dans ta collection.'):(i?'Retourne la suivante.':'Retourne tes cartes une par une.'));
   $('iDe').innerHTML=puces(liste);$('iActions').innerHTML='';
 }
