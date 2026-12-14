@@ -208,8 +208,9 @@ def main():
     if os.path.isdir(SORTIE):
         shutil.rmtree(SORTIE)
     os.makedirs(os.path.join(SORTIE, 'images'))
-    if os.path.isdir(os.path.join(ICI, 'exemples')):  # images des cartes d'exemple de la pochette d'essai
-        shutil.copytree(os.path.join(ICI, 'exemples'), os.path.join(SORTIE, 'exemples'))
+    for dossier in ('exemples', 'icones'):  # images des cartes d'exemple, icônes de l'onglet et de l'écran d'accueil
+        if os.path.isdir(os.path.join(ICI, dossier)):
+            shutil.copytree(os.path.join(ICI, dossier), os.path.join(SORTIE, dossier))
     cartes, attente, nphotos, soucis = [], 0, 0, 0
     url = os.environ.get('FORMULAIRE_CSV', '').strip()
     if not url:

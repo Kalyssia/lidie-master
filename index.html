@@ -5,7 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Lidie Master</title>
-<meta name="claude:search" content="Calendrier en ligne où l'on déchire chaque jour une pochette en papier kraft pour découvrir des cartes façon fiches de naturaliste : petits mots manuscrits, dessins et photos. Les jours se débloquent un à un et les cartes ouvertes rejoignent une collection. Illustrations de plantes et d'animaux, ambiance herbier et carnet de terrain, avec un atelier pour que les auteur·es ajoutent les cartes. Ressemble à l'ouverture d'un paquet de cartes à collectionner, version calendrier de l'avent.">
+<link rel="icon" href="icones/favicon.ico" sizes="32x32">
+<link rel="icon" href="icones/trefle.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
+<meta name="claude:search" content="Calendrier en ligne où l'on déchire chaque jour une pochette colorée pour découvrir des cartes façon fiches de naturaliste : petits mots manuscrits, dessins et photos. Les jours se débloquent un à un et les cartes ouvertes rejoignent une collection. Illustrations de plantes et d'animaux, ambiance herbier et carnet de terrain, avec un atelier pour que les auteur·es ajoutent les cartes. Ressemble à l'ouverture d'un paquet de cartes à collectionner, version calendrier de l'avent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Kalam:wght@400;700&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
@@ -60,7 +63,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 /* Pochette */
 .sachet{--p:0;position:relative;width:min(272px,68vw);aspect-ratio:5/8;user-select:none;-webkit-user-select:none}
 .sachet .rabat,.sachet .corps{position:absolute;left:0;right:0;background-color:var(--sp);background-image:radial-gradient(#0000001c .8px,transparent 1.3px),radial-gradient(#ffffff26 .8px,transparent 1.3px),linear-gradient(160deg,#ffffff2a,#ffffff00 55%,#0000001a);background-size:7px 9px,11px 7px,100% 100%;background-position:0 0,3px 4px,0 0}
-.sachet .rabat{top:0;height:19%;border-radius:5px 5px 0 0;z-index:2;cursor:grab;touch-action:pan-y;transform-origin:100% 100%;transform:rotate(calc(var(--p) * -4deg)) translateY(calc(var(--p) * -4px));transition:transform .2s}
+.sachet .rabat{top:0;height:19%;border-radius:5px 5px 0 0;z-index:2;cursor:grab;touch-action:none;transform-origin:100% 100%;transform:rotate(calc(var(--p) * -4deg)) translateY(calc(var(--p) * -4px));transition:transform .2s}
 .sachet .rabat::before{content:"";position:absolute;left:0;right:0;top:0;height:30%;background:#00000017;border-radius:5px 5px 0 0}
 .sachet .rabat::after{content:"";position:absolute;left:5px;right:5px;bottom:-2px;border-bottom:3px dotted #3d2c12a6}
 .sachet .tirer{position:absolute;left:14px;bottom:9px;font-family:Kalam,cursive;font-size:17px;color:#33250f}
@@ -244,21 +247,9 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 
 footer{font-size:15px;color:var(--doux)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
-/* Pochettes par personne */
+/* Une pochette par jour, à la couleur de la personne du jour */
+.legende{margin:10px 0 0}
 .sachet.perso .etiq .no{color:var(--a);font-size:40px;margin-top:2px}
-.tas{display:grid;place-items:center}
-.tas>*{grid-area:1/1}
-.ombre{position:relative;width:min(272px,68vw);aspect-ratio:5/8;border:0;padding:0;border-radius:5px 5px 6px 6px;cursor:pointer;background-color:var(--sp);background-image:radial-gradient(#0000001c .8px,transparent 1.3px),linear-gradient(160deg,#ffffff2a,#ffffff00 55%,#0000001a);background-size:7px 9px,100% 100%;box-shadow:0 18px 26px -18px #000c;transform:translateX(var(--x)) rotate(var(--r));transition:transform .25s}
-.ombre::after{content:"";position:absolute;left:5px;right:5px;top:19%;border-top:3px dotted #3d2c12a6}
-.ombre:hover,.ombre:focus-visible{transform:translateX(calc(var(--x) * 1.6)) rotate(var(--r))}
-.ombre:focus-visible{outline:3px solid var(--pollen);outline-offset:3px}
-.de button.qui{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px}
-.de .qui.actif{box-shadow:0 0 0 3px var(--pollen)}
-.de .qui.vu i{background:none;box-shadow:inset 0 0 0 3px var(--a)}
-.de .qui small{font-weight:400;color:#5b5a4e;font-size:14px}
-.jour .pts{display:flex;justify-content:center;gap:4px;margin-top:4px}
-.jour .pts i{width:9px;height:9px;border-radius:50%;background:var(--a);box-shadow:0 0 0 1px #fbfaf4}
-@media(max-width:520px){.jour .pts{gap:3px}.jour .pts i{width:7px;height:7px}}
 /* Son */
 .son{margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;color:var(--doux);font:15px Karla,system-ui,sans-serif;cursor:pointer}
 .son svg{width:20px;height:20px;flex:none}
@@ -302,7 +293,7 @@ body.ferme.demande .verrou{display:grid}
   <div class="wrap">
     <h1 id="titre" class="logo">Lidie <em>Master</em></h1>
     <div class="filet" id="filet" aria-hidden="true"></div>
-    <p id="sous">Des pochettes à déchirer chaque jour, du samedi 19 décembre au vendredi 22 janvier : une par personne, avec des mots, des dessins et des photos de Zo, Nat et Aly.</p>
+    <p id="sous">Une pochette à déchirer chaque jour, du samedi 19 décembre au vendredi 22 janvier. Zo, Nat et Aly la préparent à tour de rôle, avec des mots, des dessins et des photos.</p>
     <div class="compte" id="compte"></div>
   </div>
 </header>
@@ -312,7 +303,7 @@ body.ferme.demande .verrou{display:grid}
     <div class="plateau" id="plateau" aria-live="polite"></div>
     <div class="info">
       <div class="quand" id="iDate"></div>
-      <h2 id="iTitre">Premier jour</h2>
+      <h2 id="iTitre">Première pochette</h2>
       <p id="iTexte"></p>
       <div class="de" id="iDe"></div>
       <div class="actions" id="iActions"></div>
@@ -324,7 +315,8 @@ body.ferme.demande .verrou{display:grid}
 <section class="band tiroir">
   <div class="wrap">
     <h2>Toutes les pochettes</h2>
-    <p class="note" id="calNote">De nouvelles pochettes s’ouvrent chaque jour à minuit.</p>
+    <p class="note" id="calNote">Une nouvelle pochette s’ouvre chaque jour à minuit.</p>
+    <div class="de legende" id="legende"></div>
     <div class="jours" id="jours"></div>
   </div>
 </section>
@@ -411,7 +403,7 @@ body.ferme.demande .verrou{display:grid}
   </div>
 </section>
 
-<footer class="band"><div class="wrap" id="pied">Préparé par Zo, Nat et Aly. De nouvelles pochettes s’ouvrent chaque jour à minuit.</div><div class="wrap"><button type="button" class="oubli" id="oubli" hidden>Oublier le code sur cet appareil</button></div></footer>
+<footer class="band"><div class="wrap" id="pied">Préparé par Zo, Nat et Aly. Une nouvelle pochette s’ouvre chaque jour à minuit.</div><div class="wrap"><button type="button" class="oubli" id="oubli" hidden>Oublier le code sur cet appareil</button></div></footer>
 
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Carte en grand"></div>
 
@@ -441,7 +433,7 @@ const pl=(n,s)=>n+' '+s+(n>1?'s':'');
 const store={get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 /* ---------- Sons, fabriqués sur place (aucun fichier) ---------- */
 const SON=(()=>{
-  let ctx=null,bruit=null,maitre=null,der=0,actif=store.get('pochettes-son',true)!==false;
+  let ctx=null,bruit=null,maitre=null,der=0,pret=false,actif=store.get('pochettes-son',true)!==false;
   function c(){
     if(!actif)return null;
     if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
@@ -449,7 +441,7 @@ const SON=(()=>{
       maitre=ctx.createGain();maitre.gain.value=.55;maitre.connect(ctx.destination);
       const n=Math.floor(ctx.sampleRate*2),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);
       for(let i=0;i<n;i++)d[i]=Math.random()*2-1;bruit=b}
-    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    if(ctx.state!=='running'){try{const r=ctx.resume();if(r&&r.catch)r.catch(()=>{})}catch(e){}}
     return ctx}
   function souffle(t,dur,o){const x=c();if(!x)return;o=o||{};
     const s=x.createBufferSource(),fl=x.createBiquadFilter(),e=x.createGain();s.buffer=bruit;
@@ -459,9 +451,10 @@ const SON=(()=>{
   function ton(t,f,dur,g,type){const x=c();if(!x)return;const o=x.createOscillator(),e=x.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
     e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.012);e.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(e);e.connect(maitre);o.start(t);o.stop(t+dur+.05)}
   return {
-    reveil(){c()},
+    /* À appeler pendant un vrai geste (toucher, clic, touche) : les téléphones ne laissent démarrer le son qu'à ce moment-là. */
+    reveil(){const x=c();if(!x||(pret&&x.state==='running'))return;try{const s=x.createBufferSource();s.buffer=x.createBuffer(1,1,22050);s.connect(x.destination);s.start(0)}catch(e){}pret=x.state==='running'},
     /* pendant qu'on tire : de petits craquements de papier qui suivent le doigt */
-    dechire(p){const x=c();if(!x)return;if(p<der)der=p;while(der+.025<=p){der+=.025;const t=x.currentTime+Math.random()*.015;for(let k=0;k<3;k++)souffle(t+k*.008*Math.random(),.018+Math.random()*.03,{f:1400+Math.random()*3800,q:1.2+Math.random()*2,g:.1+Math.random()*.18})}},
+    dechire(p){const x=c();if(!x)return;if(x.state!=='running'){der=p;return}if(p<der)der=p;while(der+.025<=p){der+=.025;const t=x.currentTime+Math.random()*.015;for(let k=0;k<3;k++)souffle(t+k*.008*Math.random(),.018+Math.random()*.03,{f:1400+Math.random()*3800,q:1.2+Math.random()*2,g:.1+Math.random()*.18})}},
     /* la pochette se déchire d'un coup */
     rip(){const x=c();der=0;if(!x)return;const t=x.currentTime;souffle(t,.34,{f:3200,f2:900,q:.7,g:.62,att:.006});
       for(let k=0;k<14;k++)souffle(t+k*.018+Math.random()*.01,.02+Math.random()*.03,{f:1200+Math.random()*4200,q:2,g:.22+Math.random()*.2})},
@@ -480,7 +473,7 @@ const UN=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix
 const DIZ=['','','vingt','trente','quarante','cinquante','soixante'];
 function cardinal(n){if(n<20)return UN[n];if(n<70){const u=n%10;return DIZ[Math.floor(n/10)]+(u===1?' et un':u?'-'+UN[u]:'')}if(n<80)return 'soixante'+(n===71?' et onze':'-'+UN[n-60]);return n===80?'quatre-vingts':'quatre-vingt-'+UN[n-80]}
 function ordinal(n){if(n===1)return 'première';if(n>=100)return n+'e';let c=cardinal(n);if(/cinq$/.test(c))return c+'uième';if(/neuf$/.test(c))return c.slice(0,-1)+'vième';if(/vingts$/.test(c))return c.slice(0,-1)+'ième';if(/e$/.test(c))c=c.slice(0,-1);return c+'ième'}
-const titreJour=k=>{if(k===1)return 'Premier jour';const o=ordinal(k);return o.charAt(0).toUpperCase()+o.slice(1)+' jour'};
+const titreJour=k=>{const o=ordinal(k);return o.charAt(0).toUpperCase()+o.slice(1)+' pochette'};
 
 /* ---------- Illustrations ---------- */
 const S=b=>'<svg viewBox="0 0 100 100" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'+b+'</svg>';
@@ -905,13 +898,9 @@ function cartesDu(j){
   const s=spec(j);
   return [{id:'note-'+j,jour:j,auteur:-1,type:'dessin',rarete:'commune',titre:s.nom,latin:s.lat,texte:s.fait,motif:s.k,image:'',cree:0}];
 }
-/* Une pochette par personne et par jour, avec autant de cartes qu'elle en a mis. */
-const cleP=(j,a)=>j+'|'+a;
-const estOuv=(j,a)=>ouvertes.has(cleP(j,a));
-function paquets(j){const g=new Map();cartesDu(j).forEach(c=>{if(!g.has(c.auteur))g.set(c.auteur,[]);g.get(c.auteur).push(c)});return [...g].sort((x,y)=>x[0]-y[0]).map(([a,l])=>({a,l}))}
+/* Une pochette par jour, préparée à tour de rôle dans l'ordre des auteures (Zo, Nat, Aly, puis on recommence). */
+const personne=j=>estEssai(j)?-1:idx(j)%3;
 const deNom=a=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(qui(a))?'d’':'de ')+qui(a);
-let selA=null;
-function paquetSel(j){const ps=paquets(j);let p=ps.find(x=>x.a===selA);if(!p){p=ps.find(x=>!estOuv(j,x.a))||ps[0];selA=p.a}return p}
 const srcImg=c=>c.imageUrl&&/^blob:/.test(c.imageUrl)?c.imageUrl:!c.image?'':/^(images|exemples)\//.test(c.image)?c.image:'/_blob/'+c.image;
 
 /* ---------- Rendu des cartes ---------- */
@@ -934,24 +923,16 @@ function miniHTML(c){
   const haut=v.g==='image'?'<div class="pl"><img alt="" '+attrSrc(v.im)+'></div>':v.g==='dessin'?'<div class="pl">'+DESS[v.mo]+'</div>':'<div class="ext">'+esc(c.texte)+'</div>';
   return '<div class="mi '+c.rarete+'" style="--a:'+encre(c.auteur)+'">'+haut+'<b>'+esc(c.titre||'Sans titre')+'</b><span>'+esc(qui(c.auteur))+' · '+esc(court(c.jour))+(c.rarete!=='commune'?' · '+RARE[c.rarete].toLowerCase():'')+'</span></div>';
 }
-function packHTML(j,a){
-  const k=idx(j)+1,s=spec(j),ferme=!dispo(j),pret=peutOuvrir(),perso=a!=null&&a>=0;
-  const pq=pret&&!ferme?paquets(j).find(x=>x.a===a):null,n=pq?pq.l.length:0;
+function packHTML(j){
+  const k=idx(j)+1,s=spec(j),ferme=!dispo(j),pret=peutOuvrir(),a=personne(j),perso=a>=0,n=pret&&!ferme?cartesDu(j).length:0;
   const attente=etat==='hors'?'connecte-toi pour l’ouvrir':etat==='erreur'?'réessaie plus tard':'un instant…';
   const no=estEssai(j)?'d’essai':'n° '+k;
   return '<div class="sachet'+(ferme?' ferme':pret?'':' attend')+(perso?' perso':'')+'" id="pack" style="--sp:'+(perso?SACHETS[a]+';--a:'+encre(a):papier(j))+'">'+
-    '<div class="rabat" id="rabat"'+(ferme||!pret?'':' role="button" tabindex="0" aria-label="Déchirer la pochette '+(perso?esc(deNom(a)):no)+'"')+'>'+
+    '<div class="rabat" id="rabat"'+(ferme||!pret?'':' role="button" tabindex="0" aria-label="Déchirer la pochette '+no+(perso?' '+esc(deNom(a)):'')+'"')+'>'+
     (ferme?'<span class="cachet"></span><span class="tirer">fermée jusqu’au '+esc(court(j))+'</span>':'<span class="tirer">'+(pret?'déchirer ici →':attente)+'</span>')+'<span class="fente"></span></div>'+
     '<div class="corps"><div class="etiq">'+(perso?'<span class="petit">Pochette '+no+'</span><span class="no">'+esc(qui(a))+'</span>':'<span class="petit">Pochette</span><span class="no">'+(estEssai(j)?'d’essai':k)+'</span>')+
     DESS[s.k]+'<span class="nom">'+esc(s.nom)+'</span><span class="lat">'+esc(s.lat)+'</span><span class="bas"><span>'+esc(court(j))+'</span><span>'+(n?pl(n,'carte'):'')+'</span></span></div></div></div>';
 }
-/* Les autres pochettes du jour, encore fermées, dépassent derrière celle qu'on regarde. */
-function tas(j,a,html){
-  const autres=paquets(j).filter(p=>p.a>=0&&p.a!==a&&!estOuv(j,p.a)).slice(0,2);
-  if(!autres.length)return html;
-  return '<div class="tas">'+autres.map((p,i)=>'<button type="button" class="ombre" data-a="'+p.a+'" style="--sp:'+SACHETS[p.a]+';--x:'+(i?-34:34)+'px;--r:'+(i?-6:6)+'deg" aria-label="Voir la pochette '+esc(deNom(p.a))+'"></button>').join('')+html+'</div>';
-}
-function brancherTas(){$('plateau').querySelectorAll('.ombre').forEach(b=>b.onclick=()=>{selA=+b.dataset.a;pile=null;rendreScene()})}
 
 /* ---------- Scène ---------- */
 function jourParDefaut(){const l=jours(),t=auj();if(l.includes(t))return t;if(t<l[0])return essaiActif()&&cfg.essai<=t?cfg.essai:l[0];return l[l.length-1]}
@@ -959,44 +940,36 @@ function puces(list){
   const a=[...new Set(list.map(c=>c.auteur))];
   return a.length?'<span class="dl">De la part de</span>'+a.map(x=>'<span class="qui" style="--a:'+encre(x)+'"><i></i>'+esc(qui(x))+'</span>').join(''):'';
 }
-function choixHTML(j,a){
-  const ps=paquets(j);
-  if(ps.length<2)return puces(ps.length?ps[0].l:[]);
-  return '<span class="dl">Pochettes du jour</span>'+ps.map(p=>{const o=estOuv(j,p.a);return '<button type="button" class="qui choix'+(p.a===a?' actif':'')+(o?' vu':'')+'" data-a="'+p.a+'" style="--a:'+encre(p.a)+'" aria-pressed="'+(p.a===a)+'"><i></i>'+esc(qui(p.a))+(o?'<small> · ouverte</small>':'')+'</button>'}).join('');
-}
-function brancherChoix(){$('iDe').querySelectorAll('.choix').forEach(b=>b.onclick=()=>{const a=+b.dataset.a;if(a===selA)return;selA=a;pile=null;rendreScene()})}
 function boutonDechirer(j){$('iActions').innerHTML='<button type="button" class="btn" id="dechirer">Déchirer d’un coup</button>';$('dechirer').onclick=()=>ouvrir(j)}
 function rendreScene(){
   if(traction){aRefaire=true;return}
-  const j=sel,l=jours(),k=idx(j)+1,p=$('plateau'),act=$('iActions');
+  const j=sel,l=jours(),k=idx(j)+1,p=$('plateau'),act=$('iActions'),a=personne(j),de=a>=0?'La pochette '+deNom(a)+'. ':'';
   $('iDate').textContent=lib(j)+(j===auj()?', aujourd’hui':'');
-  $('iTitre').textContent=estEssai(j)?'Pochettes d’essai':titreJour(k);
+  $('iTitre').textContent=estEssai(j)?'Pochette d’essai':titreJour(k);
   if(!dispo(j)){
     pile=null;p.innerHTML=packHTML(j);$('iDe').innerHTML='';act.innerHTML='';
     const t=auj();
-    $('iTexte').textContent=t<l[0]&&j===l[0]?'Tes premières pochettes s’ouvrent '+lib(j)+'. Encore '+pl(entre(t,j),'jour')+' de patience.':'Celles de ce jour s’ouvrent '+lib(j)+'. Pas avant, même en insistant.';
+    $('iTexte').textContent=de+(t<l[0]&&j===l[0]?'Ta première pochette s’ouvre '+lib(j)+'. Encore '+pl(entre(t,j),'jour')+' de patience.':'Elle s’ouvre '+lib(j)+'. Pas avant, même en insistant.');
     return;
   }
+  if(pile&&pile.jour===j){if(!pile.attente)rendrePile();return}
+  pile=null;
   if(!peutOuvrir()){
-    pile=null;p.innerHTML=packHTML(j);$('iDe').innerHTML='';act.innerHTML='';
+    p.innerHTML=packHTML(j);$('iDe').innerHTML='';act.innerHTML='';
     $('iTexte').textContent=etat==='hors'?'Pour ouvrir tes pochettes, connecte-toi à ton compte Claude, puis rouvre ce lien.':etat==='erreur'?'Les cartes ne peuvent pas être chargées pour le moment. Réessaie un peu plus tard.':etat==='lent'?'Les cartes mettent du temps à arriver. Vérifie ta connexion, elles s’afficheront toutes seules.':'Un instant, les cartes arrivent…';
     return;
   }
-  const ps=paquets(j),pq=paquetSel(j),a=pq.a,list=pq.l;
-  if(pile&&pile.jour===j&&pile.a===a){if(!pile.attente)rendrePile();return}
-  pile=null;
-  $('iDe').innerHTML=choixHTML(j,a);brancherChoix();
-  if(estOuv(j,a)){
+  const list=cartesDu(j);
+  $('iDe').innerHTML=puces(list);
+  if(ouvertes.has(j)){
     rendreRangee(j,list);
-    const reste=ps.filter(x=>!estOuv(j,x.a));
-    $('iTexte').textContent=reste.length?'Pochette ouverte. Il t’en reste '+(['une','deux','trois'][reste.length-1]||reste.length)+' : '+et(reste.map(x=>'celle '+deNom(x.a)))+'.':'Déjà ouverte. Fais défiler pour relire tes cartes, ou touches-en une pour l’agrandir.';
-    act.innerHTML=(reste.length?'<button type="button" class="btn" id="suite">Ouvrir la pochette '+esc(deNom(reste[0].a))+'</button>':'')+'<button type="button" class="btn creux" id="rejouer">Rouvrir la pochette</button>';boutonIncliner(act);
-    if($('suite'))$('suite').onclick=()=>{selA=reste[0].a;pile=null;rendreScene()};
-    $('rejouer').onclick=()=>{p.innerHTML=packHTML(j,a);brancher(j);$('iTexte').textContent='Fais glisser ton doigt le long du pointillé pour la déchirer encore une fois.';boutonDechirer(j)};
+    $('iTexte').textContent='Déjà ouverte. Fais défiler pour relire tes cartes, ou touches-en une pour l’agrandir.';
+    act.innerHTML='<button type="button" class="btn creux" id="rejouer">Rouvrir la pochette</button>';boutonIncliner(act);
+    $('rejouer').onclick=()=>{p.innerHTML=packHTML(j);brancher(j);$('iTexte').textContent='Fais glisser ton doigt le long du pointillé pour la déchirer encore une fois.';boutonDechirer(j)};
     return;
   }
-  p.innerHTML=tas(j,a,packHTML(j,a));brancherTas();
-  $('iTexte').textContent=(estEssai(j)?'Une pochette pour tester avant le grand jour. ':'')+(a>=0&&ps.length>1?'Voici la pochette '+deNom(a)+'. ':'')+'Fais glisser ton doigt le long du pointillé, d’un bout à l’autre, pour la déchirer. '+(list.length>1?list.length+' cartes t’attendent dedans.':'Une carte t’attend dedans.');
+  p.innerHTML=packHTML(j);
+  $('iTexte').textContent=(estEssai(j)?'Une pochette pour tester avant le grand jour. ':de)+'Fais glisser ton doigt le long du pointillé, d’un bout à l’autre, pour la déchirer. '+(list.length>1?list.length+' cartes t’attendent dedans.':'Une carte t’attend dedans.');
   boutonDechirer(j);
   brancher(j);
 }
@@ -1016,17 +989,15 @@ function brancher(j){
 }
 function ouvrir(j){
   const pk=$('pack');if(!pk||pk.classList.contains('ouvert')||!peutOuvrir()||!dispo(j))return;
-  const pq=paquetSel(j);
   pk.style.setProperty('--p',1);pk.classList.add('ouvert');SON.rip();
-  $('plateau').querySelectorAll('.ombre').forEach(o=>o.remove());
   $('iActions').innerHTML='';$('iTexte').textContent='';
-  pile={jour:j,a:pq.a,liste:pq.l,i:0,face:false,neuf:true,attente:true};
+  pile={jour:j,liste:cartesDu(j),i:0,face:false,neuf:true,attente:true};
   const moi=pile;
   setTimeout(()=>{if(pile!==moi)return;pile.attente=false;SON.passe(.25);rendrePile();const e=$('pileEl');if(e)e.focus({preventScroll:true})},delai(1000));
 }
 function rendrePile(){
   const p=$('plateau'),{jour,liste,i}=pile;
-  if(i>=liste.length){ouvertes.add(cleP(jour,pile.a));store.set('pochettes-ouvertes',[...ouvertes]);pile=null;rendreScene();rendreJours();rendreCollection();return}
+  if(i>=liste.length){ouvertes.add(jour);store.set('pochettes-ouvertes',[...ouvertes]);pile=null;rendreScene();rendreJours();rendreCollection();return}
   const reste=liste.length-i,dos='<div class="dos">'+DOS+'</div>';
   p.innerHTML='<div class="indice" id="indice"></div><div class="pile'+(pile.neuf?' neuf':'')+'" id="pileEl" role="button" tabindex="0" aria-label="Carte suivante">'+
     (reste>2?'<div class="c3d d2">'+dos+'</div>':'')+(reste>1?'<div class="c3d d1">'+dos+'</div>':'')+
@@ -1043,7 +1014,7 @@ function textesPile(){
   $('indice').classList.toggle('brille',r!=='commune');
   $('indice').textContent=face?(apres?'Touche pour la suivante':'Touche pour ranger tes cartes'):r==='tres-rare'?'Celle-ci brille très fort… Touche pour la retourner':r==='rare'?'Celle-ci brille un peu… Touche pour la retourner':'Touche la carte pour la retourner';
   $('iTexte').textContent=(face&&r!=='commune'?(r==='rare'?'Une carte rare ! ':'Une carte très rare ! '):'')+(face?(apres?'Encore '+pl(apres,'carte')+' après celle-ci.':'C’était la dernière. Elles vont toutes dans ta collection.'):(i?'Retourne la suivante.':'Retourne tes cartes une par une.'));
-  $('iDe').innerHTML=choixHTML(pile.jour,pile.a);brancherChoix();$('iActions').innerHTML='';
+  $('iDe').innerHTML=puces(liste);$('iActions').innerHTML='';
 }
 function avancer(){
   if(!pile||pile.attente)return;
@@ -1137,32 +1108,33 @@ function bloc(v,s){return '<div><b>'+v+'</b><span>'+esc(s)+'</span></div>'}
 function rendreTete(){
   const l=jours(),t=auj(),n=l.length;
   poserTitre(cfg.titre||(cfg.prenom?'Les pochettes de '+cfg.prenom:'Une pochette par jour'));
-  $('sous').textContent='Des pochettes à déchirer chaque jour, du '+lib(l[0])+' au '+lib(l[n-1])+' : une par personne, avec des mots, des dessins et des photos de '+et(cfg.auteurs)+'.';
+  $('sous').textContent='Une pochette à déchirer chaque jour, du '+lib(l[0])+' au '+lib(l[n-1])+'. '+et(cfg.auteurs)+' la préparent à tour de rôle, avec des mots, des dessins et des photos.';
   let h;
-  if(t<l[0]){const r=entre(t,l[0]);h=bloc(r,r>1?'jours avant les premières pochettes':'jour avant les premières pochettes')+bloc(n,'jours de pochettes')}
-  else if(t>l[n-1])h=bloc(n,'jours de pochettes, tous passés');
-  else{const k=l.indexOf(t)+1,r=n-k;h=bloc(k,'jour sur '+n)+(r?bloc(r,r>1?'jours encore à venir':'jour encore à venir'):'')}
+  if(t<l[0]){const r=entre(t,l[0]);h=bloc(r,r>1?'jours avant la première pochette':'jour avant la première pochette')+bloc(n,'pochettes en tout')}
+  else if(t>l[n-1])h=bloc(n,'pochettes, toutes ouvertes à présent');
+  else{const k=l.indexOf(t)+1,r=n-k;h=bloc(k,'jour sur '+n)+(r?bloc(r,r>1?'pochettes encore à venir':'pochette encore à venir'):'')}
   $('compte').innerHTML=h;
-  $('pied').textContent='Préparé par '+et(cfg.auteurs)+'. De nouvelles pochettes s’ouvrent chaque jour à minuit.';
+  $('pied').textContent='Préparé par '+et(cfg.auteurs)+'. Une nouvelle pochette s’ouvre chaque jour à minuit.';
   $('atNote').textContent='Vous seuls voyez cette partie. '+(cfg.prenom||'Votre amie')+' ne voit que les pochettes et sa collection, sans les cartes d’exemple.';
 }
 function rendreJours(){
-  const l=jours(),t=auj(),pret=peutOuvrir();
-  $('jours').innerHTML=lesJours().map(j=>{const d=pd(j),ok=dispo(j),ps=ok&&pret?paquets(j):[],o=ps.length>0&&ps.every(p=>estOuv(j,p.a)),att=ps.filter(p=>p.a>=0&&!estOuv(j,p.a)),e=estEssai(j);
-    return '<button type="button" class="jour'+(ok?'':' ferme')+(o?' ouvert':'')+(j===t?' auj':'')+(j===sel?' sel':'')+'" data-j="'+j+'" style="--sp:'+papier(j)+'" aria-label="'+(e?'Pochettes d’essai':'Jour '+(idx(j)+1))+', '+lib(j)+(ok?(o?', tout est ouvert':att.length?', '+pl(att.length,'pochette')+' à ouvrir':', à ouvrir'):', pas encore disponible')+'"'+(j===sel?' aria-current="true"':'')+'>'+
+  const l=jours(),t=auj();
+  $('jours').innerHTML=lesJours().map(j=>{const d=pd(j),ok=dispo(j),o=ok&&ouvertes.has(j),e=estEssai(j),a=personne(j);
+    return '<button type="button" class="jour'+(ok?'':' ferme')+(o?' ouvert':'')+(j===t?' auj':'')+(j===sel?' sel':'')+'" data-j="'+j+'" style="--sp:'+(a>=0?SACHETS[a]:papier(j))+'" aria-label="'+(e?'Pochette d’essai':'Pochette n° '+(idx(j)+1)+' '+deNom(a))+', '+lib(j)+(ok?(o?', ouverte':', à ouvrir'):', pas encore disponible')+'"'+(j===sel?' aria-current="true"':'')+'>'+
       (ok?'':'<span class="cachet"></span>')+
-      '<span class="lab">'+(o?DESS[spec(j).k]+'<span class="m">'+court(j)+'</span>':'<span class="n">'+d.getDate()+'</span><span class="m">'+MOIS[d.getMonth()]+'</span>'+(att.length?'<span class="pts">'+att.map(p=>'<i style="--a:'+encre(p.a)+'"></i>').join('')+'</span>':''))+'</span>'+
+      '<span class="lab">'+(o?DESS[spec(j).k]+'<span class="m">'+court(j)+'</span>':'<span class="n">'+d.getDate()+'</span><span class="m">'+MOIS[d.getMonth()]+'</span>')+'</span>'+
       (e?'<span class="tag">essai</span>':j===t?'<span class="tag">aujourd’hui</span>':'')+'</button>'}).join('');
   $('jours').querySelectorAll('.jour').forEach(b=>b.onclick=()=>{
     if(b.dataset.j===sel&&pile)return;
-    sel=b.dataset.j;selA=null;pile=null;rendreJours();rendreScene();
+    sel=b.dataset.j;pile=null;rendreJours();rendreScene();
     $('plateau').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'center'});
   });
-  $('calNote').textContent=t<l[0]?'Les premières s’ouvrent '+lib(l[0])+'. Ensuite, de nouvelles chaque jour à minuit.':t>l[l.length-1]?'Tout est ouvert. Les pochettes restent ici, tu peux revenir les relire.':'De nouvelles pochettes s’ouvrent chaque jour à minuit, jusqu’au '+lib(l[l.length-1])+'.';
+  $('calNote').textContent=t<l[0]?'La première s’ouvre '+lib(l[0])+'. Ensuite, une nouvelle chaque jour à minuit.':t>l[l.length-1]?'Toutes les pochettes sont ouvertes. Elles restent ici, tu peux revenir les relire.':'Une nouvelle pochette s’ouvre chaque jour à minuit, jusqu’au '+lib(l[l.length-1])+'.';
+  $('legende').innerHTML='<span class="dl">À tour de rôle :</span>'+[0,1,2].map(i=>'<span class="qui" style="--a:'+SACHETS[i]+'"><i></i>'+esc(nomAut(i))+'</span>').join('');
 }
 function rendreCollection(){
   const items=[];
-  if(peutOuvrir())lesJours().forEach(j=>{if(dispo(j))paquets(j).forEach(p=>{if(estOuv(j,p.a))p.l.forEach((x,i)=>items.push([x,i+1,p.l.length]))})});
+  if(peutOuvrir())lesJours().forEach(j=>{if(dispo(j)&&ouvertes.has(j)){const c=cartesDu(j);c.forEach((x,i)=>items.push([x,i+1,c.length]))}});
   $('clNote').textContent=items.length?pl(items.length,'carte')+' dans ta collection. Touche une carte pour la relire en grand.':'Rien ici pour l’instant. Chaque carte que tu ouvres vient se ranger ici.';
   const g=$('grille');
   g.innerHTML=items.length?items.map((x,i)=>'<button type="button" class="mini" data-i="'+i+'" aria-label="'+esc((x[0].titre||'Carte')+', de '+qui(x[0].auteur)+', '+court(x[0].jour))+'">'+miniHTML(x[0])+'</button>').join(''):'<div class="vide"></div><div class="vide"></div><div class="vide"></div>';
@@ -1300,7 +1272,7 @@ const ICSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-w
 const ICMUET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
 function majSon(){const a=SON.actif(),b=$('son');b.innerHTML=(a?ICSON:ICMUET)+'<span>'+(a?'Son activé':'Son coupé')+'</span>';b.title=a?'Couper le son':'Remettre le son'}
 $('son').onclick=()=>{SON.basculer();majSon()};majSon();
-['pointerdown','touchend','keydown'].forEach(t=>document.addEventListener(t,()=>SON.reveil(),{passive:true}));
+['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,()=>SON.reveil(),{passive:true,capture:true}));
 if(VERROU)document.body.classList.add('ferme');
 toutRendre();
 
