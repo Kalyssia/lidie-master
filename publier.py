@@ -6,8 +6,11 @@ le secret FORMULAIRE_CSV), garde les cartes dont le jour est arrivé (et celles 
 lendemain à partir de 18 h, heure de Bruxelles), télécharge les photos et les
 intègre à la page. Les cartes à venir ne sont jamais écrites dans le site.
 Les journaux d'exécution sont publics : on n'y affiche que des comptes.
+
+Si le secret CODE_SITE est réglé, les cartes et les photos sont chiffrées avec ce
+code (PBKDF2 puis AES-GCM) : sans lui, la page publiée ne montre qu'un écran fermé.
 """
-import csv, datetime, hashlib, io, json, os, re, shutil, sys, unicodedata, urllib.request
+import base64, csv, datetime, hashlib, io, json, os, re, shutil, sys, unicodedata, urllib.request
 from zoneinfo import ZoneInfo
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -15,6 +18,10 @@ SORTIE = os.path.join(ICI, '_site')
 TZ = ZoneInfo('Europe/Brussels')
 HEURE_VEILLE = 18
 MOIS = ['janvier', 'fevrier', 'mars', 'avril', 'mai', 'juin', 'juillet', 'aout', 'septembre', 'octobre', 'novembre', 'decembre']
+CODE_ITER = 600000
+CODE_SEL = hashlib.sha256(b'lidie-master|pochettes|v1').digest()[:16]  # fixe : la clé gardée par le cookie reste valable d'une publication à l'autre
+MOIS_CODE = {m: i + 1 for i, noms in enumerate([('janvier', 'janv', 'jan'), ('fevrier', 'fevr', 'fev'), ('mars', 'mar'), ('avril', 'avr'), ('mai',), ('juin',),
+             ('juillet', 'juil'), ('aout',), ('septembre', 'sept', 'sep'), ('octobre', 'oct'), ('novembre', 'nov'), ('decembre', 'dec')]) for m in noms}
 journal = []
 
 
@@ -26,6 +33,57 @@ def note(msg):
 def simple(t):
     t = unicodedata.normalize('NFD', str(t or ''))
     return ''.join(c for c in t if unicodedata.category(c) != 'Mn').lower().replace('’', "'").strip()
+
+
+def norm_code(v):
+    """Même règle que la page : « 7/3/2004 », « 07.03.04 », « 7 mars 2004 » ou « 07032004 » donnent tous 07032004."""
+    t = re.sub('[\u0300-\u036f]', '', unicodedata.normalize('NFD', str(v or ''))).lower().replace('\u2019', "'").strip()
+    u = re.sub(r'([0-9])\s*(?:er|ere|e|eme)(?=[^a-z]|$)', r'\1', t)
+    u = re.sub(r'[a-z]+', lambda m: ' %d ' % MOIS_CODE[m.group(0)] if m.group(0) in MOIS_CODE else m.group(0), u)
+    if re.search('[a-z]', u) or not re.search('[0-9]', u):
+        return re.sub(r'\s+', '', t)
+    g = re.findall('[0-9]+', u)
+    d2 = lambda x: x.zfill(2)
+    an = lambda y: (('20' if int(y) <= 30 else '19') + y) if len(y) == 2 else y
+    if len(g) == 3:
+        return d2(g[2]) + d2(g[1]) + an(g[0]) if len(g[0]) == 4 else d2(g[0]) + d2(g[1]) + an(g[2])
+    if len(g) == 2:
+        return d2(g[0]) + d2(g[1])
+    if len(g) == 1:
+        x = g[0]
+        ok = lambda d, m, y: 1 <= d <= 31 and 1 <= m <= 12 and 1900 <= y <= 2099
+        if len(x) == 8:
+            return x[6:] + x[4:6] + x[:4] if not ok(int(x[:2]), int(x[2:4]), int(x[4:])) and ok(int(x[6:]), int(x[4:6]), int(x[:4])) else x
+        if len(x) == 6:
+            return x[:4] + an(x[4:])
+        return x
+    return ''.join(g)
+
+
+def chiffrer(code, cartes, r):
+    """Chiffre les photos (images/*.jpg -> *.bin) et la liste des cartes. Renvoie le bloc « verrou » de la page."""
+    try:
+        from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+    except ImportError:
+        sys.exit('Le secret CODE_SITE est réglé mais le module cryptography manque : rien n’est publié. Le site en ligne reste tel quel.')
+    aes = AESGCM(hashlib.pbkdf2_hmac('sha256', norm_code(code).encode('utf-8'), CODE_SEL, CODE_ITER, 32))
+    boite = lambda octets: (lambda iv: iv + aes.encrypt(iv, octets, None))(os.urandom(12))
+    dossier = os.path.join(SORTIE, 'images')
+    for nom in os.listdir(dossier):
+        if nom.endswith('.jpg'):
+            with open(os.path.join(dossier, nom), 'rb') as f:
+                octets = f.read()
+            with open(os.path.join(dossier, nom[:-4] + '.bin'), 'wb') as f:
+                f.write(boite(octets))
+            os.remove(os.path.join(dossier, nom))
+    for c in cartes:
+        if c.get('image', '').startswith('images/') and c['image'].endswith('.jpg'):
+            c['image'] = c['image'][:-4] + '.bin'
+    restes = [n for n in os.listdir(dossier) if not n.endswith('.bin')]
+    if restes:
+        sys.exit('Des photos ne sont pas chiffrées : rien n’est publié.')
+    donnees = boite(json.dumps(cartes, ensure_ascii=False).encode('utf-8'))
+    return {'sel': base64.b64encode(CODE_SEL).decode(), 'iter': CODE_ITER, 'donnees': base64.b64encode(donnees).decode(), 'indice': str(r.get('indice') or '')[:140]}
 
 
 def lire_reglages():
@@ -211,7 +269,19 @@ def main():
     vide = '<script type="application/json" id="recolte">{"reglages":null,"cartes":[]}</script>'
     if page.count(vide) != 1:
         sys.exit('index.html : bloc de données introuvable.')
-    donnees = json.dumps({'reglages': r, 'cartes': cartes}, ensure_ascii=False).replace('</', '<\\/')
+    code = os.environ.get('CODE_SITE', '').strip()
+    if code:
+        if not norm_code(code):
+            sys.exit('Le secret CODE_SITE ne contient pas de code utilisable. Le site en ligne reste tel quel.')
+        if page.count('<body>') != 1:
+            sys.exit('index.html : balise <body> introuvable.')
+        bloc = {'reglages': r, 'cartes': [], 'verrou': chiffrer(code, cartes, r)}
+        page = page.replace('<body>', '<body class="ferme">')
+        note('Site fermé par le code (secret CODE_SITE) : cartes et photos chiffrées.')
+    else:
+        bloc = {'reglages': r, 'cartes': cartes}
+        note('Pas de code (secret CODE_SITE) : le site est ouvert à tous.')
+    donnees = json.dumps(bloc, ensure_ascii=False).replace('</', '<\\/')
     with open(os.path.join(SORTIE, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page.replace(vide, '<script type="application/json" id="recolte">' + donnees + '</script>'))
     bilan = '%d carte(s) en ligne jusqu’au %s, %d à venir (gardées hors du site), %d photo(s), %d souci(s).' % (len(cartes), limite.isoformat(), attente, nphotos, soucis)

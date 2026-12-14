@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
 <title>Lidie Master</title>
 <meta name="claude:search" content="Calendrier en ligne où l'on déchire chaque jour une pochette en papier kraft pour découvrir des cartes façon fiches de naturaliste : petits mots manuscrits, dessins et photos. Les jours se débloquent un à un et les cartes ouvertes rejoignent une collection. Illustrations de plantes et d'animaux, ambiance herbier et carnet de terrain, avec un atelier pour que les auteur·es ajoutent les cartes. Ressemble à l'ouverture d'un paquet de cartes à collectionner, version calendrier de l'avent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -52,7 +53,7 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .de{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 20px}
 .de:empty{display:none}
 .de .dl{font-size:15px;color:var(--doux);margin-right:2px}
-.de span.qui{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border-radius:6px;background:var(--papier);color:#1c3324;font-weight:700;font-size:15px}
+.de .qui{display:inline-flex;align-items:center;gap:8px;padding:4px 12px 4px 6px;border-radius:6px;background:var(--papier);color:#1c3324;font-weight:700;font-size:15px}
 .de i{width:16px;height:16px;border-radius:50%;background:var(--a)}
 .actions{display:flex;flex-wrap:wrap;gap:10px}
 
@@ -243,14 +244,65 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 
 footer{font-size:15px;color:var(--doux)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important}}
+/* Pochettes par personne */
+.sachet.perso .etiq .no{color:var(--a);font-size:40px;margin-top:2px}
+.tas{display:grid;place-items:center}
+.tas>*{grid-area:1/1}
+.ombre{position:relative;width:min(272px,68vw);aspect-ratio:5/8;border:0;padding:0;border-radius:5px 5px 6px 6px;cursor:pointer;background-color:var(--sp);background-image:radial-gradient(#0000001c .8px,transparent 1.3px),linear-gradient(160deg,#ffffff2a,#ffffff00 55%,#0000001a);background-size:7px 9px,100% 100%;box-shadow:0 18px 26px -18px #000c;transform:translateX(var(--x)) rotate(var(--r));transition:transform .25s}
+.ombre::after{content:"";position:absolute;left:5px;right:5px;top:19%;border-top:3px dotted #3d2c12a6}
+.ombre:hover,.ombre:focus-visible{transform:translateX(calc(var(--x) * 1.6)) rotate(var(--r))}
+.ombre:focus-visible{outline:3px solid var(--pollen);outline-offset:3px}
+.de button.qui{border:0;cursor:pointer;font:inherit;font-weight:700;font-size:15px}
+.de .qui.actif{box-shadow:0 0 0 3px var(--pollen)}
+.de .qui.vu i{background:none;box-shadow:inset 0 0 0 3px var(--a)}
+.de .qui small{font-weight:400;color:#5b5a4e;font-size:14px}
+.jour .pts{display:flex;justify-content:center;gap:4px;margin-top:4px}
+.jour .pts i{width:9px;height:9px;border-radius:50%;background:var(--a);box-shadow:0 0 0 1px #fbfaf4}
+@media(max-width:520px){.jour .pts{gap:3px}.jour .pts i{width:7px;height:7px}}
+/* Son */
+.son{margin-top:16px;display:inline-flex;align-items:center;gap:8px;background:none;border:0;padding:6px 0;color:var(--doux);font:15px Karla,system-ui,sans-serif;cursor:pointer}
+.son svg{width:20px;height:20px;flex:none}
+.son:focus-visible{outline:2px solid var(--pollen);outline-offset:3px}
+.oubli{margin-top:6px;background:none;border:0;padding:4px 0;color:var(--doux);font:14px Karla,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+/* Verrou : le site s'ouvre avec le code */
+body.ferme>*:not(.verrou){display:none!important}
+.verrou{display:none}
+body.ferme.demande .verrou{display:grid}
+.verrou{min-height:100vh;min-height:100dvh;place-items:center;padding:24px 18px;box-sizing:border-box;background-color:var(--vert);background-image:linear-gradient(#ffffff0d 1px,transparent 1px),linear-gradient(90deg,#ffffff0d 1px,transparent 1px);background-size:26px 26px}
+.porte{width:min(360px,100%);box-sizing:border-box;background:#fbfaf4;color:#2b2a22;border:1px solid #2b2a22;box-shadow:0 0 0 5px #fbfaf4,0 0 0 6px #2b2a22,0 30px 40px -24px #000c;padding:24px 24px 18px;text-align:center;transform:rotate(-.8deg)}
+.porte .emb{display:block;width:76px;height:76px;margin:0 auto 4px}
+.porte .emb svg{width:100%;height:100%}
+.porte .t{font-family:"IM Fell English",Georgia,serif;font-size:40px;line-height:1;margin:0}
+.porte .t em{font-style:italic;color:#2f6b45}
+.porte p{margin:10px 0 0;font-size:16px;color:#5b5a4e}
+.porte label{display:block;margin-top:18px;font-size:14px;font-weight:700;color:#2b2a22;text-align:left}
+.porte input{display:block;width:100%;box-sizing:border-box;margin-top:6px;padding:11px 12px;font:20px/1.2 Karla,system-ui,sans-serif;letter-spacing:.06em;color:#2b2a22;background:#fff;border:1px solid #2b2a22;border-radius:6px;text-align:center}
+.porte input:focus{outline:3px solid #f2c94c;outline-offset:2px}
+.porte .ind{font-size:14px;margin-top:8px}
+.porte button{margin-top:16px;width:100%;padding:12px;font:700 17px Karla,system-ui,sans-serif;color:#fbfaf4;background:#2f6b45;border:0;border-radius:6px;cursor:pointer}
+.porte button:disabled{opacity:.7;cursor:progress}
+.porte .err{min-height:1.4em;margin-top:10px;color:#b3261e;font-weight:700;font-size:15px}
+.porte.secoue{animation:secoue .45s}
 </style>
 </head>
 <body>
+<div class="verrou" id="verrou">
+  <form class="porte" id="porte" autocomplete="off" novalidate>
+    <span class="emb" id="porteEmb" aria-hidden="true"></span>
+    <p class="t" id="porteTitre">Lidie <em>Master</em></p>
+    <p>Ce carnet est fermé à clé.</p>
+    <label for="code">Le code</label>
+    <input id="code" name="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="jj/mm/aaaa">
+    <p class="ind" id="porteIndice" hidden></p>
+    <button type="submit" id="porteOk">Ouvrir</button>
+    <p class="err" id="porteErr" role="alert"></p>
+  </form>
+</div>
 <header class="band tete">
   <div class="wrap">
     <h1 id="titre" class="logo">Lidie <em>Master</em></h1>
     <div class="filet" id="filet" aria-hidden="true"></div>
-    <p id="sous">Une pochette à déchirer chaque jour, du samedi 19 décembre au vendredi 22 janvier. Dedans, des mots, des dessins et des photos de Zo, Nat et Aly.</p>
+    <p id="sous">Des pochettes à déchirer chaque jour, du samedi 19 décembre au vendredi 22 janvier : une par personne, avec des mots, des dessins et des photos de Zo, Nat et Aly.</p>
     <div class="compte" id="compte"></div>
   </div>
 </header>
@@ -260,10 +312,11 @@ footer{font-size:15px;color:var(--doux)}
     <div class="plateau" id="plateau" aria-live="polite"></div>
     <div class="info">
       <div class="quand" id="iDate"></div>
-      <h2 id="iTitre">Première pochette</h2>
+      <h2 id="iTitre">Premier jour</h2>
       <p id="iTexte"></p>
       <div class="de" id="iDe"></div>
       <div class="actions" id="iActions"></div>
+      <button type="button" class="son" id="son"></button>
     </div>
   </div>
 </section>
@@ -271,7 +324,7 @@ footer{font-size:15px;color:var(--doux)}
 <section class="band tiroir">
   <div class="wrap">
     <h2>Toutes les pochettes</h2>
-    <p class="note" id="calNote">Une nouvelle pochette s’ouvre chaque jour à minuit.</p>
+    <p class="note" id="calNote">De nouvelles pochettes s’ouvrent chaque jour à minuit.</p>
     <div class="jours" id="jours"></div>
   </div>
 </section>
@@ -358,7 +411,7 @@ footer{font-size:15px;color:var(--doux)}
   </div>
 </section>
 
-<footer class="band"><div class="wrap" id="pied">Préparé par Zo, Nat et Aly. Une nouvelle pochette s’ouvre chaque jour à minuit.</div></footer>
+<footer class="band"><div class="wrap" id="pied">Préparé par Zo, Nat et Aly. De nouvelles pochettes s’ouvrent chaque jour à minuit.</div><div class="wrap"><button type="button" class="oubli" id="oubli" hidden>Oublier le code sur cet appareil</button></div></footer>
 
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Carte en grand"></div>
 
@@ -367,6 +420,7 @@ footer{font-size:15px;color:var(--doux)}
 {
 const K='#2b2a22';
 const ENCRES=['#e5690c','#c0282d','#8b4aa8'];
+const SACHETS=['#ef8b3e','#d65a50','#a986c6']; /* papier des pochettes de Zo, Nat et Aly */
 const DEF={prenom:'Lidie',titre:'Lidie Master',debut:'2026-12-19',fin:'2027-01-22',essai:'2026-12-14',auteurs:['Zo','Nat','Aly']};
 const PAPIERS=['#c9a26b','#c9c3ae','#b4c294'];
 const RARE={commune:'Commune',rare:'Rare','tres-rare':'Très rare'};
@@ -385,6 +439,40 @@ const entre=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const et=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l[l.length-1];
 const pl=(n,s)=>n+' '+s+(n>1?'s':'');
 const store={get(k,f){try{const v=localStorage.getItem(k);return v==null?f:JSON.parse(v)}catch(e){return f}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+/* ---------- Sons, fabriqués sur place (aucun fichier) ---------- */
+const SON=(()=>{
+  let ctx=null,bruit=null,maitre=null,der=0,actif=store.get('pochettes-son',true)!==false;
+  function c(){
+    if(!actif)return null;
+    if(!ctx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;
+      try{ctx=new A()}catch(e){return null}
+      maitre=ctx.createGain();maitre.gain.value=.55;maitre.connect(ctx.destination);
+      const n=Math.floor(ctx.sampleRate*2),b=ctx.createBuffer(1,n,ctx.sampleRate),d=b.getChannelData(0);
+      for(let i=0;i<n;i++)d[i]=Math.random()*2-1;bruit=b}
+    if(ctx.state==='suspended')ctx.resume().catch(()=>{});
+    return ctx}
+  function souffle(t,dur,o){const x=c();if(!x)return;o=o||{};
+    const s=x.createBufferSource(),fl=x.createBiquadFilter(),e=x.createGain();s.buffer=bruit;
+    fl.type=o.type||'bandpass';fl.frequency.setValueAtTime(o.f||2000,t);if(o.f2)fl.frequency.exponentialRampToValueAtTime(o.f2,t+dur);fl.Q.value=o.q||1;
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(o.g||.3,t+(o.att||.004));e.gain.exponentialRampToValueAtTime(.0008,t+dur);
+    s.connect(fl);fl.connect(e);e.connect(maitre);s.start(t,Math.random()*1.5,dur+.05)}
+  function ton(t,f,dur,g,type){const x=c();if(!x)return;const o=x.createOscillator(),e=x.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t);
+    e.gain.setValueAtTime(0,t);e.gain.linearRampToValueAtTime(g,t+.012);e.gain.exponentialRampToValueAtTime(.0005,t+dur);o.connect(e);e.connect(maitre);o.start(t);o.stop(t+dur+.05)}
+  return {
+    reveil(){c()},
+    /* pendant qu'on tire : de petits craquements de papier qui suivent le doigt */
+    dechire(p){const x=c();if(!x)return;if(p<der)der=p;while(der+.025<=p){der+=.025;const t=x.currentTime+Math.random()*.015;for(let k=0;k<3;k++)souffle(t+k*.008*Math.random(),.018+Math.random()*.03,{f:1400+Math.random()*3800,q:1.2+Math.random()*2,g:.1+Math.random()*.18})}},
+    /* la pochette se déchire d'un coup */
+    rip(){const x=c();der=0;if(!x)return;const t=x.currentTime;souffle(t,.34,{f:3200,f2:900,q:.7,g:.62,att:.006});
+      for(let k=0;k<14;k++)souffle(t+k*.018+Math.random()*.01,.02+Math.random()*.03,{f:1200+Math.random()*4200,q:2,g:.22+Math.random()*.2})},
+    /* une carte qu'on retourne, avec un petit carillon pour les rares */
+    retourne(r){const x=c();if(!x)return;const t=x.currentTime;souffle(t,.07,{type:'highpass',f:1800,q:.7,g:.32,att:.002});ton(t,150,.07,.16,'triangle');
+      if(r==='rare'||r==='tres-rare'){const n=r==='rare'?[1318.5,1975.5,2637]:[1046.5,1318.5,1568,2093,2637,3136];n.forEach((f,i)=>ton(t+.08+i*(r==='rare'?.07:.06),f,r==='rare'?.9:1.2,.06))}},
+    /* une carte qu'on fait glisser */
+    passe(g){const x=c();if(!x)return;souffle(x.currentTime,.2,{f:700,f2:3200,q:.9,g:g||.45,att:.05})},
+    actif:()=>actif,
+    basculer(){actif=!actif;store.set('pochettes-son',actif);if(actif)c();else if(ctx)ctx.suspend().catch(()=>{});return actif}
+  }})();
 const reduit=matchMedia('(prefers-reduced-motion: reduce)');
 const delai=ms=>reduit.matches?0:ms;
 const f1=n=>n.toFixed(1);
@@ -392,7 +480,7 @@ const UN=['','un','deux','trois','quatre','cinq','six','sept','huit','neuf','dix
 const DIZ=['','','vingt','trente','quarante','cinquante','soixante'];
 function cardinal(n){if(n<20)return UN[n];if(n<70){const u=n%10;return DIZ[Math.floor(n/10)]+(u===1?' et un':u?'-'+UN[u]:'')}if(n<80)return 'soixante'+(n===71?' et onze':'-'+UN[n-60]);return n===80?'quatre-vingts':'quatre-vingt-'+UN[n-80]}
 function ordinal(n){if(n===1)return 'première';if(n>=100)return n+'e';let c=cardinal(n);if(/cinq$/.test(c))return c+'uième';if(/neuf$/.test(c))return c.slice(0,-1)+'vième';if(/vingts$/.test(c))return c.slice(0,-1)+'ième';if(/e$/.test(c))c=c.slice(0,-1);return c+'ième'}
-const titreJour=k=>{const o=ordinal(k);return o.charAt(0).toUpperCase()+o.slice(1)+' pochette'};
+const titreJour=k=>{if(k===1)return 'Premier jour';const o=ordinal(k);return o.charAt(0).toUpperCase()+o.slice(1)+' jour'};
 
 /* ---------- Illustrations ---------- */
 const S=b=>'<svg viewBox="0 0 100 100" aria-hidden="true" stroke-linecap="round" stroke-linejoin="round">'+b+'</svg>';
@@ -404,6 +492,17 @@ function fronde(){
     for(const s of[-1,1]){const b=a+s*1.15,ux=Math.cos(b),uy=Math.sin(b),px=-uy,py=ux,w=L*.26,mx=x+ux*L/2,my=y+uy*L/2;
       d+='<path d="M'+f1(x)+' '+f1(y)+'Q'+f1(mx+px*w)+' '+f1(my+py*w)+' '+f1(x+ux*L)+' '+f1(y+uy*L)+'Q'+f1(mx-px*w)+' '+f1(my-py*w)+' '+f1(x)+' '+f1(y)+'Z"/>'}}
   return '<g fill="#4f9440" stroke="'+K+'" stroke-width=".9">'+d+'</g><path d="M50 95Q42 52 57 8" fill="none" stroke="#3f6b2a" stroke-width="2.2"/>';
+}
+function trefle(fond,trait,veine,tige){
+  const cx=50,cy=42;let f='',v='';
+  [[52,1.03],[140,.98],[229,1],[316,.95]].forEach(([a,k])=>{
+    const th=a*Math.PI/180,u=[Math.sin(th),-Math.cos(th)],w=[Math.cos(th),Math.sin(th)],s=1.02*k;
+    const P=(lat,out)=>f1(cx+lat*w[0]+out*u[0])+' '+f1(cy+lat*w[1]+out*u[1]);
+    let d='';for(let j=0;j<=80;j++){const t=Math.PI+j/80*2*Math.PI,x=16*Math.sin(t)**3,y=13*Math.cos(t)-4*Math.cos(2*t)-1.6*Math.cos(3*t)-.6*Math.cos(4*t);d+=(j?'L':'M')+P(x*s*.84,(y+15.8)*s)}
+    f+='<path d="'+d+'Z" fill="'+fond+'" stroke="'+trait+'" stroke-width="1.5"/>';
+    v+='M'+P(0,3)+'L'+P(0,20*s)+'M'+P(0,9*s)+'L'+P(-5.5*s,15*s)+'M'+P(0,9*s)+'L'+P(5.5*s,15*s);
+  });
+  return '<path d="M51 45C54 60 49 77 60 95" fill="none" stroke="'+tige+'" stroke-width="2.8"/>'+f+'<path d="'+v+'" fill="none" stroke="'+veine+'" stroke-width="1"/>';
 }
 function ginkgo(fond,trait,veine,tige){
   const bx=50,by=66,R=40,pt=(t,k)=>{const g=t*Math.PI/180,r=R*k*(1-.32*Math.exp(-((t/6)**2)))*(1-.1*((t/64)**4));return f1(bx+r*Math.sin(g))+' '+f1(by-r*Math.cos(g))};
@@ -473,6 +572,7 @@ const DESS={
  polypode:S(fronde()),
  hulotte:S('<path d="M4 86C30 80 70 80 96 88" fill="none" stroke="#6b4f2a" stroke-width="6"/><path d="M80 84l8-8M86 86l7-2" stroke="#6b4f2a" stroke-width="3"/><path d="M50 13C68 13 77 33 76 55C75 75 63 86 50 86C37 86 25 75 24 55C23 33 32 13 50 13Z" fill="#a8764a" stroke="'+K+'" stroke-width="1.8"/><path d="M26 50C23 66 29 79 41 84C34 74 32 62 34 50Z" fill="#83552f" stroke="'+K+'" stroke-width="1.2"/><path d="M74 50C77 66 71 79 59 84C66 74 68 62 66 50Z" fill="#83552f" stroke="'+K+'" stroke-width="1.2"/><path d="M50 29C42 20 28 24 29 38C30 51 44 55 50 49C56 55 70 51 71 38C72 24 58 20 50 29Z" fill="#dcbc8c" stroke="'+K+'" stroke-width="1.2"/><circle cx="41" cy="38" r="6.5" fill="#2b2016"/><circle cx="59" cy="38" r="6.5" fill="#2b2016"/><circle cx="39.2" cy="36.2" r="1.6" fill="#fff"/><circle cx="57.2" cy="36.2" r="1.6" fill="#fff"/><path d="M47 44L53 44L50 51Z" fill="#d9a441" stroke="'+K+'" stroke-width="1"/><path d="M43 59v5M50 62v5M57 59v5M46 70v4M54 70v4M50 76v3" stroke="#6b4a2c" stroke-width="1.6"/><path d="M42 84l-2 5M46 85v5M54 85v5M58 84l2 5" stroke="#d9a441" stroke-width="2.2"/>'),
  ginkgo:S(ginkgo('#dcb43c',K,'#a8831c','#8a6a1a')),
+ trefle:S(trefle('#5fa65a',K,'#2f6e2d','#3f7f3b')),
  abeille:S('<g fill="#e6f2f2" stroke="'+K+'" stroke-width="1.3"><ellipse cx="32" cy="36" rx="17" ry="9" transform="rotate(-25 32 36)"/><ellipse cx="68" cy="36" rx="17" ry="9" transform="rotate(25 68 36)"/><ellipse cx="34" cy="50" rx="12" ry="6.5" transform="rotate(-10 34 50)"/><ellipse cx="66" cy="50" rx="12" ry="6.5" transform="rotate(10 66 50)"/></g><path d="M42 50L30 60M42 56L32 70M58 50L70 60M58 56L68 70" stroke="'+K+'" stroke-width="1.6"/><ellipse cx="50" cy="66" rx="13" ry="19" fill="#e2a72e" stroke="'+K+'" stroke-width="1.8"/><path d="M37.7 60Q50 64 62.3 60L63 65.5Q50 69.5 37 65.5ZM37.7 72Q50 76 62.3 72L60.4 77.5Q50 81 39.6 77.5Z" fill="'+K+'"/><path d="M48 84.5L50 90L52 84.5Z" fill="'+K+'"/><circle cx="50" cy="44" r="10" fill="#6a4a2b" stroke="'+K+'" stroke-width="1.8"/><path d="M43 40q2-2 4 0M51 38q2-2 4 0M46 47q2-2 4 0" stroke="#c99a5a" stroke-width="1.2" fill="none"/><path d="M47 23Q42 14 38 12M53 23Q58 14 62 12" stroke="'+K+'" stroke-width="1.5" fill="none"/><circle cx="50" cy="29" r="7" fill="'+K+'"/>'),
  amanite:S('<path d="M6 88H94" stroke="#6b4f2a" stroke-width="1.4" opacity=".5"/><path d="M10 88q4-10 6 0q3-12 6 0M78 88q4-12 6 0q3-9 6 0" stroke="#4f8a3a" stroke-width="2" fill="none"/><path d="M43 50C42 66 40 78 38 86Q50 90 62 86C60 78 58 66 57 50Z" fill="#f3eee2" stroke="'+K+'" stroke-width="1.8"/><path d="M37 85Q36 79 40 76M63 85Q64 79 60 76" stroke="'+K+'" stroke-width="1.4" fill="none"/><path d="M42 60Q50 66 58 60Q57 66 50 68Q43 66 42 60Z" fill="#fff" stroke="'+K+'" stroke-width="1.2"/><ellipse cx="50" cy="53" rx="34" ry="4" fill="#efe4cc" stroke="'+K+'" stroke-width="1.2"/><path d="M14 52C14 28 32 16 50 16C68 16 86 28 86 52Q50 58 14 52Z" fill="#d23b2a" stroke="'+K+'" stroke-width="2"/><g fill="#fff6e6" stroke="'+K+'" stroke-width=".8"><circle cx="34" cy="30" r="3.6"/><circle cx="50" cy="24" r="3"/><circle cx="64" cy="30" r="4"/><circle cx="26" cy="44" r="3"/><circle cx="44" cy="38" r="3.4"/><circle cx="58" cy="42" r="2.6"/><circle cx="74" cy="44" r="3.2"/></g><path d="M24 34Q32 22 44 19" stroke="#f08070" stroke-width="2.5" fill="none"/>'),
  escargot:S('<path d="M4 87H96" stroke="#6b4f2a" stroke-width="1.4" opacity=".5"/><path d="M10 85C12 78 22 75 34 75L76 74C82 68 90 68 91 74C92 80 86 84 78 84L14 86Z" fill="#cfbb90" stroke="'+K+'" stroke-width="1.8"/><path d="M84 70C85 62 87 57 90 52M79 71C79 63 80 58 82 54" fill="none" stroke="'+K+'" stroke-width="1.8"/><circle cx="90.5" cy="51" r="2.3" fill="'+K+'"/><circle cx="82.3" cy="53" r="2" fill="'+K+'"/><circle cx="48" cy="52" r="25" fill="#b5763d" stroke="'+K+'" stroke-width="1.8"/><path d="'+spirale(49,54,23,2.7)+'" fill="none" stroke="#6e4220" stroke-width="2"/><path d="M30 38C36 30 44 28 52 28" fill="none" stroke="#e2b27a" stroke-width="2.6"/>'),
@@ -652,7 +752,7 @@ const DESS={
    '<path d="M84 52.5L90.5 54L86 56.5" fill="#7a3418" stroke="'+K+'" stroke-width="1"/><path d="M74 39L76 26L90 18M71 40L70 28L82 20" stroke="'+K+'" stroke-width="1.3" fill="none"/>'+
    '<path d="M48 61L40 71L34 84M56 61L54 72L56 84M62 60L68 70L72 84" stroke="#8a3a1c" stroke-width="2" fill="none"/>')
 };
-const DOS=S(ginkgo('none','#f4f1e4','#f4f1e4a0','#f4f1e4'));
+const DOS=S(trefle('none','#f4f1e4','#f4f1e4a0','#f4f1e4'));
 $('filet').innerHTML=DOS;
 /* Le carnet : toutes les espèces dessinées. Celles d’ORDRE donnent leur nom aux 35 pochettes, toutes servent d’illustrations. */
 const GROUPES=['Arbres','Insectes','Oiseaux','Animaux','Plantes et champignons'];
@@ -689,6 +789,7 @@ const ESPECES=[
  {k:'rainette',g:'Animaux',nom:'Rainette verte',lat:'Hyla arborea',fait:'La rainette verte grimpe aux feuilles grâce aux petites ventouses qu’elle a au bout des doigts.'},
  {k:'lucane',g:'Insectes',nom:'Lucane cerf-volant',lat:'Lucanus cervus',fait:'Sa larve passe plusieurs années dans le bois mort avant de devenir adulte. Les belles choses prennent du temps.'},
  {k:'ginkgo',g:'Arbres',nom:'Ginkgo',lat:'Ginkgo biloba',fait:'On l’appelle fossile vivant : sa lignée existait déjà au temps des dinosaures. Il en a vu d’autres.'},
+ {k:'trefle',g:'Plantes et champignons',nom:'Trèfle à quatre feuilles',lat:'Trifolium repens',fait:'Environ un trèfle sur dix mille porte quatre feuilles. Celui-ci, on l’a cherché pour toi.'},
  {k:'demoiselle',g:'Insectes',nom:'Caloptéryx éclatant',lat:'Calopteryx splendens',fait:'On l’appelle demoiselle : au repos, elle replie ses ailes le long du corps, contrairement aux libellules.'},
  {k:'pissenlit',g:'Plantes et champignons',nom:'Pissenlit',lat:'Taraxacum officinale',fait:'Chaque graine de pissenlit a son propre petit parachute et peut voyager très loin avec le vent.'},
  {k:'citron',g:'Insectes',nom:'Papillon citron',lat:'Gonepteryx rhamni',fait:'Il passe l’hiver dehors, immobile entre les feuilles, et c’est l’un des tout premiers papillons à revoler au printemps.'},
@@ -706,6 +807,65 @@ const SPEC=ORDRE.map(k=>ESP[k]);
 
 /* ---------- Données ---------- */
 let BAKED={};try{BAKED=JSON.parse($('recolte').textContent)||{}}catch(e){BAKED={}}
+/* ---------- Verrou : sur le site public, cartes et photos sont chiffrées avec le code ---------- */
+const VERROU=BAKED.verrou&&typeof BAKED.verrou==='object'&&typeof BAKED.verrou.donnees==='string'?BAKED.verrou:null;
+let CLE=null;
+const MOISC={};[['janvier','janv','jan'],['fevrier','fevr','fev'],['mars','mar'],['avril','avr'],['mai'],['juin'],['juillet','juil'],['aout'],['septembre','sept','sep'],['octobre','oct'],['novembre','nov'],['decembre','dec']].forEach((n,i)=>n.forEach(x=>{MOISC[x]=i+1}));
+/* Même règle que publier.py : « 7/3/2004 », « 07.03.04 », « 7 mars 2004 » ou « 07032004 » donnent tous 07032004. */
+function normCode(v){
+  const t=String(v||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/’/g,"'").trim();
+  const u=t.replace(/([0-9])\s*(?:er|ere|e|eme)(?=[^a-z]|$)/g,'$1').replace(/[a-z]+/g,w=>Object.prototype.hasOwnProperty.call(MOISC,w)?' '+MOISC[w]+' ':w);
+  if(/[a-z]/.test(u)||!/[0-9]/.test(u))return t.replace(/\s+/g,'');
+  const g=u.match(/[0-9]+/g),d2=x=>x.padStart(2,'0'),an=y=>y.length===2?(+y<=30?'20':'19')+y:y;
+  if(g.length===3)return g[0].length===4?d2(g[2])+d2(g[1])+an(g[0]):d2(g[0])+d2(g[1])+an(g[2]);
+  if(g.length===2)return d2(g[0])+d2(g[1]);
+  if(g.length===1){const x=g[0],ok=(d,m,y)=>d>=1&&d<=31&&m>=1&&m<=12&&y>=1900&&y<=2099;
+    if(x.length===8)return !ok(+x.slice(0,2),+x.slice(2,4),+x.slice(4))&&ok(+x.slice(6),+x.slice(4,6),+x.slice(0,4))?x.slice(6)+x.slice(4,6)+x.slice(0,4):x;
+    if(x.length===6)return x.slice(0,4)+an(x.slice(4));
+    return x}
+  return g.join('');
+}
+const b64o=v=>Uint8Array.from(atob(v),c=>c.charCodeAt(0));
+const o64=a=>btoa(String.fromCharCode.apply(null,a)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const o64r=v=>b64o(v.replace(/-/g,'+').replace(/_/g,'/')+'==='.slice((v.length+3)%4));
+async function deriver(code){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(normCode(code)),'PBKDF2',false,['deriveBits']);return new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',hash:'SHA-256',salt:b64o(VERROU.sel),iterations:VERROU.iter},k,256))}
+async function essayer(brut){const cle=await crypto.subtle.importKey('raw',brut,'AES-GCM',false,['decrypt']),o=b64o(VERROU.donnees);
+  const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:o.slice(0,12)},cle,o.slice(12));return {cle,cartes:JSON.parse(new TextDecoder().decode(t))}}
+const cheminCookie=()=>location.pathname.replace(/[^/]*$/,'')||'/';
+const lireCookie=()=>{const m=document.cookie.match(/(?:^|;\s*)lidie_cle=([A-Za-z0-9_-]+)/);return m?m[1]:''};
+/* Le cookie garde la clé (pas le code) sur cet appareil ; il est renouvelé à chaque visite. */
+const poserCookie=(v,age)=>{document.cookie='lidie_cle='+v+';path='+cheminCookie()+';max-age='+age+';samesite=strict'+(location.protocol==='https:'?';secure':'')};
+const CLAIR=new Map(),ENCOURS=new Map();
+const chiffree=v=>/^images\/[\w.-]+\.bin$/.test(v);
+const attrSrc=v=>chiffree(v)?(CLAIR.has(v)?'src="'+esc(CLAIR.get(v))+'"':'data-chiffre="'+esc(v)+'"'):'src="'+esc(v)+'"';
+function urlClaire(v){
+  if(!ENCOURS.has(v))ENCOURS.set(v,(async()=>{if(!CLE)throw new Error('fermé');const r=await fetch(v);if(!r.ok)throw new Error('absente');
+    const o=new Uint8Array(await r.arrayBuffer()),c=await crypto.subtle.decrypt({name:'AES-GCM',iv:o.slice(0,12)},CLE,o.slice(12));
+    const u=URL.createObjectURL(new Blob([c],{type:'image/jpeg'}));CLAIR.set(v,u);return u})().catch(e=>{ENCOURS.delete(v);throw e}));
+  return ENCOURS.get(v)}
+function montrerImgs(){document.querySelectorAll('img[data-chiffre]').forEach(im=>{const v=im.getAttribute('data-chiffre');im.removeAttribute('data-chiffre');urlClaire(v).then(u=>{im.src=u}).catch(()=>{})})}
+function finVerrou(r,g){CLE=r.cle;BAKED.cartes=Array.isArray(r.cartes)?r.cartes:[];poserCookie(g,60*86400);
+  document.body.classList.remove('ferme','demande');new MutationObserver(montrerImgs).observe(document.body,{childList:true,subtree:true});montrerImgs()}
+async function ouvrirVerrou(){
+  document.body.classList.add('ferme');$('oubli').hidden=false;
+  if(!window.crypto||!crypto.subtle){document.body.classList.add('demande');$('porteErr').textContent='Ce navigateur ne sait pas ouvrir le carnet. Essaie avec un autre.';$('porteOk').disabled=true;return new Promise(()=>{})}
+  const garde=lireCookie();
+  if(garde){try{finVerrou(await essayer(o64r(garde)),garde);return}catch(e){poserCookie('',0)}}
+  $('porteEmb').innerHTML=DESS.trefle;$('porteTitre').innerHTML=titreHTML(cfg.titre||'Lidie Master');
+  if(VERROU.indice){$('porteIndice').textContent=String(VERROU.indice).slice(0,140);$('porteIndice').hidden=false}
+  document.body.classList.add('demande');
+  const f=$('porte'),champ=$('code'),ok=$('porteOk'),err=$('porteErr');
+  setTimeout(()=>champ.focus(),60);
+  return new Promise(res=>{
+    f.onsubmit=async e=>{e.preventDefault();if(ok.disabled)return;
+      if(!normCode(champ.value)){err.textContent='Écris le code d’abord.';champ.focus();return}
+      ok.disabled=true;ok.textContent='Vérification…';err.textContent='';
+      try{const brut=await deriver(champ.value),r=await essayer(brut);finVerrou(r,o64(brut));res()}
+      catch(x){ok.disabled=false;ok.textContent='Ouvrir';err.textContent='Ce n’est pas le bon code.';f.classList.remove('secoue');void f.offsetWidth;f.classList.add('secoue');champ.select()}
+    };
+  });
+}
+$('oubli').onclick=()=>{poserCookie('',0);location.reload()};
 function normCfg(d){d=d&&typeof d==='object'?d:{};const a=Array.isArray(d.auteurs)?d.auteurs.map(x=>String(x||'').slice(0,24)):[];return {prenom:typeof d.prenom==='string'?d.prenom.slice(0,30):DEF.prenom,titre:typeof d.titre==='string'&&d.titre.trim()?d.titre.slice(0,40):DEF.titre,debut:pd(d.debut)?d.debut:DEF.debut,fin:pd(d.fin)?d.fin:DEF.fin,essai:d.essai===''?'':pd(d.essai)?d.essai:DEF.essai,auteurs:[0,1,2].map(i=>a[i]||DEF.auteurs[i])}}
 const sn=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 function parNom(v){const t=sn(v);if(t.length<3)return '';const e=ESPECES.find(e=>sn(e.nom)===t||e.k===t)||ESPECES.find(e=>t.startsWith(sn(e.nom))||sn(e.nom).startsWith(t));return e?e.k:''}
@@ -723,7 +883,7 @@ const auj=()=>iso(new Date());
 const essaiActif=()=>!!cfg.essai&&cfg.essai<cfg.debut&&auj()<cfg.debut;
 const estEssai=j=>!!j&&j===cfg.essai&&essaiActif();
 const lesJours=()=>essaiActif()?[cfg.essai,...jours()]:jours();
-const ESSAI={k:'ginkgo',nom:'Pochette d’essai',lat:'Tentamen primum',fait:''};
+const ESSAI={k:'trefle',nom:'Porte-bonheur',lat:'Tentamen primum',fait:''};
 function cartesEssai(){const d=cfg.essai;return [
  {id:'essai-1',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Un petit mot',latin:'Verbum breve',texte:'Exemple de carte avec seulement du texte. Quelques lignes suffisent ; si c’est plus long, le texte défile dans la carte. Les vraies pochettes s’ouvriront à partir du '+lib(cfg.debut)+'.',motif:'',image:'',cree:-3},
  {id:'essai-2',jour:d,auteur:1,type:'photo',rarete:'rare',titre:'Un dessin',latin:'Pictura rara',texte:'Exemple avec un dessin pris en photo. L’image est facultative, sur n’importe quelle carte. Les rares ont des reflets nacrés : bouge la souris ou ton doigt dessus.',motif:'',image:'exemples/dessin.jpg',ratio:1.3333,cree:-2},
@@ -745,6 +905,13 @@ function cartesDu(j){
   const s=spec(j);
   return [{id:'note-'+j,jour:j,auteur:-1,type:'dessin',rarete:'commune',titre:s.nom,latin:s.lat,texte:s.fait,motif:s.k,image:'',cree:0}];
 }
+/* Une pochette par personne et par jour, avec autant de cartes qu'elle en a mis. */
+const cleP=(j,a)=>j+'|'+a;
+const estOuv=(j,a)=>ouvertes.has(cleP(j,a));
+function paquets(j){const g=new Map();cartesDu(j).forEach(c=>{if(!g.has(c.auteur))g.set(c.auteur,[]);g.get(c.auteur).push(c)});return [...g].sort((x,y)=>x[0]-y[0]).map(([a,l])=>({a,l}))}
+const deNom=a=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(qui(a))?'d’':'de ')+qui(a);
+let selA=null;
+function paquetSel(j){const ps=paquets(j);let p=ps.find(x=>x.a===selA);if(!p){p=ps.find(x=>!estOuv(j,x.a))||ps[0];selA=p.a}return p}
 const srcImg=c=>c.imageUrl&&/^blob:/.test(c.imageUrl)?c.imageUrl:!c.image?'':/^(images|exemples)\//.test(c.image)?c.image:'/_blob/'+c.image;
 
 /* ---------- Rendu des cartes ---------- */
@@ -754,7 +921,7 @@ document.addEventListener('load',e=>{const im=e.target,c=im&&im.parentNode;if(!i
 function visuel(c){const im=srcImg(c);if(im)return {g:'image',im};const mo=c.motif||(c.type!=='mot'?spec(c.jour).k:'');return DESS[mo]?{g:'dessin',mo}:{g:'mot'}}
 function carteHTML(c,n,tot){
   const v=visuel(c),ar=c.ratio||RATIOS[v.im];
-  const planche=v.g==='image'?'<div class="planche"><span class="cliche"'+(ar?' style="--ar:'+(+ar).toFixed(4)+'"':'')+'><img alt="'+esc(c.titre||'Image de '+qui(c.auteur))+'" src="'+esc(v.im)+'"></span></div>':v.g==='dessin'?'<div class="planche">'+DESS[v.mo]+'</div>':'';
+  const planche=v.g==='image'?'<div class="planche"><span class="cliche"'+(ar?' style="--ar:'+(+ar).toFixed(4)+'"':'')+'><img alt="'+esc(c.titre||'Image de '+qui(c.auteur))+'" '+attrSrc(v.im)+'></span></div>':v.g==='dessin'?'<div class="planche">'+DESS[v.mo]+'</div>':'';
   return '<article class="fiche '+v.g+' '+c.rarete+'" style="--a:'+encre(c.auteur)+';--del:-'+((n||1)*3.7%11).toFixed(1)+'s">'+planche+
     (c.rarete!=='commune'?'<span class="tampon">'+(c.rarete==='rare'?'rare':'très rare')+'</span>':'')+
     (c.exemple?'<span class="ex">exemple</span>':'')+
@@ -764,17 +931,27 @@ function carteHTML(c,n,tot){
 }
 function miniHTML(c){
   const v=visuel(c);
-  const haut=v.g==='image'?'<div class="pl"><img alt="" src="'+esc(v.im)+'"></div>':v.g==='dessin'?'<div class="pl">'+DESS[v.mo]+'</div>':'<div class="ext">'+esc(c.texte)+'</div>';
+  const haut=v.g==='image'?'<div class="pl"><img alt="" '+attrSrc(v.im)+'></div>':v.g==='dessin'?'<div class="pl">'+DESS[v.mo]+'</div>':'<div class="ext">'+esc(c.texte)+'</div>';
   return '<div class="mi '+c.rarete+'" style="--a:'+encre(c.auteur)+'">'+haut+'<b>'+esc(c.titre||'Sans titre')+'</b><span>'+esc(qui(c.auteur))+' · '+esc(court(c.jour))+(c.rarete!=='commune'?' · '+RARE[c.rarete].toLowerCase():'')+'</span></div>';
 }
-function packHTML(j){
-  const k=idx(j)+1,s=spec(j),ferme=!dispo(j),pret=peutOuvrir(),n=pret&&!ferme?cartesDu(j).length:0;
+function packHTML(j,a){
+  const k=idx(j)+1,s=spec(j),ferme=!dispo(j),pret=peutOuvrir(),perso=a!=null&&a>=0;
+  const pq=pret&&!ferme?paquets(j).find(x=>x.a===a):null,n=pq?pq.l.length:0;
   const attente=etat==='hors'?'connecte-toi pour l’ouvrir':etat==='erreur'?'réessaie plus tard':'un instant…';
-  return '<div class="sachet'+(ferme?' ferme':pret?'':' attend')+'" id="pack" style="--sp:'+papier(j)+'">'+
-    '<div class="rabat" id="rabat"'+(ferme||!pret?'':' role="button" tabindex="0" aria-label="Déchirer la pochette '+(estEssai(j)?'d’essai':'n° '+k)+'"')+'>'+
+  const no=estEssai(j)?'d’essai':'n° '+k;
+  return '<div class="sachet'+(ferme?' ferme':pret?'':' attend')+(perso?' perso':'')+'" id="pack" style="--sp:'+(perso?SACHETS[a]+';--a:'+encre(a):papier(j))+'">'+
+    '<div class="rabat" id="rabat"'+(ferme||!pret?'':' role="button" tabindex="0" aria-label="Déchirer la pochette '+(perso?esc(deNom(a)):no)+'"')+'>'+
     (ferme?'<span class="cachet"></span><span class="tirer">fermée jusqu’au '+esc(court(j))+'</span>':'<span class="tirer">'+(pret?'déchirer ici →':attente)+'</span>')+'<span class="fente"></span></div>'+
-    '<div class="corps"><div class="etiq"><span class="petit">Pochette</span><span class="no">'+(estEssai(j)?'d’essai':k)+'</span>'+DESS[s.k]+'<span class="nom">'+esc(s.nom)+'</span><span class="lat">'+esc(s.lat)+'</span><span class="bas"><span>'+esc(court(j))+'</span><span>'+(n?pl(n,'carte'):'')+'</span></span></div></div></div>';
+    '<div class="corps"><div class="etiq">'+(perso?'<span class="petit">Pochette '+no+'</span><span class="no">'+esc(qui(a))+'</span>':'<span class="petit">Pochette</span><span class="no">'+(estEssai(j)?'d’essai':k)+'</span>')+
+    DESS[s.k]+'<span class="nom">'+esc(s.nom)+'</span><span class="lat">'+esc(s.lat)+'</span><span class="bas"><span>'+esc(court(j))+'</span><span>'+(n?pl(n,'carte'):'')+'</span></span></div></div></div>';
 }
+/* Les autres pochettes du jour, encore fermées, dépassent derrière celle qu'on regarde. */
+function tas(j,a,html){
+  const autres=paquets(j).filter(p=>p.a>=0&&p.a!==a&&!estOuv(j,p.a)).slice(0,2);
+  if(!autres.length)return html;
+  return '<div class="tas">'+autres.map((p,i)=>'<button type="button" class="ombre" data-a="'+p.a+'" style="--sp:'+SACHETS[p.a]+';--x:'+(i?-34:34)+'px;--r:'+(i?-6:6)+'deg" aria-label="Voir la pochette '+esc(deNom(p.a))+'"></button>').join('')+html+'</div>';
+}
+function brancherTas(){$('plateau').querySelectorAll('.ombre').forEach(b=>b.onclick=()=>{selA=+b.dataset.a;pile=null;rendreScene()})}
 
 /* ---------- Scène ---------- */
 function jourParDefaut(){const l=jours(),t=auj();if(l.includes(t))return t;if(t<l[0])return essaiActif()&&cfg.essai<=t?cfg.essai:l[0];return l[l.length-1]}
@@ -782,36 +959,44 @@ function puces(list){
   const a=[...new Set(list.map(c=>c.auteur))];
   return a.length?'<span class="dl">De la part de</span>'+a.map(x=>'<span class="qui" style="--a:'+encre(x)+'"><i></i>'+esc(qui(x))+'</span>').join(''):'';
 }
+function choixHTML(j,a){
+  const ps=paquets(j);
+  if(ps.length<2)return puces(ps.length?ps[0].l:[]);
+  return '<span class="dl">Pochettes du jour</span>'+ps.map(p=>{const o=estOuv(j,p.a);return '<button type="button" class="qui choix'+(p.a===a?' actif':'')+(o?' vu':'')+'" data-a="'+p.a+'" style="--a:'+encre(p.a)+'" aria-pressed="'+(p.a===a)+'"><i></i>'+esc(qui(p.a))+(o?'<small> · ouverte</small>':'')+'</button>'}).join('');
+}
+function brancherChoix(){$('iDe').querySelectorAll('.choix').forEach(b=>b.onclick=()=>{const a=+b.dataset.a;if(a===selA)return;selA=a;pile=null;rendreScene()})}
 function boutonDechirer(j){$('iActions').innerHTML='<button type="button" class="btn" id="dechirer">Déchirer d’un coup</button>';$('dechirer').onclick=()=>ouvrir(j)}
 function rendreScene(){
   if(traction){aRefaire=true;return}
   const j=sel,l=jours(),k=idx(j)+1,p=$('plateau'),act=$('iActions');
   $('iDate').textContent=lib(j)+(j===auj()?', aujourd’hui':'');
-  $('iTitre').textContent=estEssai(j)?'Pochette d’essai':titreJour(k);
+  $('iTitre').textContent=estEssai(j)?'Pochettes d’essai':titreJour(k);
   if(!dispo(j)){
     pile=null;p.innerHTML=packHTML(j);$('iDe').innerHTML='';act.innerHTML='';
     const t=auj();
-    $('iTexte').textContent=t<l[0]&&j===l[0]?'Ta première pochette s’ouvre '+lib(j)+'. Encore '+pl(entre(t,j),'jour')+' de patience.':'Celle-ci s’ouvre '+lib(j)+'. Pas avant, même en insistant.';
+    $('iTexte').textContent=t<l[0]&&j===l[0]?'Tes premières pochettes s’ouvrent '+lib(j)+'. Encore '+pl(entre(t,j),'jour')+' de patience.':'Celles de ce jour s’ouvrent '+lib(j)+'. Pas avant, même en insistant.';
     return;
   }
-  if(pile&&pile.jour===j){if(!pile.attente)rendrePile();return}
-  pile=null;
   if(!peutOuvrir()){
-    p.innerHTML=packHTML(j);$('iDe').innerHTML='';act.innerHTML='';
+    pile=null;p.innerHTML=packHTML(j);$('iDe').innerHTML='';act.innerHTML='';
     $('iTexte').textContent=etat==='hors'?'Pour ouvrir tes pochettes, connecte-toi à ton compte Claude, puis rouvre ce lien.':etat==='erreur'?'Les cartes ne peuvent pas être chargées pour le moment. Réessaie un peu plus tard.':etat==='lent'?'Les cartes mettent du temps à arriver. Vérifie ta connexion, elles s’afficheront toutes seules.':'Un instant, les cartes arrivent…';
     return;
   }
-  const list=cartesDu(j);
-  $('iDe').innerHTML=puces(list);
-  if(ouvertes.has(j)){
-    rendreRangee(j);
-    $('iTexte').textContent='Déjà ouverte. Fais défiler pour relire tes cartes, ou touches-en une pour l’agrandir.';
-    act.innerHTML='<button type="button" class="btn creux" id="rejouer">Rouvrir la pochette</button>';boutonIncliner(act);
-    $('rejouer').onclick=()=>{p.innerHTML=packHTML(j);brancher(j);$('iTexte').textContent='Fais glisser ton doigt le long du pointillé pour la déchirer encore une fois.';boutonDechirer(j)};
+  const ps=paquets(j),pq=paquetSel(j),a=pq.a,list=pq.l;
+  if(pile&&pile.jour===j&&pile.a===a){if(!pile.attente)rendrePile();return}
+  pile=null;
+  $('iDe').innerHTML=choixHTML(j,a);brancherChoix();
+  if(estOuv(j,a)){
+    rendreRangee(j,list);
+    const reste=ps.filter(x=>!estOuv(j,x.a));
+    $('iTexte').textContent=reste.length?'Pochette ouverte. Il t’en reste '+(['une','deux','trois'][reste.length-1]||reste.length)+' : '+et(reste.map(x=>'celle '+deNom(x.a)))+'.':'Déjà ouverte. Fais défiler pour relire tes cartes, ou touches-en une pour l’agrandir.';
+    act.innerHTML=(reste.length?'<button type="button" class="btn" id="suite">Ouvrir la pochette '+esc(deNom(reste[0].a))+'</button>':'')+'<button type="button" class="btn creux" id="rejouer">Rouvrir la pochette</button>';boutonIncliner(act);
+    if($('suite'))$('suite').onclick=()=>{selA=reste[0].a;pile=null;rendreScene()};
+    $('rejouer').onclick=()=>{p.innerHTML=packHTML(j,a);brancher(j);$('iTexte').textContent='Fais glisser ton doigt le long du pointillé pour la déchirer encore une fois.';boutonDechirer(j)};
     return;
   }
-  p.innerHTML=packHTML(j);
-  $('iTexte').textContent=(estEssai(j)?'Une pochette pour tester avant le grand jour. ':'')+'Fais glisser ton doigt le long du pointillé, d’un bout à l’autre, pour la déchirer. '+(list.length>1?list.length+' cartes t’attendent dedans.':'Une carte t’attend dedans.');
+  p.innerHTML=tas(j,a,packHTML(j,a));brancherTas();
+  $('iTexte').textContent=(estEssai(j)?'Une pochette pour tester avant le grand jour. ':'')+(a>=0&&ps.length>1?'Voici la pochette '+deNom(a)+'. ':'')+'Fais glisser ton doigt le long du pointillé, d’un bout à l’autre, pour la déchirer. '+(list.length>1?list.length+' cartes t’attendent dedans.':'Une carte t’attend dedans.');
   boutonDechirer(j);
   brancher(j);
 }
@@ -823,23 +1008,25 @@ function brancher(j){
     pk.style.setProperty('--p',0);
     if(!bouge){pk.classList.remove('secoue');void pk.offsetWidth;pk.classList.add('secoue');$('iTexte').textContent='Pose ton doigt sur le pointillé et glisse jusqu’au bout, sans lever.'}
     if(aRefaire){aRefaire=false;rendreScene()}};
-  r.onpointerdown=e=>{if(e.button>0)return;x0=e.clientX;w=r.getBoundingClientRect().width;p=0;bouge=false;traction=true;try{r.setPointerCapture(e.pointerId)}catch(_){}pk.classList.add('tire')};
-  r.onpointermove=e=>{if(x0==null)return;const dx=Math.abs(e.clientX-x0);if(dx>6)bouge=true;p=Math.min(1,dx/(w*.8));pk.style.setProperty('--p',p.toFixed(3));if(p>=1){x0=null;fin(true)}};
+  r.onpointerdown=e=>{if(e.button>0)return;SON.reveil();SON.dechire(0);x0=e.clientX;w=r.getBoundingClientRect().width;p=0;bouge=false;traction=true;try{r.setPointerCapture(e.pointerId)}catch(_){}pk.classList.add('tire')};
+  r.onpointermove=e=>{if(x0==null)return;const dx=Math.abs(e.clientX-x0);if(dx>6)bouge=true;p=Math.min(1,dx/(w*.8));pk.style.setProperty('--p',p.toFixed(3));SON.dechire(p);if(p>=1){x0=null;fin(true)}};
   r.onpointerup=()=>{if(x0==null)return;x0=null;fin(false)};
   r.onpointercancel=()=>{if(x0==null)return;x0=null;p=0;bouge=true;fin(false)};
   r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();ouvrir(j)}};
 }
 function ouvrir(j){
   const pk=$('pack');if(!pk||pk.classList.contains('ouvert')||!peutOuvrir()||!dispo(j))return;
-  pk.style.setProperty('--p',1);pk.classList.add('ouvert');
+  const pq=paquetSel(j);
+  pk.style.setProperty('--p',1);pk.classList.add('ouvert');SON.rip();
+  $('plateau').querySelectorAll('.ombre').forEach(o=>o.remove());
   $('iActions').innerHTML='';$('iTexte').textContent='';
-  pile={jour:j,liste:cartesDu(j),i:0,face:false,neuf:true,attente:true};
+  pile={jour:j,a:pq.a,liste:pq.l,i:0,face:false,neuf:true,attente:true};
   const moi=pile;
-  setTimeout(()=>{if(pile!==moi)return;pile.attente=false;rendrePile();const e=$('pileEl');if(e)e.focus({preventScroll:true})},delai(1000));
+  setTimeout(()=>{if(pile!==moi)return;pile.attente=false;SON.passe(.25);rendrePile();const e=$('pileEl');if(e)e.focus({preventScroll:true})},delai(1000));
 }
 function rendrePile(){
   const p=$('plateau'),{jour,liste,i}=pile;
-  if(i>=liste.length){ouvertes.add(jour);store.set('pochettes-ouvertes',[...ouvertes]);pile=null;rendreScene();rendreJours();rendreCollection();return}
+  if(i>=liste.length){ouvertes.add(cleP(jour,pile.a));store.set('pochettes-ouvertes',[...ouvertes]);pile=null;rendreScene();rendreJours();rendreCollection();return}
   const reste=liste.length-i,dos='<div class="dos">'+DOS+'</div>';
   p.innerHTML='<div class="indice" id="indice"></div><div class="pile'+(pile.neuf?' neuf':'')+'" id="pileEl" role="button" tabindex="0" aria-label="Carte suivante">'+
     (reste>2?'<div class="c3d d2">'+dos+'</div>':'')+(reste>1?'<div class="c3d d1">'+dos+'</div>':'')+
@@ -856,18 +1043,18 @@ function textesPile(){
   $('indice').classList.toggle('brille',r!=='commune');
   $('indice').textContent=face?(apres?'Touche pour la suivante':'Touche pour ranger tes cartes'):r==='tres-rare'?'Celle-ci brille très fort… Touche pour la retourner':r==='rare'?'Celle-ci brille un peu… Touche pour la retourner':'Touche la carte pour la retourner';
   $('iTexte').textContent=(face&&r!=='commune'?(r==='rare'?'Une carte rare ! ':'Une carte très rare ! '):'')+(face?(apres?'Encore '+pl(apres,'carte')+' après celle-ci.':'C’était la dernière. Elles vont toutes dans ta collection.'):(i?'Retourne la suivante.':'Retourne tes cartes une par une.'));
-  $('iDe').innerHTML=puces(liste);$('iActions').innerHTML='';
+  $('iDe').innerHTML=choixHTML(pile.jour,pile.a);brancherChoix();$('iActions').innerHTML='';
 }
 function avancer(){
   if(!pile||pile.attente)return;
-  if(!pile.face){pile.face=true;$('dessus').classList.add('face','eclat');textesPile();const r=pile.liste[pile.i].rarete;if(r!=='commune')bouffee($('pileEl'),r==='rare'?16:32);return}
-  if(pile.part)return;pile.part=true;
+  if(!pile.face){pile.face=true;$('dessus').classList.add('face','eclat');textesPile();const r=pile.liste[pile.i].rarete;SON.retourne(r);if(r!=='commune')bouffee($('pileEl'),r==='rare'?16:32);return}
+  if(pile.part)return;pile.part=true;SON.passe();
   $('dessus').classList.add('part');
   const moi=pile;
   setTimeout(()=>{if(pile!==moi)return;pile.i++;pile.face=false;pile.part=false;rendrePile();const e=$('pileEl');if(e)e.focus({preventScroll:true})},delai(380));
 }
-function rendreRangee(j){
-  const p=$('plateau'),l=cartesDu(j);
+function rendreRangee(j,l){
+  const p=$('plateau');l=l||cartesDu(j);
   p.innerHTML='<div class="rangee" id="rangee" tabindex="0" aria-label="Cartes de la pochette">'+l.map((c,i)=>carteHTML(c,i+1,l.length)).join('')+'</div>'+
     (l.length>1?'<div class="nav"><button type="button" id="prec" aria-label="Carte précédente">‹</button><button type="button" id="suiv" aria-label="Carte suivante">›</button></div>':'');
   const r=$('rangee'),pas=d=>{const c=r.querySelector('.fiche');if(c)r.scrollBy({left:d*(c.offsetWidth+18),behavior:reduit.matches?'auto':'smooth'})};
@@ -941,41 +1128,41 @@ function bouffee(el,n){
 }
 
 /* ---------- En-tête, pochettes, collection ---------- */
+const titreHTML=t=>{const m=String(t).trim().split(/\s+/),a=m.shift()||'',b=m.join(' ');return esc(a)+(b?' <em>'+esc(b)+'</em>':'')};
 function poserTitre(t){
   const h=$('titre');document.title=t;if(h.dataset.t===t)return;h.dataset.t=t;
-  const m=String(t).trim().split(/\s+/),a=m.shift()||'',b=m.join(' ');
-  h.innerHTML=esc(a)+(b?' <em>'+esc(b)+'</em>':'');
+  h.innerHTML=titreHTML(t);
 }
 function bloc(v,s){return '<div><b>'+v+'</b><span>'+esc(s)+'</span></div>'}
 function rendreTete(){
   const l=jours(),t=auj(),n=l.length;
   poserTitre(cfg.titre||(cfg.prenom?'Les pochettes de '+cfg.prenom:'Une pochette par jour'));
-  $('sous').textContent='Une pochette à déchirer chaque jour, du '+lib(l[0])+' au '+lib(l[n-1])+'. Dedans, des mots, des dessins et des photos de '+et(cfg.auteurs)+'.';
+  $('sous').textContent='Des pochettes à déchirer chaque jour, du '+lib(l[0])+' au '+lib(l[n-1])+' : une par personne, avec des mots, des dessins et des photos de '+et(cfg.auteurs)+'.';
   let h;
-  if(t<l[0]){const r=entre(t,l[0]);h=bloc(r,r>1?'jours avant la première pochette':'jour avant la première pochette')+bloc(n,'pochettes en tout')}
-  else if(t>l[n-1])h=bloc(n,'pochettes, toutes ouvertes à présent');
-  else{const k=l.indexOf(t)+1,r=n-k;h=bloc(k,'jour sur '+n)+(r?bloc(r,r>1?'pochettes encore à venir':'pochette encore à venir'):'')}
+  if(t<l[0]){const r=entre(t,l[0]);h=bloc(r,r>1?'jours avant les premières pochettes':'jour avant les premières pochettes')+bloc(n,'jours de pochettes')}
+  else if(t>l[n-1])h=bloc(n,'jours de pochettes, tous passés');
+  else{const k=l.indexOf(t)+1,r=n-k;h=bloc(k,'jour sur '+n)+(r?bloc(r,r>1?'jours encore à venir':'jour encore à venir'):'')}
   $('compte').innerHTML=h;
-  $('pied').textContent='Préparé par '+et(cfg.auteurs)+'. Une nouvelle pochette s’ouvre chaque jour à minuit.';
+  $('pied').textContent='Préparé par '+et(cfg.auteurs)+'. De nouvelles pochettes s’ouvrent chaque jour à minuit.';
   $('atNote').textContent='Vous seuls voyez cette partie. '+(cfg.prenom||'Votre amie')+' ne voit que les pochettes et sa collection, sans les cartes d’exemple.';
 }
 function rendreJours(){
-  const l=jours(),t=auj();
-  $('jours').innerHTML=lesJours().map(j=>{const d=pd(j),ok=dispo(j),o=ok&&ouvertes.has(j),e=estEssai(j);
-    return '<button type="button" class="jour'+(ok?'':' ferme')+(o?' ouvert':'')+(j===t?' auj':'')+(j===sel?' sel':'')+'" data-j="'+j+'" style="--sp:'+papier(j)+'" aria-label="'+(e?'Pochette d’essai':'Pochette n° '+(idx(j)+1))+', '+lib(j)+(ok?(o?', ouverte':', à ouvrir'):', pas encore disponible')+'"'+(j===sel?' aria-current="true"':'')+'>'+
+  const l=jours(),t=auj(),pret=peutOuvrir();
+  $('jours').innerHTML=lesJours().map(j=>{const d=pd(j),ok=dispo(j),ps=ok&&pret?paquets(j):[],o=ps.length>0&&ps.every(p=>estOuv(j,p.a)),att=ps.filter(p=>p.a>=0&&!estOuv(j,p.a)),e=estEssai(j);
+    return '<button type="button" class="jour'+(ok?'':' ferme')+(o?' ouvert':'')+(j===t?' auj':'')+(j===sel?' sel':'')+'" data-j="'+j+'" style="--sp:'+papier(j)+'" aria-label="'+(e?'Pochettes d’essai':'Jour '+(idx(j)+1))+', '+lib(j)+(ok?(o?', tout est ouvert':att.length?', '+pl(att.length,'pochette')+' à ouvrir':', à ouvrir'):', pas encore disponible')+'"'+(j===sel?' aria-current="true"':'')+'>'+
       (ok?'':'<span class="cachet"></span>')+
-      '<span class="lab">'+(o?DESS[spec(j).k]+'<span class="m">'+court(j)+'</span>':'<span class="n">'+d.getDate()+'</span><span class="m">'+MOIS[d.getMonth()]+'</span>')+'</span>'+
+      '<span class="lab">'+(o?DESS[spec(j).k]+'<span class="m">'+court(j)+'</span>':'<span class="n">'+d.getDate()+'</span><span class="m">'+MOIS[d.getMonth()]+'</span>'+(att.length?'<span class="pts">'+att.map(p=>'<i style="--a:'+encre(p.a)+'"></i>').join('')+'</span>':''))+'</span>'+
       (e?'<span class="tag">essai</span>':j===t?'<span class="tag">aujourd’hui</span>':'')+'</button>'}).join('');
   $('jours').querySelectorAll('.jour').forEach(b=>b.onclick=()=>{
     if(b.dataset.j===sel&&pile)return;
-    sel=b.dataset.j;pile=null;rendreJours();rendreScene();
+    sel=b.dataset.j;selA=null;pile=null;rendreJours();rendreScene();
     $('plateau').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'center'});
   });
-  $('calNote').textContent=t<l[0]?'La première s’ouvre '+lib(l[0])+'. Ensuite, une nouvelle chaque jour à minuit.':t>l[l.length-1]?'Toutes les pochettes sont ouvertes. Elles restent ici, tu peux revenir les relire.':'Une nouvelle pochette s’ouvre chaque jour à minuit, jusqu’au '+lib(l[l.length-1])+'.';
+  $('calNote').textContent=t<l[0]?'Les premières s’ouvrent '+lib(l[0])+'. Ensuite, de nouvelles chaque jour à minuit.':t>l[l.length-1]?'Tout est ouvert. Les pochettes restent ici, tu peux revenir les relire.':'De nouvelles pochettes s’ouvrent chaque jour à minuit, jusqu’au '+lib(l[l.length-1])+'.';
 }
 function rendreCollection(){
   const items=[];
-  if(peutOuvrir())lesJours().forEach(j=>{if(dispo(j)&&ouvertes.has(j)){const c=cartesDu(j);c.forEach((x,i)=>items.push([x,i+1,c.length]))}});
+  if(peutOuvrir())lesJours().forEach(j=>{if(dispo(j))paquets(j).forEach(p=>{if(estOuv(j,p.a))p.l.forEach((x,i)=>items.push([x,i+1,p.l.length]))})});
   $('clNote').textContent=items.length?pl(items.length,'carte')+' dans ta collection. Touche une carte pour la relire en grand.':'Rien ici pour l’instant. Chaque carte que tu ouvres vient se ranger ici.';
   const g=$('grille');
   g.innerHTML=items.length?items.map((x,i)=>'<button type="button" class="mini" data-i="'+i+'" aria-label="'+esc((x[0].titre||'Carte')+', de '+qui(x[0].auteur)+', '+court(x[0].jour))+'">'+miniHTML(x[0])+'</button>').join(''):'<div class="vide"></div><div class="vide"></div><div class="vide"></div>';
@@ -1109,10 +1296,16 @@ $('apercu').onchange=()=>{apercu=$('apercu').checked;store.set('pochettes-apercu
 $('raz').onclick=()=>{ouvertes=new Set();store.set('pochettes-ouvertes',[]);pile=null;toutRendre()};
 
 /* ---------- Démarrage ---------- */
+const ICSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
+const ICMUET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
+function majSon(){const a=SON.actif(),b=$('son');b.innerHTML=(a?ICSON:ICMUET)+'<span>'+(a?'Son activé':'Son coupé')+'</span>';b.title=a?'Couper le son':'Remettre le son'}
+$('son').onclick=()=>{SON.basculer();majSon()};majSon();
+['pointerdown','touchend','keydown'].forEach(t=>document.addEventListener(t,()=>SON.reveil(),{passive:true}));
+if(VERROU)document.body.classList.add('ferme');
 toutRendre();
 
 (async()=>{
-  if(!window.claude||typeof window.claude.use!=='function'){etat='fige';toutRendre();return}
+  if(!window.claude||typeof window.claude.use!=='function'){if(VERROU)await ouvrirVerrou();etat='fige';toutRendre();return}
   const minuteur=setTimeout(()=>{if(etat==='attente'){etat='lent';toutRendre()}},10000);
   (async()=>{
     try{
