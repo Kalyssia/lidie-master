@@ -49,8 +49,6 @@ body.mode-atelier .voeu,body.mode-atelier #pied,body.mode-atelier .minuit{displa
 .lcd svg{display:block;width:10px;height:18px;overflow:visible;transform:skewX(-6deg);fill:#f4f1e414;filter:drop-shadow(0 0 2px #f2c94c59)}
 .lcd svg.dp{width:3px}
 .lcd .on{fill:currentColor}
-.lcd i{font:700 13px/1 Karla,system-ui,sans-serif;margin:0 7px 0 3px;opacity:.9}
-.lcd i::before{content:"j"}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Titre centré, façon couverture de carnet de terrain */
 .logo{font-size:clamp(50px,12vw,108px);line-height:1;margin:0;color:var(--papier);letter-spacing:.005em}
@@ -58,10 +56,6 @@ body.mode-atelier .voeu,body.mode-atelier #pied,body.mode-atelier .minuit{displa
 .filet{display:flex;align-items:center;gap:16px;width:min(420px,80vw);margin:14px auto 0}
 .filet::before,.filet::after{content:"";flex:1;border-top:1px solid #f4f1e46b}
 .filet svg{width:30px;height:30px;flex:none}
-.compte{display:flex;gap:28px;justify-content:center;margin-top:20px}
-.compte:empty{display:none}
-.compte b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:clamp(42px,6vw,58px);line-height:1;color:var(--pollen)}
-.compte span{display:block;font-size:14px;color:var(--doux);line-height:1.3;margin-top:4px}
 
 /* Scène */
 .scene .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center}
@@ -455,7 +449,6 @@ body.ferme.demande .verrou{display:grid}
     <div class="filet" id="filet" aria-hidden="true"></div>
     <p id="sous">Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.</p>
     <p class="voeu" id="voeu">On te souhaite une bonne session&nbsp;!! <span class="emo">🪲🔋🕯️</span><span class="sig">Zoé, Natacha &amp; Alyssia</span></p>
-    <div class="compte" id="compte"></div>
     <p class="minuit" id="minuit" role="timer" hidden><span id="minuitL">Prochaine pochette dans</span><b id="minuitT" class="lcd"></b></p>
   </div>
 </header>
@@ -1106,7 +1099,11 @@ function norm(x,id){x=x&&typeof x==='object'?x:{};const r=VIEUX[x.brillance]||x.
 
 let cfg=normCfg(BAKED.reglages);
 let cartesDb=null, etat='attente', peutEcrire=false, db=null, assets=null;
-let ouvertes=new Set(store.get(PREF+'ouvertes',[]));
+let ouvertes=new Set(store.get(PREF+'ouvertes',[])),vues=new Set(store.get(PREF+'vues',[])||[]);
+/* Les cartes déjà vues, une à une : une carte ajoutée après coup à une pochette déjà ouverte ne rejoint la collection
+   qu'une fois la pochette rouverte. Les pochettes ouvertes avant ce suivi se referment une fois. */
+if(store.get(PREF+'vues',null)===null){ouvertes=new Set();store.set(PREF+'ouvertes',[]);store.set(PREF+'vues',[])}
+const nouvelles=k=>ouvertes.has(k)?cartesDu(k).filter(c=>!vues.has(c.id)):cartesDu(k),ouverte=k=>ouvertes.has(k)&&!nouvelles(k).length;
 let apercu=!!store.get('pochettes-apercu',false);
 let sel=null, selP=null, pile=null, traction=false, aRefaire=false, enEdition=null, img=null, filtre=null, cleSel='';
 
@@ -1233,12 +1230,12 @@ function puces(list){
 }
 function boutonDechirer(cle){$('iActions').innerHTML='<button type="button" class="btn" id="dechirer">Déchirer d’un coup</button>';$('dechirer').onclick=()=>ouvrir(cle)}
 /* La pochette montrée : celle choisie, sinon la première pas encore ouverte du jour, sinon la première. */
-function packCourant(){const l=pochettesDu(sel);return selP&&l.includes(selP)?selP:l.find(k=>!ouvertes.has(k))||l[0]}
+function packCourant(){const l=pochettesDu(sel);return selP&&l.includes(selP)?selP:l.find(k=>!ouverte(k))||l[0]}
 /* Un gros jour : une puce par pochette, pour passer de l'une à l'autre (une seule pochette à la fois sur la scène). */
 function majPochettes(cle){
   const j=sel,el=$('iPochettes'),l=pochettesDu(j);
   if(l.length<2||!dispo(j)||!peutOuvrir()){el.innerHTML='';return}
-  el.innerHTML='<span class="dl">'+(j===auj()?'Aujourd’hui':'Ce jour-là')+', '+l.length+' pochettes :</span>'+l.map(k=>{const a=enPlus(k)?autP(k):personne(j),o=ouvertes.has(k);
+  el.innerHTML='<span class="dl">'+(j===auj()?'Aujourd’hui':'Ce jour-là')+', '+l.length+' pochettes :</span>'+l.map(k=>{const a=enPlus(k)?autP(k):personne(j),o=ouverte(k);
     return '<button type="button" class="pq'+(k===cle?' on':'')+(o?' vu':'')+'" data-k="'+k+'" style="--sp:'+(a>=0?SACHETS[a]:papier(j))+'" aria-pressed="'+(k===cle)+'" aria-label="Pochette '+esc(deNom(a))+(o?', déjà ouverte':', à ouvrir')+'">'+esc(qui(a))+(o?' <span aria-hidden="true">✓</span>':'')+'</button>'}).join('');
   el.querySelectorAll('.pq').forEach(b=>b.onclick=()=>{if(traction||(pile&&pile.cle===b.dataset.k)||(!pile&&b.dataset.k===packCourant()))return;selP=b.dataset.k;pile=null;rendreScene()});
 }
@@ -1262,9 +1259,9 @@ function rendreScene(){
     $('iTexte').textContent=etat==='hors'?'Pour ouvrir tes pochettes, connecte-toi à ton compte Claude, puis rouvre ce lien.':etat==='erreur'?'Les cartes ne peuvent pas être chargées pour le moment. Réessaie un peu plus tard.':etat==='lent'?'Les cartes mettent du temps à arriver. Vérifie ta connexion, elles s’afficheront toutes seules.':'Un instant, les cartes arrivent…';
     return;
   }
-  const list=cartesDu(cle),reste=pochettesDu(j).filter(x=>x!==cle&&!ouvertes.has(x)).length;
-  $('iDe').innerHTML=puces(list);
-  if(ouvertes.has(cle)){
+  const list=cartesDu(cle),deja=ouvertes.has(cle),neuves=nouvelles(cle),reste=pochettesDu(j).filter(x=>x!==cle&&!ouverte(x)).length;
+  $('iDe').innerHTML=puces(deja&&neuves.length?neuves:list);
+  if(deja&&!neuves.length){
     rendreRangee(cle,list);
     $('iTexte').textContent='Déjà ouverte. Fais défiler pour relire tes cartes, ou touches-en une pour l’agrandir.'+(reste?(reste>1?' Il te reste '+reste+' pochettes à ouvrir ce jour-là.':' Il te reste une pochette à ouvrir ce jour-là.'):'');
     act.innerHTML='<button type="button" class="btn creux" id="rejouer">Rouvrir la pochette</button>';boutonIncliner(act);
@@ -1272,7 +1269,7 @@ function rendreScene(){
     return;
   }
   p.innerHTML=packHTML(cle);
-  $('iTexte').textContent=(estEssai(j)?'Une pochette pour tester avant le grand jour. ':de)+'Fais glisser ton doigt le long du pointillé, d’un bout à l’autre, pour la déchirer. '+(list.length>1?list.length+' cartes t’attendent dedans.':'Une carte t’attend dedans.');
+  $('iTexte').textContent=(estEssai(j)?'Une pochette pour tester avant le grand jour. ':de)+(deja?'Elle a reçu '+(neuves.length>1?neuves.length+' nouvelles cartes':'une nouvelle carte')+' depuis ta dernière visite\u00a0! Fais glisser ton doigt le long du pointillé pour la rouvrir.':'Fais glisser ton doigt le long du pointillé, d’un bout à l’autre, pour la déchirer. '+(list.length>1?list.length+' cartes t’attendent dedans.':'Une carte t’attend dedans.'));
   boutonDechirer(cle);
   brancher(cle);
 }
@@ -1294,13 +1291,14 @@ function ouvrir(cle){
   const j=jourP(cle),pk=$('pack');if(!pk||pk.classList.contains('ouvert')||!peutOuvrir()||!dispo(j))return;
   pk.style.setProperty('--p',1);pk.classList.add('ouvert');SON.rip();
   $('iActions').innerHTML='';$('iTexte').textContent='';
-  pile={cle,jour:j,liste:cartesDu(cle),i:0,face:false,neuf:true,attente:true};
+  const neuves=nouvelles(cle);
+  pile={cle,jour:j,liste:ouvertes.has(cle)&&neuves.length?neuves:cartesDu(cle),i:0,face:false,neuf:true,attente:true};
   const moi=pile;
   setTimeout(()=>{if(pile!==moi)return;pile.attente=false;SON.passe(.25);rendrePile();const e=$('pileEl');if(e)e.focus({preventScroll:true})},delai(1000));
 }
 function rendrePile(){
   const p=$('plateau'),{jour,liste,i}=pile;
-  if(i>=liste.length){const fini=pile.cle;ouvertes.add(fini);store.set(PREF+'ouvertes',[...ouvertes]);selP=pochettesDu(jour).find(k=>!ouvertes.has(k))||fini;pile=null;rendreScene();rendreJours();rendreCollection();return}
+  if(i>=liste.length){const fini=pile.cle;liste.forEach(c=>vues.add(c.id));store.set(PREF+'vues',[...vues]);ouvertes.add(fini);store.set(PREF+'ouvertes',[...ouvertes]);selP=pochettesDu(jour).find(k=>!ouverte(k))||fini;pile=null;rendreScene();rendreJours();rendreCollection();return}
   const reste=liste.length-i,dos='<div class="dos">'+DOS+'</div>';
   p.innerHTML='<div class="indice" id="indice"></div><div class="pile'+(pile.neuf?' neuf':'')+'" id="pileEl" role="button" tabindex="0" aria-label="Carte suivante">'+
     (liste[i].rarete==='legendaire'?'<div class="rayons" id="rayons" aria-hidden="true"></div>':'')+
@@ -1464,7 +1462,6 @@ function poserTitre(t){
   const h=$('titre');document.title=(ATELIER?'Atelier · ':'')+t;if(h.dataset.t===t)return;h.dataset.t=t;
   h.innerHTML=titreHTML(t);
 }
-function bloc(v,s){return '<div><b>'+v+'</b><span>'+esc(s)+'</span></div>'}
 /* Petit compte à rebours jusqu'à la prochaine pochette (minuit, à l'heure de l'appareil). Au changement de jour,
    la page se recharge dès que Lidie ne fait rien (ni pochette en cours, ni carte agrandie, ni musique), pour aller chercher la nouvelle pochette. */
 let jourVu=auj(),aRecharger=false;
@@ -1478,13 +1475,13 @@ const SEGS=(()=>{const w=10,h=18,u=1,g=.42,L=u,R=w-u,T=u,M=h/2,B=h-u,
     s={a:H(T,L+g,R-g),b:V(R,T+g,M-g),c:V(R,M+g,B-g),d:H(B,L+g,R-g),e:V(L,M+g,B-g),f:V(L,T+g,M-g),g:H(M,L+g,R-g)};
   return Object.keys(s).map(k=>'<polygon data-s="'+k+'" points="'+s[k].map(p=>p.map(v=>+v.toFixed(2)).join(',')).join(' ')+'"/>').join('')})();
 function horloge(el,ms){
-  const s=Math.max(0,Math.ceil(ms/1000)),j=Math.floor(s/86400),z=n=>String(n).padStart(2,'0'),
-    cle=(j?j+'j ':'')+z(Math.floor(s%86400/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60);
+  const s=Math.max(0,Math.ceil(ms/1000)),z=n=>String(n).padStart(2,'0'),
+    cle=z(Math.floor(s/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60);
   if(el.dataset.hms===cle)return;
   const forme=cle.replace(/\d/g,'8');
   if(el.dataset.forme!==forme){
     el.dataset.forme=forme;
-    el.innerHTML='<span class="vh"></span>'+[...cle].map(c=>c===' '?'':c==='j'?'<i aria-hidden="true"></i>':c===':'?'<svg class="dp" viewBox="0 0 3 18" aria-hidden="true"><rect class="on" x=".5" y="4.6" width="2" height="2"/><rect class="on" x=".5" y="11.4" width="2" height="2"/></svg>':'<svg viewBox="0 0 10 18" aria-hidden="true">'+SEGS+'</svg>').join('');
+    el.innerHTML='<span class="vh"></span>'+[...cle].map(c=>c===':'?'<svg class="dp" viewBox="0 0 3 18" aria-hidden="true"><rect class="on" x=".5" y="4.6" width="2" height="2"/><rect class="on" x=".5" y="11.4" width="2" height="2"/></svg>':'<svg viewBox="0 0 10 18" aria-hidden="true">'+SEGS+'</svg>').join('');
   }
   const chif=el.querySelectorAll('svg:not(.dp)');let i=0;
   for(const c of cle)if(c>='0'&&c<='9'){const on=SEPT[c];for(const p of chif[i++].children)p.classList.toggle('on',on.includes(p.dataset.s))}
@@ -1504,12 +1501,8 @@ function minuit(){
   el.hidden=false;
 }
 function rendreTete(){
-  const l=jours(),t=auj();
   poserTitre(cfg.titre||(cfg.prenom?'Les pochettes de '+cfg.prenom:'Une pochette par jour'));
   $('sous').textContent='Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.';
-  let h='';
-  if(t<l[0]){const r=entre(t,l[0]);h=bloc(r,r>1?'jours avant la première pochette':'jour avant la première pochette')}
-  $('compte').innerHTML=h;
   $('pied').textContent='Préparé avec <3 par '+et([0,1,2].map(vraiNom))+'. Une nouvelle pochette s’ouvre chaque jour à minuit.';
   $('atNote').textContent='Vous seuls voyez cette partie. '+(cfg.prenom||'Votre amie')+' ne voit que les pochettes et sa collection, sans les cartes d’exemple.';
   if(modeFeuille){
@@ -1519,7 +1512,7 @@ function rendreTete(){
 }
 function rendreJours(){
   const l=jours(),t=auj();
-  $('jours').innerHTML=lesJours().map(j=>{const d=pd(j),ok=dispo(j),lp=ok&&peutOuvrir()?pochettesDu(j):[j],o=ok&&lp.every(k=>ouvertes.has(k)),e=estEssai(j),a=personne(j),n=lp.length,tas=lp.slice(1).map((k,i)=>(4+3*i)+'px '+(4+3*i)+'px 0 '+SACHETS[autP(k)]).join(',');
+  $('jours').innerHTML=lesJours().map(j=>{const d=pd(j),ok=dispo(j),lp=ok&&peutOuvrir()?pochettesDu(j):[j],o=ok&&(peutOuvrir()?lp.every(ouverte):ouvertes.has(j)),e=estEssai(j),a=personne(j),n=lp.length,tas=lp.slice(1).map((k,i)=>(4+3*i)+'px '+(4+3*i)+'px 0 '+SACHETS[autP(k)]).join(',');
     return '<button type="button" class="jour'+(ok?'':' ferme')+(o?' ouvert':'')+(j===t?' auj':'')+(j===sel?' sel':'')+(n>1?' multi':'')+'" data-j="'+j+'" style="--sp:'+(a>=0?SACHETS[a]:papier(j))+(tas?';--pile:'+tas:'')+'" aria-label="'+(e?'Pochette d’essai':'Pochette n° '+(idx(j)+1)+' '+deNom(a))+(n>1?(n>2?', et '+(n-1)+' pochettes en plus':', et une pochette en plus'):'')+', '+lib(j)+(ok?(o?', ouverte':', à ouvrir'):', pas encore disponible')+'"'+(j===sel?' aria-current="true"':'')+'>'+
       (ok?'':'<span class="cachet"></span>')+
       '<span class="lab">'+(o?DESS[spec(j).k]+'<span class="m">'+court(j)+'</span>':'<span class="n">'+d.getDate()+'</span><span class="m">'+MOIS[d.getMonth()]+'</span>')+'</span>'+
@@ -1534,7 +1527,7 @@ function rendreJours(){
 }
 function rendreCollection(){
   const items=[];
-  if(peutOuvrir())lesJours().forEach(j=>{if(dispo(j))pochettesDu(j).forEach(k=>{if(ouvertes.has(k)){const c=cartesDu(k);c.forEach((x,i)=>items.push([x,i+1,c.length]))}})});
+  if(peutOuvrir())lesJours().forEach(j=>{if(dispo(j))pochettesDu(j).forEach(k=>{if(ouvertes.has(k)){const c=cartesDu(k).filter(x=>vues.has(x.id));c.forEach((x,i)=>items.push([x,i+1,c.length]))}})});
   $('clNote').textContent=items.length?pl(items.length,'carte')+' dans ta collection. Touche une carte pour la relire en grand.':'Rien ici pour l’instant. Chaque carte que tu ouvres vient se ranger ici.';
   const g=$('grille');
   g.innerHTML=items.length?items.map((x,i)=>'<button type="button" class="mini" data-i="'+i+'" aria-label="'+esc((x[0].titre||'Carte')+', de '+qui(x[0].auteur)+', '+court(x[0].jour))+'">'+miniHTML(x[0])+'</button>').join(''):'<div class="vide"></div><div class="vide"></div><div class="vide"></div>';
@@ -1743,7 +1736,7 @@ $('fAuteur').addEventListener('change',()=>{store.set(PREF+'auteur2',$('fAuteur'
 $('fJour').addEventListener('change',()=>choisirJour($('fJour').value));
 $('fMus').addEventListener('input',()=>{clearTimeout(musMinuteur);musMinuteur=setTimeout(lireMus,700)});
 $('fMus').addEventListener('change',lireMus);
-$('lVoir').onclick=()=>{const j=filtre||$('fJour').value;if(!j)return;sel=j;selP=null;pile=null;pochettesDu(j).forEach(k=>ouvertes.delete(k));store.set(PREF+'ouvertes',[...ouvertes]);rendreJours();rendreScene();rendreCollection();$('scene').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'})};
+$('lVoir').onclick=()=>{const j=filtre||$('fJour').value;if(!j)return;sel=j;selP=null;pile=null;pochettesDu(j).forEach(k=>{ouvertes.delete(k);cartesDu(k).forEach(c=>vues.delete(c.id))});store.set(PREF+'ouvertes',[...ouvertes]);store.set(PREF+'vues',[...vues]);rendreJours();rendreScene();rendreCollection();$('scene').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'})};
 $('fAnnule').onclick=()=>{viderForm();$('fEtat').textContent=''};
 $('fCarte').onsubmit=async e=>{
   e.preventDefault();if(!db&&!modeFeuille)return;
@@ -1782,7 +1775,7 @@ $('rOk').onclick=async()=>{
   try{await db.doc('config/reglages').set(n);$('rEtat').textContent='Réglages enregistrés.'}catch(e){$('rEtat').textContent='Enregistrement impossible : '+(e&&e.message||'erreur')}
 };
 $('apercu').onchange=()=>{apercu=$('apercu').checked;store.set('pochettes-apercu',apercu);pile=null;toutRendre()};
-$('raz').onclick=()=>{ouvertes=new Set();store.set(PREF+'ouvertes',[]);pile=null;toutRendre()};
+$('raz').onclick=()=>{ouvertes=new Set();store.set(PREF+'ouvertes',[]);vues=new Set();store.set(PREF+'vues',[]);pile=null;toutRendre()};
 
 /* ---------- Atelier caché : la feuille Google, par son script (atelier/script-google.gs) ---------- */
 const FEUILLE={code:'',async appel(d,code){
