@@ -141,6 +141,12 @@ def colonnes(entetes):
                 res[champ] = i
                 pris.add(i)
                 break
+    # Formulaire en sections (une liste de jours par personne) : une colonne « Jour (Zo) », « Jour (Nat) »…
+    # par section. On les garde toutes et on prendra, pour chaque réponse, celle qui est remplie.
+    if 'jour' in res:
+        res['jours'] = [res['jour']] + [i for i, e in enumerate(entetes)
+                                        if i not in pris and simple(e).startswith('jour')]
+        pris.update(res['jours'])
     return res
 
 
@@ -309,9 +315,10 @@ def main():
         for n, l in enumerate(lignes[1:], start=2):
             if not any(x.strip() for x in l):
                 continue
-            jour = lire_jour(val(l, 'jour'), r, possibles)
+            vj = next((l[i].strip() for i in col['jours'] if i < len(l) and l[i].strip()), '')
+            jour = lire_jour(vj, r, possibles)
             if not jour:
-                note('Ligne %d : jour illisible, carte ignorée.' % n)
+                note('Ligne %d : %s, carte ignorée.' % (n, 'jour illisible' if vj else 'aucun jour choisi'))
                 soucis += 1
                 continue
             qui = simple(val(l, 'auteur'))
@@ -342,7 +349,7 @@ def main():
             cartes.append({
                 'id': 'f' + hashlib.sha1(('%s|%s|%s|%d' % (val(l, 'cree'), auteur, val(l, 'titre'), n)).encode()).hexdigest()[:10],
                 'jour': jour, 'auteur': auteur, 'type': typ_carte,
-                'rarete': 'tres-rare' if 'tres' in rar else 'rare' if 'rare' in rar else 'commune',
+                'rarete': 'legendaire' if 'legend' in rar else 'tres-rare' if 'tres' in rar else 'rare' if 'rare' in rar else 'commune',
                 'titre': val(l, 'titre')[:60], 'latin': val(l, 'latin')[:60], 'texte': val(l, 'texte')[:1000],
                 'motif': motif, 'image': image, 'ratio': ratio, 'musique': mus, 'cree': cree})
     with open(os.path.join(ICI, 'index.html'), encoding='utf-8') as f:
