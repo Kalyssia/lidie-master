@@ -74,7 +74,7 @@ def colonnes(entetes):
     """Associe chaque champ à une colonne, d'après le titre des questions."""
     cherche = [('cree', ('horodateur', 'timestamp', 'horodatage')), ('jour', ('jour',)), ('auteur', ('qui', 'auteur', 'de la part')),
                ('type', ('type',)), ('rarete', ('rarete',)), ('titre', ('titre',)), ('latin', ('savant', 'latin')),
-               ('texte', ('message', 'texte', 'mot')), ('image', ('photo', 'image', 'fichier', 'dessin'))]
+               ('motif', ('illustration', 'carnet')), ('texte', ('message', 'texte', 'mot')), ('image', ('photo', 'image', 'fichier', 'dessin'))]
     pris, res = set(), {}
     for champ, mots in cherche:
         for i, e in enumerate(entetes):
@@ -106,10 +106,10 @@ def telecharger(url):
 
 
 def photo(v, dossier):
-    """Télécharge la photo (lien Drive partagé ou lien direct), la réduit et renvoie images/xxx.jpg."""
+    """Télécharge la photo (lien Drive partagé ou lien direct), la réduit et renvoie (images/xxx.jpg, souci, largeur/hauteur)."""
     v = (v or '').strip()
     if not v:
-        return '', None
+        return '', None, 0
     ids = ids_drive(v)
     urls = ['https://drive.google.com/uc?export=download&id=' + ids[0], 'https://drive.usercontent.google.com/download?id=' + ids[0] + '&export=download'] if ids else [v.split(',')[0].strip()]
     nom = hashlib.sha1((ids[0] if ids else urls[0]).encode()).hexdigest()[:12] + '.jpg'
@@ -135,9 +135,9 @@ def photo(v, dossier):
             im.thumbnail((1400, 1400))
             im.convert('RGB').save(os.path.join(dossier, nom), 'JPEG', quality=85, optimize=True, progressive=True)
         except Exception:
-            return '', 'photo illisible'
-        return 'images/' + nom, None
-    return '', 'photo inaccessible (le dossier Drive est-il partagé « tous les utilisateurs disposant du lien » ?)'
+            return '', 'photo illisible', 0
+        return 'images/' + nom, None, round(im.width / im.height, 4)
+    return '', 'photo inaccessible (le dossier Drive est-il partagé « tous les utilisateurs disposant du lien » ?)', 0
 
 
 def main():
@@ -150,6 +150,8 @@ def main():
     if os.path.isdir(SORTIE):
         shutil.rmtree(SORTIE)
     os.makedirs(os.path.join(SORTIE, 'images'))
+    if os.path.isdir(os.path.join(ICI, 'exemples')):  # images des cartes d'exemple de la pochette d'essai
+        shutil.copytree(os.path.join(ICI, 'exemples'), os.path.join(SORTIE, 'exemples'))
     cartes, attente, nphotos, soucis = [], 0, 0, 0
     url = os.environ.get('FORMULAIRE_CSV', '').strip()
     if not url:
@@ -189,20 +191,21 @@ def main():
                 attente += 1
                 continue
             t, rar = simple(val(l, 'type')), simple(val(l, 'rarete'))
-            image, souci = photo(val(l, 'image'), os.path.join(SORTIE, 'images'))
+            image, souci, ratio = photo(val(l, 'image'), os.path.join(SORTIE, 'images'))
             if souci:
                 note('Ligne %d : %s' % (n, souci))
                 soucis += 1
             if image:
                 nphotos += 1
-            typ_carte = 'photo' if 'photo' in t else 'dessin' if 'dessin' in t else 'mot' if 'mot' in t else ('photo' if image else 'mot')
+            motif = val(l, 'motif')[:60]  # nom d'une illustration du carnet, retrouvée par la page
+            typ_carte = 'photo' if image else 'dessin' if (motif or 'dessin' in t) else 'mot'
             cree = lire_heure(val(l, 'cree')) or n
             cartes.append({
                 'id': 'f' + hashlib.sha1(('%s|%s|%s|%d' % (val(l, 'cree'), auteur, val(l, 'titre'), n)).encode()).hexdigest()[:10],
                 'jour': jour, 'auteur': auteur, 'type': typ_carte,
                 'rarete': 'tres-rare' if 'tres' in rar else 'rare' if 'rare' in rar else 'commune',
                 'titre': val(l, 'titre')[:60], 'latin': val(l, 'latin')[:60], 'texte': val(l, 'texte')[:1000],
-                'motif': '', 'image': image, 'cree': cree})
+                'motif': motif, 'image': image, 'ratio': ratio, 'cree': cree})
     with open(os.path.join(ICI, 'index.html'), encoding='utf-8') as f:
         page = f.read()
     vide = '<script type="application/json" id="recolte">{"reglages":null,"cartes":[]}</script>'

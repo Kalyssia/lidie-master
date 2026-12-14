@@ -7,7 +7,7 @@
 <meta name="claude:search" content="Calendrier en ligne où l'on déchire chaque jour une pochette en papier kraft pour découvrir des cartes façon fiches de naturaliste : petits mots manuscrits, dessins et photos. Les jours se débloquent un à un et les cartes ouvertes rejoignent une collection. Illustrations de plantes et d'animaux, ambiance herbier et carnet de terrain, avec un atelier pour que les auteur·es ajoutent les cartes. Ressemble à l'ouverture d'un paquet de cartes à collectionner, version calendrier de l'avent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Kalam:wght@400;700&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Kalam:wght@400;700&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light;--vert:#2f6b45;--vert2:#275c3a;--papier:#f4f1e4;--doux:#dfe8d6;--pollen:#f2c94c;--sauge:#dce6d0;--sauge-ink:#1c3324;--fond:#f6f4ec;--fond-ink:#1c3324;--champ:#fff;--trait:#1c332438;--plein:#cfe0c2;--net:#2f6b45}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--vert:#163521;--vert2:#102a19;--sauge:#1b2c21;--sauge-ink:#e2ebd8;--fond:#111b15;--fond-ink:#e2ebd8;--champ:#0c140f;--trait:#e2ebd838;--plein:#26432f;--net:#f2c94c}}
@@ -33,6 +33,16 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .tete{padding-bottom:12px}
 .tete .wrap{display:flex;flex-wrap:wrap;gap:18px 40px;align-items:end;justify-content:space-between}
 .tete p{color:var(--doux);margin:12px 0 0;font-size:17px;max-width:58ch}
+/* Titre doré sur ruban */
+.logo{position:relative;display:inline-flex;flex-direction:column;align-items:center;font-size:clamp(64px,11vw,132px);line-height:1;margin:0 0 .14em;padding:0 .1em}
+.logo .l1{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-weight:400;line-height:.95;padding:0 .16em .06em .08em;background:linear-gradient(104deg,#a87516 0%,#f6dc86 14%,#c9952f 28%,#fff6d6 42%,#e3b64e 54%,#fbe6a2 68%,#b98420 84%,#f0cf73 100%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;-webkit-text-stroke:.008em #6b4a12;filter:drop-shadow(0 .02em 0 #13301e) drop-shadow(0 .06em .1em #0009);animation:dorure 9s ease-in-out infinite alternate}
+@keyframes dorure{to{background-position:100% 0}}
+.logo .l2{position:relative;margin-top:-.3em;transform:rotate(-2.5deg);font-size:max(15px,.19em)}
+.logo .l2>span{position:relative;z-index:1;display:block;font-family:"IM Fell English SC","IM Fell English",Georgia,serif;letter-spacing:.44em;text-indent:.44em;color:#1c3324;background:linear-gradient(#fdfaf0,#ece4cb);padding:.36em 1.25em .28em;box-shadow:0 .2em .4em #0006}
+.logo .l2::before,.logo .l2::after{content:"";position:absolute;z-index:0;top:.55em;height:100%;width:1.7em;background:#cfc4a2}
+.logo .l2::before{left:-1.15em;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,40% 50%)}
+.logo .l2::after{right:-1.15em;clip-path:polygon(0 0,100% 0,60% 50%,100% 100%,0 100%)}
+.logo .bete{position:absolute;z-index:2;width:1.9em;height:1.9em;right:.2em;top:-1.38em;transform:rotate(24deg);filter:drop-shadow(0 .08em .06em #0005)}
 .compte{display:flex;gap:28px}
 .compte b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:clamp(42px,6vw,58px);line-height:1;color:var(--pollen)}
 .compte span{display:block;font-size:14px;color:var(--doux);max-width:13ch;line-height:1.3;margin-top:4px}
@@ -79,13 +89,13 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 /* Cartes */
 .fiche{--a:#2b2a22;font-size:var(--fs,clamp(12.5px,3.9vw,14.5px));position:relative;width:min(262px,66vw);aspect-ratio:5/7;border-radius:8px;background:#fdfcf6;color:#2b2a22;box-shadow:0 14px 24px -12px #000b,0 0 0 1px #2b2a2222;padding:.8em .85em .6em;display:flex;flex-direction:column;overflow:hidden;line-height:1.35;text-align:left}
 .fiche .planche{position:relative;flex:0 0 45%;background:#efe9da;border:1px solid #2b2a221f;display:grid;place-items:center;margin-bottom:.6em}
-.fiche.photo .planche{flex-basis:52%}
+.fiche.image .planche{flex-basis:52%;container-type:size}
 .fiche.dessin .planche{background:#fff}
-.fiche .planche img{width:90%;height:86%;object-fit:cover;display:block;transform:rotate(-1.2deg);box-shadow:0 2px 6px #0003;background:#fff}
-.fiche.dessin .planche img{object-fit:contain;box-shadow:none;transform:none}
 .fiche .planche svg{width:66%;height:84%}
-.fiche .planche.scotch::before,.fiche .planche.scotch::after{content:"";position:absolute;z-index:1;width:2.8em;height:.9em;background:#e9dcaecc;top:.15em;left:.1em;transform:rotate(-34deg)}
-.fiche .planche.scotch::after{left:auto;right:.1em;transform:rotate(34deg)}
+.cliche{--ar:1.3333;--p:2.6cqmin;--wi:min(calc(88cqw - 2*var(--p)),calc((84cqh - 2*var(--p))*var(--ar)));position:absolute;inset:0;margin:auto;width:calc(var(--wi) + 2*var(--p));height:calc(var(--wi)/var(--ar) + 2*var(--p));background:#fff;padding:var(--p);box-shadow:0 2px 6px #0003,0 0 0 1px #00000012;transform:rotate(-1.3deg)}
+.cliche img{display:block;width:100%;height:100%;object-fit:cover;background:#f4f1e4}
+.cliche::before,.cliche::after{content:"";position:absolute;z-index:1;width:2.7em;height:.85em;background:#e9dcaecc;top:-.3em;left:-.9em;transform:rotate(-36deg)}
+.cliche::after{left:auto;right:-.9em;transform:rotate(36deg)}
 .fiche h3{font-size:1.42em;line-height:1.05}
 .fiche .lat{font-family:"IM Fell English",Georgia,serif;font-style:italic;font-size:.98em;color:#5b5a4e;margin-top:.15em}
 .fiche .mot{flex:1;min-height:0;overflow:auto;font-family:Kalam,cursive;font-size:1.1em;line-height:1.38;color:var(--a);margin-top:.35em;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -195,7 +205,6 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .zoom{position:fixed;inset:0;background:#0d1a12eb;display:none;place-items:center;z-index:20;padding:64px 16px 24px;overflow:auto}
 .zoom.on{display:grid}
 .zoom .fiche{--fs:clamp(15px,4.3vw,19px);width:min(400px,88vw);cursor:zoom-out;touch-action:none}
-.zoom .fiche .planche img{object-fit:contain}
 .zoom .fermer{position:fixed;top:12px;right:12px}
 
 /* Atelier */
@@ -244,7 +253,7 @@ footer{font-size:15px;color:var(--doux)}
 <header class="band tete">
   <div class="wrap">
     <div>
-      <h1 id="titre">Lidie Master</h1>
+      <h1 id="titre" class="logo" aria-label="Lidie Master"><span class="l1" aria-hidden="true">Lidie</span><span class="l2" aria-hidden="true"><span>Master</span></span></h1>
       <p id="sous">Une pochette à déchirer chaque jour, du samedi 19 décembre au vendredi 22 janvier. Dedans, des mots, des dessins et des photos de Zoé, Natacha et Alyssia.</p>
     </div>
     <div class="compte" id="compte"></div>
@@ -297,10 +306,8 @@ footer{font-size:15px;color:var(--doux)}
           <div><label for="fJour">Jour</label><select id="fJour"></select></div>
           <div><label for="fAuteur">De la part de</label><select id="fAuteur"></select></div>
         </div>
-        <div class="duo">
-          <div><label for="fType">Type de carte</label><select id="fType"><option value="mot">Petit mot</option><option value="dessin">Dessin</option><option value="photo">Photo</option></select></div>
-          <div><label for="fRare">Rareté</label><select id="fRare"><option value="commune">Commune</option><option value="rare">Rare</option><option value="tres-rare">Très rare (bord doré)</option></select></div>
-        </div>
+        <label for="fRare">Rareté</label>
+        <select id="fRare"><option value="commune">Commune</option><option value="rare">Rare (reflets nacrés)</option><option value="tres-rare">Très rare (bord doré)</option></select>
         <label for="fNom">Nom de la carte</label>
         <input id="fNom" maxlength="40" placeholder="Pause tisane">
         <label for="fLatin">Nom savant, pour rire (facultatif)</label>
@@ -311,7 +318,7 @@ footer{font-size:15px;color:var(--doux)}
         <label for="fImage">Image : photo ou dessin (facultatif)</label>
         <input id="fImage" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
         <div class="duo">
-          <div><label for="fMotif">Ou une illustration du carnet</label><select id="fMotif"></select></div>
+          <div><label for="fMotif">Ou une illustration du carnet (facultatif)</label><select id="fMotif"></select></div>
           <div style="align-self:end"><button type="button" class="btn creux" id="fSansImg" style="width:100%">Retirer l’image</button></div>
         </div>
         <div class="actions" style="margin-top:18px">
@@ -448,6 +455,22 @@ function coeur(cx,cy,s,sx){let d='';const n=72;for(let i=0;i<=n;i++){const t=i/n
 function polaire(cx,cy,R,lobes,dent){let d='';const n=180;for(let i=0;i<=n;i++){const th=-Math.PI+i/n*2*Math.PI;let m=0;for(const [c,a,sg] of lobes)m=Math.max(m,a*Math.exp(-(((th-c)/sg)**2)));let r=R*(.3+.7*m);r+=(i%2?dent:0)*m;d+=(i?'L':'M')+f1(cx+r*Math.sin(th))+' '+f1(cy-r*Math.cos(th))}return d+'Z'}
 function folioles(cx,cy,ang,L){return '<g transform="rotate('+ang+' '+cx+' '+cy+')"><path d="M'+cx+' '+cy+'C'+(cx-4)+' '+f1(cy-L*.3)+' '+f1(cx-L*.4)+' '+f1(cy-L*.72)+' '+f1(cx-L*.12)+' '+f1(cy-L*.97)+'C'+f1(cx-L*.04)+' '+f1(cy-L*1.03)+' '+f1(cx+L*.04)+' '+f1(cy-L*1.03)+' '+f1(cx+L*.12)+' '+f1(cy-L*.97)+'C'+f1(cx+L*.4)+' '+f1(cy-L*.72)+' '+(cx+4)+' '+f1(cy-L*.3)+' '+cx+' '+cy+'Z" fill="#6fa83f" stroke="'+K+'" stroke-width="1.2"/><path d="M'+cx+' '+cy+'V'+f1(cy-L*.93)+'" stroke="#4c7a26" stroke-width=".9"/></g>'}
 
+/* Dessins ajoutés : frêne, charme, noisetier, châtaignier, épicéa, carabe, chrysope, fourmi */
+function samare(x,y,rot,s){return '<g transform="translate('+x+' '+y+') rotate('+rot+') scale('+(s||1)+')"><path d="M0 0C3 5 4.4 14 2.4 24C1.4 27-1.6 27-2.4 23C-3.6 15-2.8 6 0 0Z" fill="#cdb27a" stroke="'+K+'" stroke-width="1"/><ellipse cx="0" cy="4.6" rx="1.6" ry="4" fill="#a3834a" stroke="'+K+'" stroke-width=".7"/><path d="M0 9C.6 14 .6 19-.2 23" stroke="#a88f5c" stroke-width=".6" fill="none"/></g>'}
+function bractee(x,y,rot,s){s=s||1;const w=t=>4.4*s*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.02)),.6)*(1-.25*t),w2=t=>2.6*s*Math.pow(Math.sin(Math.PI*t),.65);
+  return feuille(x,y,9*s,180+rot-50,w2,{n:20},'#c9d48e','#8fa04f')+feuille(x,y,9*s,180+rot+50,w2,{n:20},'#c9d48e','#8fa04f')+feuille(x,y,30*s,180+rot,w,{n:30,dents:.35,nerv:3,pente:.12},'#d3dc98','#8fa04f')+'<ellipse cx="'+x+'" cy="'+f1(y+1)+'" rx="'+f1(2.8*s)+'" ry="'+f1(3.4*s)+'" fill="#8a6a3a" stroke="'+K+'" stroke-width=".9"/>'}
+function coeur2(cx,cy,s,sx,d1,d2){let p='';const n=120;for(let i=0;i<=n;i++){const t=i/n*2*Math.PI,x=16*Math.sin(t)**3,y=13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t),b=Math.min(1,Math.abs(Math.sin(t))*3),k=1+b*((i%2?d1:0)+(i%6===1?d2:0));p+=(i?'L':'M')+f1(cx+x*s*sx*k)+' '+f1(cy+y*s*k)}return p+'Z'}
+function chaton(x,y,L,rot){const a=(180+rot)*Math.PI/180,ux=Math.sin(a),uy=-Math.cos(a),r=limbe(x,y,L,180+rot,t=>2.9*Math.pow(Math.sin(Math.PI*(.08+.92*t)),.45),{n:24});let m='';
+  for(let i=1;i<10;i++){const t=i/10,cx=x+ux*L*t,cy=y+uy*L*t;m+='M'+f1(cx-2.3)+' '+f1(cy-1.1)+'Q'+f1(cx)+' '+f1(cy+1.7)+' '+f1(cx+2.3)+' '+f1(cy-1.1)}
+  return '<path d="'+r.d+'" fill="#d8c35a" stroke="'+K+'" stroke-width="1.1"/><path d="'+m+'" stroke="#a48b2c" stroke-width=".8" fill="none"/>'}
+function bogue(cx,cy){let sp='';for(let i=0;i<48;i++){const a=i/48*2*Math.PI+.07*(i%3),r1=11,r2=17.5+(i%2)*2.5;sp+='M'+f1(cx+r1*Math.cos(a))+' '+f1(cy+r1*Math.sin(a))+'L'+f1(cx+r2*Math.cos(a))+' '+f1(cy+r2*Math.sin(a))}
+  return '<path d="'+sp+'" stroke="#8c9a36" stroke-width="1.1" fill="none"/><circle cx="'+cx+'" cy="'+cy+'" r="12.5" fill="#a9b84a" stroke="'+K+'" stroke-width="1.2"/>'+
+  '<path d="M'+(cx-10)+' '+(cy-3)+'C'+(cx-7)+' '+(cy-11)+' '+(cx+7)+' '+(cy-11)+' '+(cx+10)+' '+(cy-3)+'C'+(cx+5)+' '+(cy+1)+' '+(cx-5)+' '+(cy+1)+' '+(cx-10)+' '+(cy-3)+'Z" fill="#f1e6c4" stroke="'+K+'" stroke-width="1"/>'+
+  '<path d="M'+(cx-7.5)+' '+(cy-2.5)+'C'+(cx-8)+' '+(cy-11)+' '+(cx-2)+' '+(cy-16)+' '+(cx+.5)+' '+(cy-18)+'C'+(cx+3)+' '+(cy-15.5)+' '+(cx+8.5)+' '+(cy-11)+' '+(cx+7.5)+' '+(cy-2.5)+'Z" fill="#7a3d1b" stroke="'+K+'" stroke-width="1.1"/>'+
+  '<path d="M'+(cx-6.8)+' '+(cy-3.4)+'H'+(cx+6.8)+'" stroke="#e3cfa2" stroke-width="2.4"/><path d="M'+(cx-4)+' '+(cy-8)+'Q'+(cx-3.2)+' '+(cy-12.5)+' '+(cx-.2)+' '+(cy-14.8)+'" stroke="#c7885a" stroke-width="1.5" fill="none"/>'}
+function aile(cx,cy,rx,ry,rot){let v='M'+f1(cx-rx*.92)+' '+cy+'L'+f1(cx+rx*.92)+' '+cy+'M'+f1(cx-rx*.8)+' '+f1(cy-ry*.42)+'Q'+cx+' '+f1(cy-ry*.62)+' '+f1(cx+rx*.8)+' '+f1(cy-ry*.38)+'M'+f1(cx-rx*.8)+' '+f1(cy+ry*.42)+'Q'+cx+' '+f1(cy+ry*.6)+' '+f1(cx+rx*.8)+' '+f1(cy+ry*.38);
+  for(let i=1;i<12;i++){const x=cx-rx+i*2*rx/12,h=ry*Math.sqrt(Math.max(0,1-((x-cx)/rx)**2))*.9;v+='M'+f1(x)+' '+f1(cy-h)+'L'+f1(x+.8)+' '+f1(cy+h)}
+  return '<g transform="rotate('+rot+' '+cx+' '+cy+')"><ellipse cx="'+cx+'" cy="'+cy+'" rx="'+rx+'" ry="'+ry+'" fill="#eef7e6" fill-opacity=".92" stroke="#5e9a4a" stroke-width="1"/><path d="'+v+'" stroke="#8fc27a" stroke-width=".55" fill="none"/></g>'}
 const DESS={
  rainette:S('<path d="M6 90C30 70 70 68 94 84C70 96 30 98 6 90Z" fill="#8cbf5a" stroke="'+K+'" stroke-width="1.4"/><path d="M12 89C40 80 66 79 88 84" fill="none" stroke="#5c8a36" stroke-width="1.2"/><path d="M30 70C16 68 12 80 18 85C26 89 36 84 40 78Z" fill="#56a03e" stroke="'+K+'" stroke-width="1.6"/><path d="M70 70C84 68 88 80 82 85C74 89 64 84 60 78Z" fill="#56a03e" stroke="'+K+'" stroke-width="1.6"/><path d="M27 68C25 47 36 40 50 40C64 40 75 47 73 68C64 79 36 79 27 68Z" fill="#5fae45" stroke="'+K+'" stroke-width="1.8"/><path d="M38 70C42 62 58 62 62 70C56 75 44 75 38 70Z" fill="#eef0c8"/><path d="M29 50C27 58 29 64 32 68M71 50C73 58 71 64 68 68" fill="none" stroke="#2f4a22" stroke-width="2"/><path d="M39 70L33 81M61 70L67 81" stroke="'+K+'" stroke-width="5" fill="none"/><path d="M39 70L33 81M61 70L67 81" stroke="#5fae45" stroke-width="3" fill="none"/><g fill="#5fae45" stroke="'+K+'" stroke-width="1.1"><circle cx="28" cy="83" r="2.8"/><circle cx="33" cy="86" r="2.8"/><circle cx="37.5" cy="83.5" r="2.5"/><circle cx="72" cy="83" r="2.8"/><circle cx="67" cy="86" r="2.8"/><circle cx="62.5" cy="83.5" r="2.5"/></g><circle cx="37" cy="41" r="9" fill="#5fae45" stroke="'+K+'" stroke-width="1.8"/><circle cx="63" cy="41" r="9" fill="#5fae45" stroke="'+K+'" stroke-width="1.8"/><ellipse cx="37" cy="41" rx="5.2" ry="4" fill="#3a2a12"/><ellipse cx="63" cy="41" rx="5.2" ry="4" fill="#3a2a12"/><circle cx="35.3" cy="39.6" r="1.5" fill="#fff"/><circle cx="61.3" cy="39.6" r="1.5" fill="#fff"/><path d="M40 55C45 59 55 59 60 55" fill="none" stroke="'+K+'" stroke-width="1.6"/><circle cx="46" cy="49" r=".9" fill="'+K+'"/><circle cx="54" cy="49" r=".9" fill="'+K+'"/>'),
  camomille:S('<path d="M50 46Q47 70 52 95" fill="none" stroke="#5f9a40" stroke-width="2.4"/><path d="M50 66Q41 62 33 66M41 63Q38 58 35 57M50 78Q60 74 68 77M59 75Q62 70 66 68M51 87Q43 84 38 88" fill="none" stroke="#5f9a40" stroke-width="1.4"/><g fill="#fffdf6" stroke="'+K+'" stroke-width=".9">'+petales()+'</g><circle cx="50" cy="36" r="9.5" fill="#efc13a" stroke="'+K+'" stroke-width="1.4"/><g fill="#c99a1e"><circle cx="47" cy="33" r="1.1"/><circle cx="52" cy="32" r="1.1"/><circle cx="54" cy="37" r="1.1"/><circle cx="49" cy="39" r="1.1"/><circle cx="45" cy="37" r="1"/><circle cx="50" cy="35.5" r="1"/></g>'),
@@ -591,51 +614,107 @@ const DESS={
   '<path d="M76 48C80 58 81 70 79 84" stroke="#9b7a4a" stroke-width="5.5" fill="none"/><path d="M75.6 55h4.8M76.6 61h4.7M77 67h4.6M77 73h4.5M76.8 79h4.3" stroke="#6b553a" stroke-width="1" fill="none"/>'),
  houx:S(piquants(50,66,40,-58,10)+piquants(50,66,44,8,10.5)+piquants(50,66,38,72,9.5)+
   '<g fill="#c8281f" stroke="'+K+'" stroke-width="1.1"><circle cx="46" cy="66" r="5.2"/><circle cx="55.5" cy="64" r="5.2"/><circle cx="51" cy="73" r="5.2"/><circle cx="58" cy="72.5" r="4.6"/></g>'+
-  '<g fill="#fff" opacity=".85"><circle cx="44.3" cy="64.3" r="1.3"/><circle cx="53.8" cy="62.3" r="1.3"/><circle cx="49.3" cy="71.3" r="1.3"/><circle cx="56.5" cy="71" r="1.1"/></g>')
+  '<g fill="#fff" opacity=".85"><circle cx="44.3" cy="64.3" r="1.3"/><circle cx="53.8" cy="62.3" r="1.3"/><circle cx="49.3" cy="71.3" r="1.3"/><circle cx="56.5" cy="71" r="1.1"/></g>'),
+ frene:S((()=>{const bx=50,by=96,tx=53,ty=14,P=f=>[bx+(tx-bx)*f,by+(ty-by)*f],lw=t=>5.4*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.04)),.75)*(1-.22*t),o={dents:.5,n:36,nerv:4,pente:.16};
+   let g='<path d="M90 40C88 47 86 52 84 57M86 51C83 55 81 59 79.5 63M86.5 52C89 57 90 61 91 65" stroke="#8a7a4a" stroke-width="1.1" fill="none"/>'+samare(84,57,8)+samare(79.5,63,22,.95)+samare(91,65,-10,.95)+samare(86.5,59,-3)+
+     '<path d="M'+bx+' '+by+'L'+tx+' '+ty+'" stroke="#5f7a3a" stroke-width="2" fill="none"/>';
+   for(const [f,L,a] of [[.3,25,64],[.47,24,60],[.63,22,56],[.78,19,50]]){const [x,y]=P(f);g+=feuille(x,y,L,a,lw,o,'#7aac45','#4c7a26')+feuille(x,y,L,-a,lw,o,'#7aac45','#4c7a26')}
+   const [x,y]=P(.9);return g+feuille(x,y,20,4,lw,o,'#7aac45','#4c7a26')+'<path d="M48.5 96.5l1.5-5 1.6 5z" fill="#1d1a14" stroke="'+K+'" stroke-width=".8"/>'})()),
+ charme:S('<path d="M93 24C90 31 87 36 82 41M88 33C90 39 91 43 90.5 47" stroke="#8a7a4a" stroke-width="1.2" fill="none"/>'+bractee(91,49,-8,.95)+bractee(80,42,6,1.15)+
+   feuille(36,90,72,10,t=>19.5*Math.pow(Math.sin(Math.PI*Math.pow(t,.92)),.85)*(1-.16*t),{dents:1.15,double:true,n:64,nerv:12,pente:.08},'#7fae4a','#4f7d2a')+'<path d="M36 90L34.5 97" stroke="#6b553a" stroke-width="2.2"/>'),
+ noisetier:S('<path d="M56 7C70 6 84 8 97 13" stroke="#6b4f2a" stroke-width="2.6" fill="none"/>'+chaton(68,7.5,30,-6)+chaton(79,8.5,36,3)+chaton(90,10.5,27,9)+
+   '<path d="M41 64Q43 80 45 97" stroke="#6b553a" stroke-width="2.3" fill="none"/>'+
+   '<g transform="rotate(-14 41 64)"><path d="'+coeur2(41,52,2.3,.95,.045,.055)+'" fill="#82b04a" stroke="'+K+'" stroke-width="1.4"/>'+
+   (()=>{const s=2.3,sx=.95,cx=41,cy=52,pts=[];for(let i=0;i<=240;i++){const t=i/240*Math.PI;pts.push([16*Math.sin(t)**3*s*sx,cy+(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t))*s])}
+     const yb=cy+5*s,yt=cy-17*s;let v='M'+cx+' '+f1(yb)+'L'+cx+' '+f1(yt+2)+'M'+cx+' '+f1(yb)+'Q'+(cx+9)+' '+f1(yb+1)+' '+(cx+17)+' '+f1(yb+6)+'M'+cx+' '+f1(yb)+'Q'+(cx-9)+' '+f1(yb+1)+' '+(cx-17)+' '+f1(yb+6);
+     for(let k=0;k<6;k++){const yo=yb-(k+.7)*(yb-yt)/7.4,ym=yo-8;let b=0;for(const [x,y] of pts)if(Math.abs(y-ym)<1.6&&x>b)b=x;const mx=b*.88;
+       v+='M'+cx+' '+f1(yo)+'Q'+f1(cx+mx*.45)+' '+f1(yo-4.5)+' '+f1(cx+mx)+' '+f1(ym)+'M'+cx+' '+f1(yo)+'Q'+f1(cx-mx*.45)+' '+f1(yo-4.5)+' '+f1(cx-mx)+' '+f1(ym)}
+     return '<path d="'+v+'" stroke="#557f2c" stroke-width=".95" fill="none"/>'})()+'</g>'),
+ chataignier:S(bogue(75,80)+feuille(24,96,86,22,t=>11.5*Math.pow(Math.sin(Math.PI*Math.min(1,t*1.02)),.7)*(1-.12*t),{dents:2.3,n:40,nerv:17,pente:.07},'#6f9e3a','#46702a')+'<path d="M24 96L22.5 99" stroke="#6b553a" stroke-width="2.2"/>'),
+ epicea:S((()=>{const A=[4,30],C=[50,22],B=[96,38],P=t=>[0,1].map(j=>(1-t)**2*A[j]+2*(1-t)*t*C[j]+t*t*B[j]),D=t=>Math.atan2(2*(1-t)*(C[1]-A[1])+2*t*(B[1]-C[1]),2*(1-t)*(C[0]-A[0])+2*t*(B[0]-C[0]));
+   let ai='';for(let i=0;i<=48;i++){const t=i/48,[x,y]=P(t),b=D(t),L=6.5+(i*7)%3;for(const [da,lm] of [[-58,1],[58,1],[-84,.8],[84,.8]]){const a=b+(da+(i%2?7:-7))*Math.PI/180;ai+='M'+f1(x)+' '+f1(y)+'l'+f1(Math.cos(a)*L*lm)+' '+f1(Math.sin(a)*L*lm)}}
+   const [cx,cy]=P(.56),L=54,w=t=>10*Math.pow(Math.sin(Math.PI*(.06+.94*t)),.55)*(1-.18*t),r=limbe(cx,cy+3,L,176,w,{n:40});let sc='';
+   for(let i=1;i<13;i++){const t=i/13.2,a=176*Math.PI/180,ax=cx+Math.sin(a)*L*t,ay=cy+3-Math.cos(a)*L*t,ww=w(t);for(let j=-2;j<=2;j++){const x=ax+(j+(i%2?.5:0))*5.4;if(Math.abs(x-ax)>ww-2.6)continue;sc+='M'+f1(x-2.6)+' '+f1(ay-1)+'Q'+f1(x)+' '+f1(ay+3.4)+' '+f1(x+2.6)+' '+f1(ay-1)}}
+   return '<path d="'+ai+'" stroke="#2a5e33" stroke-width="1.6" fill="none"/><path d="M'+A+'Q'+C+' '+B+'" stroke="#7a5a32" stroke-width="2.6" fill="none"/><path d="M'+f1(cx)+' '+f1(cy)+'l0 4" stroke="#7a5a32" stroke-width="2"/><path d="'+r.d+'" fill="#a0683a" stroke="'+K+'" stroke-width="1.3"/><path d="'+sc+'" stroke="#6e4320" stroke-width="1" fill="none"/>'})()),
+ carabe:S('<path d="M38 36L26 30L20 22M37 47L22 50L13 47M39 62L25 74L22 86M62 36L74 30L80 22M63 47L78 50L87 47M61 62L75 74L78 86" stroke="#c4581f" stroke-width="2.2" fill="none"/>'+
+   '<path d="M46 14C40 8 34 6 26 6M54 14C60 8 66 6 74 6" stroke="#b8541c" stroke-width="1.4" fill="none"/><path d="M47 12C46 9 47 7 49 6M53 12C54 9 53 7 51 6" stroke="'+K+'" stroke-width="1.6" fill="none"/>'+
+   '<path d="M43 22C43 14 46 11 50 11C54 11 57 14 57 22Z" fill="#2f8a3e" stroke="'+K+'" stroke-width="1.4"/>'+oeil(45.6,15.6,1.4)+oeil(54.4,15.6,1.4)+
+   '<path d="M40 23C38 30 39 36 43 40H57C61 36 62 30 60 23C56 21 44 21 40 23Z" fill="#3a9a46" stroke="'+K+'" stroke-width="1.5"/><path d="M41.6 25C40.6 30 41.6 35 44 38M58.4 25C59.4 30 58.4 35 56 38" stroke="#d6c64a" stroke-width="1.5" fill="none"/>'+
+   '<path d="M36 44C36 41 40 40 50 40C60 40 64 41 64 44C66 66 62 84 50 93C38 84 34 66 36 44Z" fill="#3f9e3e" stroke="'+K+'" stroke-width="1.8"/>'+
+   '<path d="M40 46C39 62 41 76 46 86M45 43C44.5 60 46 76 48.5 89M55 43C55.5 60 54 76 51.5 89M60 46C61 62 59 76 54 86" stroke="#d2c64e" stroke-width="1.6" fill="none"/><path d="M42.5 45C41.5 61 43.5 76 47 87.5M57.5 45C58.5 61 56.5 76 53 87.5" stroke="#26702f" stroke-width="1.2" fill="none"/><path d="M50 40V93" stroke="'+K+'" stroke-width="1.2"/>'),
+ chrysope:S('<path d="M47 22C40 12 30 6 14 3M53 22C60 12 70 6 86 3" stroke="#7a9a5a" stroke-width=".9" fill="none"/>'+
+   '<path d="M47 41L37 49L33 59M53 41L63 49L67 59M47.5 47L41 59L40 69M52.5 47L59 59L60 69M47 36L38 36L33 30M53 36L62 36L67 30" stroke="#6aa84a" stroke-width="1.1" fill="none"/>'+
+   aile(29,41,23,7.5,-12)+aile(71,41,23,7.5,12)+aile(31,55,21,6.6,10)+aile(69,55,21,6.6,-10)+
+   '<path d="M48 33Q46 60 49 88Q50 91 51 88Q54 60 52 33Z" fill="#6dbb4a" stroke="'+K+'" stroke-width="1.1"/><path d="M48.6 50h2.8M48.4 58h3.2M48.5 66h3M48.8 74h2.4M49.2 82h1.6" stroke="#4f9a34" stroke-width=".8"/>'+
+   '<ellipse cx="50" cy="31" rx="4.6" ry="5" fill="#7ccc56" stroke="'+K+'" stroke-width="1.1"/><circle cx="50" cy="24.5" r="3.4" fill="#86d05c" stroke="'+K+'" stroke-width="1"/>'+
+   '<circle cx="46.6" cy="23.6" r="2.3" fill="#e0b628" stroke="'+K+'" stroke-width=".8"/><circle cx="53.4" cy="23.6" r="2.3" fill="#e0b628" stroke="'+K+'" stroke-width=".8"/><circle cx="46" cy="22.9" r=".7" fill="#fff"/><circle cx="52.8" cy="22.9" r=".7" fill="#fff"/>'),
+ fourmi:S('<path d="M2 86C30 82 70 82 98 86" stroke="#8a6a3a" stroke-width="3" fill="none"/>'+
+   '<path d="M50 60L45 71L41 84M57 59L59 71L62 84M63 57L70 68L77 84" stroke="#6b3a22" stroke-width="1.6" fill="none" opacity=".65"/>'+
+   '<ellipse cx="26" cy="60" rx="16.5" ry="12.5" fill="#2a211c" stroke="'+K+'" stroke-width="1.5" transform="rotate(-12 26 60)"/><path d="M16 53Q23 48.5 31 50" stroke="#7a6c60" stroke-width="2" fill="none"/><path d="M31 49.5Q34.5 59 31.5 71M37 51Q40 59 38 68.5" stroke="#4a3d33" stroke-width="1" fill="none"/>'+
+   '<path d="M40.5 61L42.5 51.5L45.5 61Z" fill="#9c4a24" stroke="'+K+'" stroke-width="1.1"/>'+
+   '<path d="M44 60C45 54 50 50 56 51C60 48 65 48 67 52C68 56 66 60 62 61C57 62 50 63 44 60Z" fill="#b5532a" stroke="'+K+'" stroke-width="1.4"/>'+
+   '<path d="M66 47C66 40 71 37 77 38C83 39 86 44 85 50C84 55 79 57 74 56C69 55 66 52 66 47Z" fill="#a0461f" stroke="'+K+'" stroke-width="1.4"/><path d="M68.5 43.5C70.5 40 75 38.6 80 40" stroke="#4a2212" stroke-width="3" fill="none" opacity=".45"/>'+oeil(78.5,45,1.8)+
+   '<path d="M84 52.5L90.5 54L86 56.5" fill="#7a3418" stroke="'+K+'" stroke-width="1"/><path d="M74 39L76 26L90 18M71 40L70 28L82 20" stroke="'+K+'" stroke-width="1.3" fill="none"/>'+
+   '<path d="M48 61L40 71L34 84M56 61L54 72L56 84M62 60L68 70L72 84" stroke="#8a3a1c" stroke-width="2" fill="none"/>')
 };
 const DOS=S(ginkgo('none','#f4f1e4','#f4f1e4a0','#f4f1e4'));
-const SPEC=[
- {k:'rougegorge',nom:'Rouge-gorge familier',lat:'Erithacus rubecula',fait:'Le rouge-gorge chante même au cœur de l’hiver, pour garder son petit coin de jardin. Petit, mais tenace.'},
- {k:'coccinelle',nom:'Coccinelle à sept points',lat:'Coccinella septempunctata',fait:'Une coccinelle peut avaler des dizaines de pucerons par jour. Petite, mais très efficace.'},
- {k:'hetre',nom:'Hêtre commun',lat:'Fagus sylvatica',fait:'Aux portes de Bruxelles, la forêt de Soignes est célèbre pour ses grands hêtres. Une partie est même inscrite au patrimoine mondial de l’UNESCO.'},
- {k:'camomille',nom:'Camomille romaine',lat:'Chamaemelum nobile',fait:'On en fait des infusions depuis des siècles, surtout le soir pour se détendre. Une tasse, et au lit.'},
- {k:'mesange',nom:'Mésange bleue',lat:'Cyanistes caeruleus',fait:'Elle ne pèse qu’une dizaine de grammes et passe pourtant tout l’hiver dehors. Comme quoi, la taille ne fait pas tout.'},
- {k:'bourdon',nom:'Bourdon terrestre',lat:'Bombus terrestris',fait:'Le bourdon fait trembler ses muscles pour se réchauffer, ce qui lui permet de sortir par des matins bien frais.'},
- {k:'houx',nom:'Houx',lat:'Ilex aquifolium',fait:'Ses feuilles du bas piquent, celles du haut sont souvent lisses : il ne se défend que là où on risque de le brouter.'},
- {k:'herisson',nom:'Hérisson d’Europe',lat:'Erinaceus europaeus',fait:'Le hérisson passe l’hiver à hiberner dans un nid de feuilles. Lui aussi a son blocus.'},
- {k:'cetoine',nom:'Cétoine dorée',lat:'Cetonia aurata',fait:'Son vert métallique ne vient pas d’un pigment : c’est la structure même de sa carapace qui renvoie la lumière.'},
- {k:'geai',nom:'Geai des chênes',lat:'Garrulus glandarius',fait:'Chaque automne, le geai cache des milliers de glands. Ceux qu’il oublie deviennent des chênes : même ses oublis servent à quelque chose.'},
- {k:'erable',nom:'Érable sycomore',lat:'Acer pseudoplatanus',fait:'Ses graines ont deux ailes et descendent en tournoyant comme de petits hélicoptères. Elles vont loin, sans se presser.'},
- {k:'verluisant',nom:'Ver luisant',lat:'Lampyris noctiluca',fait:'Ce n’est pas un ver mais un coléoptère. La femelle allume le bout de son ventre la nuit pour qu’on la trouve.'},
- {k:'hulotte',nom:'Chouette hulotte',lat:'Strix aluco',fait:'La hulotte travaille de nuit et peut tourner la tête d’environ 270 degrés. Toi, essaie plutôt de dormir la nuit.'},
- {k:'haricot',nom:'Haricot commun',lat:'Phaseolus vulgaris',fait:'Une graine de haricot contient déjà une minuscule plante, qui attend juste assez d’eau et de chaleur pour sortir.'},
- {k:'libellule',nom:'Anax empereur',lat:'Anax imperator',fait:'Avec ses énormes yeux à plusieurs milliers de facettes, une libellule voit presque tout autour d’elle.'},
- {k:'marronnier',nom:'Marronnier d’Inde',lat:'Aesculus hippocastanum',fait:'Tout l’hiver, ses gros bourgeons collants protègent les feuilles de l’année suivante. Elles sont déjà là, elles attendent.'},
- {k:'martin',nom:'Martin-pêcheur d’Europe',lat:'Alcedo atthis',fait:'Il guette longtemps sans bouger depuis sa branche avant de plonger. La patience fait partie de la pêche.'},
- {k:'escargot',nom:'Escargot petit-gris',lat:'Cornu aspersum',fait:'Quand il fait trop froid, l’escargot ferme sa coquille d’un voile de mucus séché et attend des jours meilleurs.'},
- {k:'tilleul',nom:'Tilleul à petites feuilles',lat:'Tilia cordata',fait:'Ses fleurs séchées donnent une tisane douce, parfaite pour une pause entre deux chapitres.'},
- {k:'gendarme',nom:'Gendarme',lat:'Pyrrhocoris apterus',fait:'Les gendarmes aiment se tenir chaud en groupe, au soleil, au pied des tilleuls. Un vrai groupe d’étude.'},
- {k:'polypode',nom:'Polypode commun',lat:'Polypodium vulgare',fait:'Les fougères n’ont ni fleurs ni graines : elles se reproduisent par des spores, rangées sous leurs feuilles.'},
- {k:'pic',nom:'Pic épeiche',lat:'Dendrocopos major',fait:'Pour dire « ici, c’est chez moi », il tambourine sur les troncs en rafales si rapides qu’on n’arrive pas à compter les coups.'},
- {k:'abeille',nom:'Abeille domestique',lat:'Apis mellifera',fait:'Une butineuse visite des dizaines de fleurs à chaque sortie, puis indique le chemin aux autres en dansant.'},
- {k:'bouleau',nom:'Bouleau verruqueux',lat:'Betula pendula',fait:'Son écorce est blanche grâce à la bétuline, une substance qui renvoie la lumière du soleil.'},
- {k:'sauterelle',nom:'Grande sauterelle verte',lat:'Tettigonia viridissima',fait:'Ses oreilles sont placées sur ses pattes avant, et elle chante en frottant ses ailes l’une contre l’autre.'},
- {k:'amanite',nom:'Amanite tue-mouches',lat:'Amanita muscaria',fait:'Ce qu’on voit d’un champignon sert seulement à faire des spores. L’essentiel, le mycélium, travaille sous terre.'},
- {k:'merle',nom:'Merle noir',lat:'Turdus merula',fait:'Le merle est souvent l’un des premiers à chanter le matin, parfois bien avant que le soleil se lève.'},
- {k:'paon',nom:'Paon-du-jour',lat:'Aglais io',fait:'Les taches en forme d’yeux sur ses ailes servent à effrayer les oiseaux qui voudraient le croquer.'},
- {k:'chene',nom:'Chêne pédonculé',lat:'Quercus robur',fait:'Un chêne peut vivre plusieurs siècles. Au départ, lui aussi n’était qu’un gland qui ne payait pas de mine.'},
- {k:'rainette',nom:'Rainette verte',lat:'Hyla arborea',fait:'La rainette verte grimpe aux feuilles grâce aux petites ventouses qu’elle a au bout des doigts.'},
- {k:'lucane',nom:'Lucane cerf-volant',lat:'Lucanus cervus',fait:'Sa larve passe plusieurs années dans le bois mort avant de devenir adulte. Les belles choses prennent du temps.'},
- {k:'ginkgo',nom:'Ginkgo',lat:'Ginkgo biloba',fait:'On l’appelle fossile vivant : sa lignée existait déjà au temps des dinosaures. Il en a vu d’autres.'},
- {k:'demoiselle',nom:'Caloptéryx éclatant',lat:'Calopteryx splendens',fait:'On l’appelle demoiselle : au repos, elle replie ses ailes le long du corps, contrairement aux libellules.'},
- {k:'pissenlit',nom:'Pissenlit',lat:'Taraxacum officinale',fait:'Chaque graine de pissenlit a son propre petit parachute et peut voyager très loin avec le vent.'},
- {k:'citron',nom:'Papillon citron',lat:'Gonepteryx rhamni',fait:'Il passe l’hiver dehors, immobile entre les feuilles, et c’est l’un des tout premiers papillons à revoler au printemps.'}];
+/* Le carnet : toutes les espèces dessinées. Celles d’ORDRE donnent leur nom aux 35 pochettes, toutes servent d’illustrations. */
+const GROUPES=['Arbres','Insectes','Oiseaux','Animaux','Plantes et champignons'];
+const ESPECES=[
+ {k:'rougegorge',g:'Oiseaux',nom:'Rouge-gorge familier',lat:'Erithacus rubecula',fait:'Le rouge-gorge chante même au cœur de l’hiver, pour garder son petit coin de jardin. Petit, mais tenace.'},
+ {k:'coccinelle',g:'Insectes',nom:'Coccinelle à sept points',lat:'Coccinella septempunctata',fait:'Une coccinelle peut avaler des dizaines de pucerons par jour. Petite, mais très efficace.'},
+ {k:'hetre',g:'Arbres',nom:'Hêtre commun',lat:'Fagus sylvatica',fait:'Aux portes de Bruxelles, la forêt de Soignes est célèbre pour ses grands hêtres. Une partie est même inscrite au patrimoine mondial de l’UNESCO.'},
+ {k:'camomille',g:'Plantes et champignons',nom:'Camomille romaine',lat:'Chamaemelum nobile',fait:'On en fait des infusions depuis des siècles, surtout le soir pour se détendre. Une tasse, et au lit.'},
+ {k:'mesange',g:'Oiseaux',nom:'Mésange bleue',lat:'Cyanistes caeruleus',fait:'Elle ne pèse qu’une dizaine de grammes et passe pourtant tout l’hiver dehors. Comme quoi, la taille ne fait pas tout.'},
+ {k:'bourdon',g:'Insectes',nom:'Bourdon terrestre',lat:'Bombus terrestris',fait:'Le bourdon fait trembler ses muscles pour se réchauffer, ce qui lui permet de sortir par des matins bien frais.'},
+ {k:'houx',g:'Arbres',nom:'Houx',lat:'Ilex aquifolium',fait:'Ses feuilles du bas piquent, celles du haut sont souvent lisses : il ne se défend que là où on risque de le brouter.'},
+ {k:'herisson',g:'Animaux',nom:'Hérisson d’Europe',lat:'Erinaceus europaeus',fait:'Le hérisson passe l’hiver à hiberner dans un nid de feuilles. Lui aussi a son blocus.'},
+ {k:'cetoine',g:'Insectes',nom:'Cétoine dorée',lat:'Cetonia aurata',fait:'Son vert métallique ne vient pas d’un pigment : c’est la structure même de sa carapace qui renvoie la lumière.'},
+ {k:'geai',g:'Oiseaux',nom:'Geai des chênes',lat:'Garrulus glandarius',fait:'Chaque automne, le geai cache des milliers de glands. Ceux qu’il oublie deviennent des chênes : même ses oublis servent à quelque chose.'},
+ {k:'erable',g:'Arbres',nom:'Érable sycomore',lat:'Acer pseudoplatanus',fait:'Ses graines ont deux ailes et descendent en tournoyant comme de petits hélicoptères. Elles vont loin, sans se presser.'},
+ {k:'verluisant',g:'Insectes',nom:'Ver luisant',lat:'Lampyris noctiluca',fait:'Ce n’est pas un ver mais un coléoptère. La femelle allume le bout de son ventre la nuit pour qu’on la trouve.'},
+ {k:'hulotte',g:'Oiseaux',nom:'Chouette hulotte',lat:'Strix aluco',fait:'La hulotte travaille de nuit et peut tourner la tête d’environ 270 degrés. Toi, essaie plutôt de dormir la nuit.'},
+ {k:'haricot',g:'Plantes et champignons',nom:'Haricot commun',lat:'Phaseolus vulgaris',fait:'Une graine de haricot contient déjà une minuscule plante, qui attend juste assez d’eau et de chaleur pour sortir.'},
+ {k:'libellule',g:'Insectes',nom:'Anax empereur',lat:'Anax imperator',fait:'Avec ses énormes yeux à plusieurs milliers de facettes, une libellule voit presque tout autour d’elle.'},
+ {k:'marronnier',g:'Arbres',nom:'Marronnier d’Inde',lat:'Aesculus hippocastanum',fait:'Tout l’hiver, ses gros bourgeons collants protègent les feuilles de l’année suivante. Elles sont déjà là, elles attendent.'},
+ {k:'martin',g:'Oiseaux',nom:'Martin-pêcheur d’Europe',lat:'Alcedo atthis',fait:'Il guette longtemps sans bouger depuis sa branche avant de plonger. La patience fait partie de la pêche.'},
+ {k:'escargot',g:'Animaux',nom:'Escargot petit-gris',lat:'Cornu aspersum',fait:'Quand il fait trop froid, l’escargot ferme sa coquille d’un voile de mucus séché et attend des jours meilleurs.'},
+ {k:'tilleul',g:'Arbres',nom:'Tilleul à petites feuilles',lat:'Tilia cordata',fait:'Ses fleurs séchées donnent une tisane douce, parfaite pour une pause entre deux chapitres.'},
+ {k:'gendarme',g:'Insectes',nom:'Gendarme',lat:'Pyrrhocoris apterus',fait:'Les gendarmes aiment se tenir chaud en groupe, au soleil, au pied des tilleuls. Un vrai groupe d’étude.'},
+ {k:'polypode',g:'Plantes et champignons',nom:'Polypode commun',lat:'Polypodium vulgare',fait:'Les fougères n’ont ni fleurs ni graines : elles se reproduisent par des spores, rangées sous leurs feuilles.'},
+ {k:'pic',g:'Oiseaux',nom:'Pic épeiche',lat:'Dendrocopos major',fait:'Pour dire « ici, c’est chez moi », il tambourine sur les troncs en rafales si rapides qu’on n’arrive pas à compter les coups.'},
+ {k:'abeille',g:'Insectes',nom:'Abeille domestique',lat:'Apis mellifera',fait:'Une butineuse visite des dizaines de fleurs à chaque sortie, puis indique le chemin aux autres en dansant.'},
+ {k:'bouleau',g:'Arbres',nom:'Bouleau verruqueux',lat:'Betula pendula',fait:'Son écorce est blanche grâce à la bétuline, une substance qui renvoie la lumière du soleil.'},
+ {k:'sauterelle',g:'Insectes',nom:'Grande sauterelle verte',lat:'Tettigonia viridissima',fait:'Ses oreilles sont placées sur ses pattes avant, et elle chante en frottant ses ailes l’une contre l’autre.'},
+ {k:'amanite',g:'Plantes et champignons',nom:'Amanite tue-mouches',lat:'Amanita muscaria',fait:'Ce qu’on voit d’un champignon sert seulement à faire des spores. L’essentiel, le mycélium, travaille sous terre.'},
+ {k:'merle',g:'Oiseaux',nom:'Merle noir',lat:'Turdus merula',fait:'Le merle est souvent l’un des premiers à chanter le matin, parfois bien avant que le soleil se lève.'},
+ {k:'paon',g:'Insectes',nom:'Paon-du-jour',lat:'Aglais io',fait:'Les taches en forme d’yeux sur ses ailes servent à effrayer les oiseaux qui voudraient le croquer.'},
+ {k:'chene',g:'Arbres',nom:'Chêne pédonculé',lat:'Quercus robur',fait:'Un chêne peut vivre plusieurs siècles. Au départ, lui aussi n’était qu’un gland qui ne payait pas de mine.'},
+ {k:'rainette',g:'Animaux',nom:'Rainette verte',lat:'Hyla arborea',fait:'La rainette verte grimpe aux feuilles grâce aux petites ventouses qu’elle a au bout des doigts.'},
+ {k:'lucane',g:'Insectes',nom:'Lucane cerf-volant',lat:'Lucanus cervus',fait:'Sa larve passe plusieurs années dans le bois mort avant de devenir adulte. Les belles choses prennent du temps.'},
+ {k:'ginkgo',g:'Arbres',nom:'Ginkgo',lat:'Ginkgo biloba',fait:'On l’appelle fossile vivant : sa lignée existait déjà au temps des dinosaures. Il en a vu d’autres.'},
+ {k:'demoiselle',g:'Insectes',nom:'Caloptéryx éclatant',lat:'Calopteryx splendens',fait:'On l’appelle demoiselle : au repos, elle replie ses ailes le long du corps, contrairement aux libellules.'},
+ {k:'pissenlit',g:'Plantes et champignons',nom:'Pissenlit',lat:'Taraxacum officinale',fait:'Chaque graine de pissenlit a son propre petit parachute et peut voyager très loin avec le vent.'},
+ {k:'citron',g:'Insectes',nom:'Papillon citron',lat:'Gonepteryx rhamni',fait:'Il passe l’hiver dehors, immobile entre les feuilles, et c’est l’un des tout premiers papillons à revoler au printemps.'},
+ {k:'frene',g:'Arbres',nom:'Frêne commun',lat:'Fraxinus excelsior',fait:'Ses graines ailées, les samares, pendent en grappes et restent souvent sur l’arbre tout l’hiver. Elles partiront au bon coup de vent.'},
+ {k:'charme',g:'Arbres',nom:'Charme',lat:'Carpinus betulus',fait:'Son bois est si dur qu’on en faisait autrefois les dents des engrenages de moulin. Solide, sans faire de bruit.'},
+ {k:'noisetier',g:'Arbres',nom:'Noisetier',lat:'Corylus avellana',fait:'Ses chatons jaunes s’ouvrent dès janvier, bien avant les feuilles. C’est l’une des toutes premières floraisons de l’année.'},
+ {k:'chataignier',g:'Arbres',nom:'Châtaignier',lat:'Castanea sativa',fait:'Sa bogue pique de partout, mais à l’intérieur, les châtaignes sont bien à l’abri, toutes lisses.'},
+ {k:'epicea',g:'Arbres',nom:'Épicéa commun',lat:'Picea abies',fait:'C’est l’un des sapins de Noël les plus courants. Ses cônes pendent vers le bas, alors que ceux du vrai sapin se dressent vers le ciel.'},
+ {k:'carabe',g:'Insectes',nom:'Carabe doré',lat:'Carabus auratus',fait:'Il ne sait pas voler, alors il court pour chasser limaces et chenilles. Pas besoin d’ailes pour avancer.'},
+ {k:'chrysope',g:'Insectes',nom:'Chrysope verte',lat:'Chrysoperla carnea',fait:'En hiver, beaucoup de chrysopes se cachent dans nos maisons et virent au brun. Au printemps, elles redeviennent vertes.'},
+ {k:'fourmi',g:'Insectes',nom:'Fourmi rousse',lat:'Formica rufa',fait:'Une fourmilière de fourmis rousses peut compter des centaines de milliers d’ouvrières. Là-dedans, personne ne porte les choses toute seule.'}].sort((a,b)=>GROUPES.indexOf(a.g)-GROUPES.indexOf(b.g)||a.nom.localeCompare(b.nom,'fr'));
+const ESP=Object.fromEntries(ESPECES.map(e=>[e.k,e]));
+const ORDRE=['rougegorge','coccinelle','hetre','fourmi','mesange','epicea','houx','herisson','cetoine','geai','verluisant','erable','hulotte','noisetier','bourdon','marronnier','chrysope','martin','gendarme','tilleul','abeille','pic','libellule','charme','sauterelle','bouleau','paon','merle','carabe','chataignier','demoiselle','chene','lucane','frene','citron'];
+const SPEC=ORDRE.map(k=>ESP[k]);
 
 /* ---------- Données ---------- */
 let BAKED={};try{BAKED=JSON.parse($('recolte').textContent)||{}}catch(e){BAKED={}}
 function normCfg(d){d=d&&typeof d==='object'?d:{};const a=Array.isArray(d.auteurs)?d.auteurs.map(x=>String(x||'').slice(0,24)):[];return {prenom:typeof d.prenom==='string'?d.prenom.slice(0,30):DEF.prenom,titre:typeof d.titre==='string'&&d.titre.trim()?d.titre.slice(0,40):DEF.titre,debut:pd(d.debut)?d.debut:DEF.debut,fin:pd(d.fin)?d.fin:DEF.fin,essai:d.essai===''?'':pd(d.essai)?d.essai:DEF.essai,auteurs:[0,1,2].map(i=>a[i]||DEF.auteurs[i])}}
-function norm(x,id){x=x&&typeof x==='object'?x:{};const r=VIEUX[x.brillance]||x.rarete;const m=DESS[x.motif]?x.motif:(MAPM[x.motif]||'');
-  return {id:String(id||x.id||''),jour:String(x.jour||''),auteur:Math.max(0,Math.min(2,Math.round(+x.auteur||0))),type:['mot','dessin','photo'].includes(x.type)?x.type:'mot',rarete:RARE[r]?r:'commune',titre:String(x.titre||'').slice(0,60),latin:String(x.latin||'').slice(0,60),texte:String(x.texte||'').slice(0,1000),motif:m,image:typeof x.image==='string'&&(/^[\w.:-]{1,200}$/.test(x.image)||/^images\/[\w.-]{1,120}$/.test(x.image))?x.image:'',cree:+x.cree||0,exemple:!!x.exemple}}
+const sn=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
+function parNom(v){const t=sn(v);if(t.length<3)return '';const e=ESPECES.find(e=>sn(e.nom)===t||e.k===t)||ESPECES.find(e=>t.startsWith(sn(e.nom))||sn(e.nom).startsWith(t));return e?e.k:''}
+function norm(x,id){x=x&&typeof x==='object'?x:{};const r=VIEUX[x.brillance]||x.rarete;const m=DESS[x.motif]?x.motif:(MAPM[x.motif]||parNom(x.motif));
+  return {id:String(id||x.id||''),jour:String(x.jour||''),auteur:Math.max(0,Math.min(2,Math.round(+x.auteur||0))),type:['mot','dessin','photo'].includes(x.type)?x.type:'mot',rarete:RARE[r]?r:'commune',titre:String(x.titre||'').slice(0,60),latin:String(x.latin||'').slice(0,60),texte:String(x.texte||'').slice(0,1000),motif:m,image:typeof x.image==='string'&&(/^[\w.:-]{1,200}$/.test(x.image)||/^images\/[\w.-]{1,120}$/.test(x.image))?x.image:'',ratio:+x.ratio>.15&&+x.ratio<7?+x.ratio:0,cree:+x.cree||0,exemple:!!x.exemple}}
 
 let cfg=normCfg(BAKED.reglages);
 let cartesDb=null, etat='attente', peutEcrire=false, db=null, assets=null;
@@ -649,10 +728,10 @@ const essaiActif=()=>!!cfg.essai&&cfg.essai<cfg.debut&&auj()<cfg.debut;
 const estEssai=j=>!!j&&j===cfg.essai&&essaiActif();
 const lesJours=()=>essaiActif()?[cfg.essai,...jours()]:jours();
 const ESSAI={k:'ginkgo',nom:'Pochette d’essai',lat:'Tentamen primum',fait:''};
-function cartesEssai(){return [
- {id:'essai-1',jour:cfg.essai,auteur:-1,type:'mot',rarete:'commune',titre:'Pochette d’essai',latin:'Tentamen primum',texte:'Ceci est une pochette pour tester, avant le grand jour. Les vraies pochettes s’ouvriront à partir du '+lib(cfg.debut)+', une par jour.',motif:'',image:'',cree:-3},
- {id:'essai-2',jour:cfg.essai,auteur:-1,type:'dessin',rarete:'rare',titre:'Une carte rare',latin:'Rara avis',texte:'Les cartes rares ont un cadre nacré et des reflets arc-en-ciel. Bouge la souris ou ton doigt dessus pour les faire changer.',motif:'rougegorge',image:'',cree:-2},
- {id:'essai-3',jour:cfg.essai,auteur:-1,type:'dessin',rarete:'tres-rare',titre:'Une carte très rare',latin:'Rarissima',texte:'Les très rares ont un cadre doré et des paillettes. À garder pour les grandes occasions : une semaine difficile, un examen réussi, le dernier jour.',motif:'martin',image:'',cree:-1}]}
+function cartesEssai(){const d=cfg.essai;return [
+ {id:'essai-1',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Un petit mot',latin:'Verbum breve',texte:'Exemple de carte avec seulement du texte. Quelques lignes suffisent ; si c’est plus long, le texte défile dans la carte. Les vraies pochettes s’ouvriront à partir du '+lib(cfg.debut)+'.',motif:'',image:'',cree:-3},
+ {id:'essai-2',jour:d,auteur:1,type:'photo',rarete:'rare',titre:'Un dessin',latin:'Pictura rara',texte:'Exemple avec un dessin pris en photo. L’image est facultative, sur n’importe quelle carte. Les rares ont des reflets nacrés : bouge la souris ou ton doigt dessus.',motif:'',image:'exemples/dessin.jpg',ratio:1.3333,cree:-2},
+ {id:'essai-3',jour:d,auteur:2,type:'photo',rarete:'tres-rare',titre:'Une photo',latin:'Imago aurea',texte:'Exemple avec une photo. Les très rares ont un bord doré et des paillettes : à garder pour les grands jours.',motif:'',image:'exemples/photo.jpg',ratio:1.3333,cree:-1}]}
 const dispo=j=>(apercu&&peutEcrire)||j<=auj();
 const idx=j=>Math.max(0,jours().indexOf(j));
 const spec=j=>estEssai(j)?ESSAI:SPEC[idx(j)%SPEC.length];
@@ -670,14 +749,17 @@ function cartesDu(j){
   const s=spec(j);
   return [{id:'note-'+j,jour:j,auteur:-1,type:'dessin',rarete:'commune',titre:s.nom,latin:s.lat,texte:s.fait,motif:s.k,image:'',cree:0}];
 }
-const srcImg=c=>c.imageUrl&&/^blob:/.test(c.imageUrl)?c.imageUrl:!c.image?'':/^images\//.test(c.image)?c.image:'/_blob/'+c.image;
+const srcImg=c=>c.imageUrl&&/^blob:/.test(c.imageUrl)?c.imageUrl:!c.image?'':/^(images|exemples)\//.test(c.image)?c.image:'/_blob/'+c.image;
 
 /* ---------- Rendu des cartes ---------- */
+/* Une image envoyée l'emporte, sinon l'illustration choisie (ou celle du jour pour les anciennes cartes « dessin » et « photo »), sinon le texte seul. */
+const RATIOS={};
+document.addEventListener('load',e=>{const im=e.target,c=im&&im.parentNode;if(!im||im.tagName!=='IMG'||!c||!c.classList||!c.classList.contains('cliche')||!im.naturalWidth)return;const r=im.naturalWidth/im.naturalHeight;RATIOS[im.getAttribute('src')]=r;c.style.setProperty('--ar',r.toFixed(4))},true);
+function visuel(c){const im=srcImg(c);if(im)return {g:'image',im};const mo=c.motif||(c.type!=='mot'?spec(c.jour).k:'');return DESS[mo]?{g:'dessin',mo}:{g:'mot'}}
 function carteHTML(c,n,tot){
-  const im=srcImg(c),mo=c.motif||(c.type!=='mot'?spec(c.jour).k:'');
-  let type=c.type;const vis=!!(im||mo);if(type==='mot'&&vis)type='dessin';if(type!=='mot'&&!vis)type='mot';
-  const planche=vis?'<div class="planche'+(im?' scotch':'')+'">'+(im?'<img alt="'+esc(c.titre||'Image de '+qui(c.auteur))+'" src="'+esc(im)+'">':DESS[mo])+'</div>':'';
-  return '<article class="fiche '+type+' '+c.rarete+'" style="--a:'+encre(c.auteur)+';--del:-'+((n||1)*3.7%11).toFixed(1)+'s">'+planche+
+  const v=visuel(c),ar=c.ratio||RATIOS[v.im];
+  const planche=v.g==='image'?'<div class="planche"><span class="cliche"'+(ar?' style="--ar:'+(+ar).toFixed(4)+'"':'')+'><img alt="'+esc(c.titre||'Image de '+qui(c.auteur))+'" src="'+esc(v.im)+'"></span></div>':v.g==='dessin'?'<div class="planche">'+DESS[v.mo]+'</div>':'';
+  return '<article class="fiche '+v.g+' '+c.rarete+'" style="--a:'+encre(c.auteur)+';--del:-'+((n||1)*3.7%11).toFixed(1)+'s">'+planche+
     (c.rarete!=='commune'?'<span class="tampon">'+(c.rarete==='rare'?'rare':'très rare')+'</span>':'')+
     (c.exemple?'<span class="ex">exemple</span>':'')+
     '<h3>'+esc(c.titre||'Sans titre')+'</h3>'+(c.latin?'<div class="lat">'+esc(c.latin)+'</div>':'')+
@@ -685,8 +767,8 @@ function carteHTML(c,n,tot){
     '<div class="eti"><span>Récolté par <b>'+esc(qui(c.auteur))+'</b></span><span>'+esc(court(c.jour))+(tot>1?' · '+n+'/'+tot:'')+'</span></div></article>';
 }
 function miniHTML(c){
-  const im=srcImg(c),mo=c.motif||(c.type!=='mot'?spec(c.jour).k:'');
-  const haut=im?'<div class="pl"><img alt="" src="'+esc(im)+'"></div>':mo?'<div class="pl">'+DESS[mo]+'</div>':'<div class="ext">'+esc(c.texte)+'</div>';
+  const v=visuel(c);
+  const haut=v.g==='image'?'<div class="pl"><img alt="" src="'+esc(v.im)+'"></div>':v.g==='dessin'?'<div class="pl">'+DESS[v.mo]+'</div>':'<div class="ext">'+esc(c.texte)+'</div>';
   return '<div class="mi '+c.rarete+'" style="--a:'+encre(c.auteur)+'">'+haut+'<b>'+esc(c.titre||'Sans titre')+'</b><span>'+esc(qui(c.auteur))+' · '+esc(court(c.jour))+(c.rarete!=='commune'?' · '+RARE[c.rarete].toLowerCase():'')+'</span></div>';
 }
 function packHTML(j){
@@ -863,10 +945,15 @@ function bouffee(el,n){
 }
 
 /* ---------- En-tête, pochettes, collection ---------- */
+function poserTitre(t){
+  const h=$('titre');document.title=t;if(h.dataset.t===t)return;h.dataset.t=t;
+  const m=String(t).trim().split(/\s+/),a=m.shift()||'',b=m.join(' ');h.setAttribute('aria-label',t);
+  h.innerHTML='<span class="l1" aria-hidden="true">'+esc(a)+'</span>'+(b?'<span class="l2" aria-hidden="true"><span>'+esc(b)+'</span>'+DESS.coccinelle.replace('<svg ','<svg class="bete" ')+'</span>':'');
+}
 function bloc(v,s){return '<div><b>'+v+'</b><span>'+esc(s)+'</span></div>'}
 function rendreTete(){
   const l=jours(),t=auj(),n=l.length;
-  $('titre').textContent=cfg.titre||(cfg.prenom?'Les pochettes de '+cfg.prenom:'Une pochette par jour');document.title=$('titre').textContent;
+  poserTitre(cfg.titre||(cfg.prenom?'Les pochettes de '+cfg.prenom:'Une pochette par jour'));
   $('sous').textContent='Une pochette à déchirer chaque jour, du '+lib(l[0])+' au '+lib(l[n-1])+'. Dedans, des mots, des dessins et des photos de '+et(cfg.auteurs)+'.';
   let h;
   if(t<l[0]){const r=entre(t,l[0]);h=bloc(r,r>1?'jours avant la première pochette':'jour avant la première pochette')+bloc(n,'pochettes en tout')}
@@ -907,9 +994,9 @@ function toutRendre(){
 }
 
 /* ---------- Atelier ---------- */
-$('fMotif').innerHTML='<option value="">Aucune</option>'+SPEC.map(s=>'<option value="'+s.k+'">'+esc(s.nom)+'</option>').join('');
+$('fMotif').innerHTML='<option value="">Aucune</option>'+GROUPES.map(g=>'<optgroup label="'+g+'">'+ESPECES.filter(e=>e.g===g).map(e=>'<option value="'+e.k+'">'+esc(e.nom)+'</option>').join('')+'</optgroup>').join('');
 function lireForm(){
-  return {id:'apercu',jour:$('fJour').value||sel,auteur:+$('fAuteur').value||0,type:$('fType').value,rarete:$('fRare').value,titre:$('fNom').value.trim(),latin:$('fLatin').value.trim(),texte:$('fTexte').value.trim(),motif:$('fMotif').value,image:img&&img.id||'',imageUrl:img&&img.local||'',cree:0};
+  return {id:'apercu',jour:$('fJour').value||sel,auteur:+$('fAuteur').value||0,type:img?'photo':$('fMotif').value?'dessin':'mot',rarete:$('fRare').value,titre:$('fNom').value.trim(),latin:$('fLatin').value.trim(),texte:$('fTexte').value.trim(),motif:$('fMotif').value,image:img&&img.id||'',imageUrl:img&&img.local||'',cree:0};
 }
 function apercuForm(){$('fApercu').innerHTML=carteHTML(lireForm(),1,1)}
 function rendreAtelier(){
@@ -950,7 +1037,7 @@ $('lTout').onclick=()=>{filtre=null;rendreAtelier()};
 function editer(id){
   const c=(cartesDb||[]).find(x=>x.id===id);if(!c)return;
   enEdition=id;
-  $('fJour').value=c.jour;$('fAuteur').value=String(c.auteur);$('fType').value=c.type;$('fRare').value=c.rarete;
+  $('fJour').value=c.jour;$('fAuteur').value=String(c.auteur);$('fRare').value=c.rarete;
   $('fNom').value=c.titre;$('fLatin').value=c.latin;$('fTexte').value=c.texte;$('fMotif').value=c.motif;
   img=c.image?{id:c.image}:null;$('fImage').value='';
   $('fTitre').textContent='Modifier la carte';$('fOk').textContent='Enregistrer';$('fAnnule').hidden=false;$('fEtat').textContent='';
@@ -990,13 +1077,13 @@ $('fImage').onchange=async()=>{
     const b=await reduire(fi),local=URL.createObjectURL(b);
     img={local};apercuForm();
     const r=await assets.upload(b);
-    img={id:r.id,local};$('fEtat').textContent='Image prête.';
-    if($('fType').value==='mot')$('fType').value='photo';
+    img={id:r.id,local};$('fEtat').textContent='Image prête.';$('fMotif').value='';
   }catch(e){img=null;$('fImage').value='';$('fEtat').textContent='L’image n’a pas pu être envoyée : '+(e&&e.message||'erreur')}
   $('fOk').disabled=false;apercuForm();
 };
 $('fSansImg').onclick=()=>{img=null;$('fImage').value='';$('fMotif').value='';apercuForm()};
-['fJour','fAuteur','fType','fRare','fNom','fLatin','fTexte','fMotif'].forEach(i=>$(i).addEventListener('input',apercuForm));
+['fJour','fAuteur','fRare','fNom','fLatin','fTexte'].forEach(i=>$(i).addEventListener('input',apercuForm));
+$('fMotif').addEventListener('change',()=>{if($('fMotif').value&&img){img=null;$('fImage').value=''}apercuForm()});
 $('fAuteur').addEventListener('change',()=>store.set('pochettes-auteur2',$('fAuteur').value));
 $('fAnnule').onclick=()=>{viderForm();$('fEtat').textContent=''};
 $('fCarte').onsubmit=async e=>{
