@@ -1037,11 +1037,11 @@ const estEssai=j=>!!j&&j===cfg.essai&&essaiActif();
 const lesJours=()=>essaiActif()?[cfg.essai,...jours()]:jours();
 const ESSAI={k:'trefle',nom:'Porte-bonheur',lat:'Tentamen primum',fait:''};
 function cartesEssai(){const d=cfg.essai;return [
- {id:'essai-1',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Un petit mot',latin:'Verbum breve',texte:'Exemple de carte avec seulement du texte. Quelques lignes suffisent ; si c’est plus long, le texte défile dans la carte. Les vraies pochettes s’ouvriront à partir du '+lib(cfg.debut)+'.',motif:'',image:'',cree:-3},
- {id:'essai-2',jour:d,auteur:1,type:'photo',rarete:'rare',titre:'Un dessin',latin:'Pictura rara',texte:'Exemple avec un dessin pris en photo. L’image est facultative, sur n’importe quelle carte. Les rares ont des reflets nacrés : bouge la souris ou ton doigt dessus.',motif:'',image:'exemples/dessin.jpg',ratio:1.3333,cree:-2},
- {id:'essai-3',jour:d,auteur:2,type:'photo',rarete:'tres-rare',titre:'Une photo',latin:'Imago aurea',texte:'Exemple avec une photo. Les très rares ont un bord doré et des paillettes : à garder pour les grands jours.',motif:'',image:'exemples/photo.jpg',ratio:1.3333,cree:-1},
- {id:'essai-4',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Une musique',latin:'Carmen solare',texte:'Exemple avec une musique Spotify. Touche ▶ pour l’écouter ici, ou « Spotify » pour l’ouvrir dans l’appli.',motif:'',image:'',musique:{type:'track',id:'6dGnYIeXmHdcikdzNNDMm2',titre:'Here Comes The Sun - Remastered 2009',artiste:'The Beatles',pochette:'https://i.scdn.co/image/ab67616d0000b273dc30583ba717007b00cceb25'},cree:-.5},
- {id:'essai-5',jour:d,auteur:1,type:'dessin',rarete:'legendaire',titre:'Une légendaire',latin:'Fortuna aurea',texte:'Exemple de carte légendaire : elle tremble, puis explose en paillettes. Toujours la dernière de sa pochette !',motif:'trefle',image:'',cree:0}]}
+ {id:'essai-1',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Un long message',latin:'Epistula longa',texte:'Exemple de long message : quand le texte ne tient pas sous un dessin, la carte passe sur papier ligné pour lui laisser toute la place. Les vraies pochettes s’ouvriront à partir du '+lib(cfg.debut)+'.',motif:'',image:'',cree:-3},
+ {id:'essai-2',jour:d,auteur:1,type:'photo',rarete:'rare',titre:'Un dessin',latin:'Pictura rara',texte:'Un dessin pris en photo. Les rares ont des reflets nacrés : bouge ton doigt dessus.',motif:'',image:'exemples/dessin.jpg',ratio:1.3333,cree:-2},
+ {id:'essai-3',jour:d,auteur:2,type:'photo',rarete:'tres-rare',titre:'Une photo',latin:'Imago aurea',texte:'Une photo. Les très rares ont un bord doré et des paillettes.',motif:'',image:'exemples/photo.jpg',ratio:1.3333,cree:-1},
+ {id:'essai-4',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Une musique',latin:'Carmen solare',texte:'Touche ▶ pour écouter ici, ou « Spotify » pour l’appli.',motif:'',image:'',musique:{type:'track',id:'6dGnYIeXmHdcikdzNNDMm2',titre:'Here Comes The Sun - Remastered 2009',artiste:'The Beatles',pochette:'https://i.scdn.co/image/ab67616d0000b273dc30583ba717007b00cceb25'},cree:-.5},
+ {id:'essai-5',jour:d,auteur:1,type:'dessin',rarete:'legendaire',titre:'Une légendaire',latin:'Fortuna aurea',texte:'Exemple de carte légendaire : elle tremble, puis explose en paillettes. Toujours la dernière de sa pochette !',motif:'',image:'',cree:0}]}
 const dispo=j=>(apercu&&peutEcrire)||j<=auj();
 const idx=j=>Math.max(0,jours().indexOf(j));
 const spec=j=>estEssai(j)?ESSAI:SPEC[idx(j)%SPEC.length];
@@ -1052,9 +1052,26 @@ const qui=i=>i>=0?nomAut(i):'Le carnet';
 const bakedCartes=()=>(Array.isArray(BAKED.cartes)?BAKED.cartes:[]).map((x,i)=>norm(x,(x&&x.id)||'b'+i));
 const toutes=()=>cartesDb||bakedCartes();
 const peutOuvrir=()=>etat==='ok'||etat==='fige'||(etat!=='attente'&&cartesDb==null&&bakedCartes().length>0);
+/* Illustrations imposées : une carte sans photo ni musique reçoit un dessin du carnet, l'espèce du jour d'abord,
+   puis d'autres dessins du même groupe, sans doublon dans la pochette. Un message trop long pour tenir sous
+   un dessin (plus de 4 lignes, 5 sans nom savant) garde toute la carte, sur papier ligné. */
+function tientSousDessin(c){return (c.texte||'').split('\n').reduce((n,l)=>n+Math.max(1,Math.ceil(l.length/30)),0)<=(c.latin?4:5)}
+function imposer(l,j){
+  const s=spec(j),g=s.g||(ESP[s.k]||{}).g,pris=new Set(l.map(c=>c.motif).filter(Boolean));
+  const meme=ESPECES.filter(e=>e.g===g),i=meme.findIndex(e=>e.k===s.k);
+  const suite=[s.k,...(i<0?meme:[...meme.slice(i+1),...meme.slice(0,i)]),...ESPECES].map(e=>e.k||e).filter(k=>DESS[k]);
+  let k=0;
+  for(const c of l){
+    c.impose='';
+    if(c.motif||c.musique||srcImg(c)||!tientSousDessin(c))continue;
+    while(k<suite.length&&pris.has(suite[k]))k++;
+    if(k<suite.length){c.impose=suite[k];pris.add(suite[k]);k++}
+  }
+  return l;
+}
 function cartesDu(j){
   const l=toutes().filter(c=>c.jour===j&&(!c.exemple||peutEcrire)).sort((a,b)=>(a.cree-b.cree)||(a.id<b.id?-1:1));
-  const fin=x=>x.sort((a,b)=>(a.rarete==='legendaire')-(b.rarete==='legendaire'));
+  const fin=x=>imposer(x.sort((a,b)=>(a.rarete==='legendaire')-(b.rarete==='legendaire')),j);
   if(estEssai(j))return fin(cartesEssai().concat(l));
   if(l.length)return fin(l);
   const s=spec(j);
@@ -1069,7 +1086,7 @@ const srcImg=c=>c.imageUrl&&/^blob:/.test(c.imageUrl)?c.imageUrl:!c.image?'':/^(
 /* Une image envoyée l'emporte, sinon l'illustration choisie (ou celle du jour pour les anciennes cartes « dessin » et « photo »), sinon le texte seul. */
 const RATIOS={};
 document.addEventListener('load',e=>{const im=e.target,c=im&&im.parentNode;if(!im||im.tagName!=='IMG'||!c||!c.classList||!c.classList.contains('cliche')||!im.naturalWidth)return;const r=im.naturalWidth/im.naturalHeight;RATIOS[im.getAttribute('src')]=r;c.style.setProperty('--ar',r.toFixed(4))},true);
-function visuel(c){const im=srcImg(c);if(im)return {g:'image',im};if(c.musique)return {g:'disque'};const mo=c.motif||(c.type!=='mot'?spec(c.jour).k:'');return DESS[mo]?{g:'dessin',mo}:{g:'mot'}}
+function visuel(c){const im=srcImg(c);if(im)return {g:'image',im};if(c.musique)return {g:'disque'};const mo=c.motif||c.impose||(c.type!=='mot'?spec(c.jour).k:'');return DESS[mo]?{g:'dessin',mo}:{g:'mot'}}
 function carteHTML(c,n,tot){
   const v=visuel(c),ar=c.ratio||RATIOS[v.im],m=c.musique;
   const planche=v.g==='disque'?'<div class="planche">'+platineHTML(m)+'</div>'+dqHTML(m):v.g==='image'?'<div class="planche"><span class="cliche"'+(ar?' style="--ar:'+(+ar).toFixed(4)+'"':'')+'><img alt="'+esc(c.titre||'Image de '+qui(c.auteur))+'" '+attrSrc(v.im)+'></span></div>':v.g==='dessin'?'<div class="planche">'+DESS[v.mo]+'</div>':'';
