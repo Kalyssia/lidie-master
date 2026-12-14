@@ -1643,7 +1643,7 @@ function majJourAide(){
   majOeufAide();
 }
 /* Page cachée : le lien à donner à Lidie, l'adresse du site suivie de #mot. Un mot qui est déjà le nom d'un endroit de la page est refusé. */
-const lienSite=()=>location.href.split('#')[0].split('?')[0].replace(/atelier\.html$/,'');
+const lienSite=()=>new URL('./',location.href).href;  /* le dossier du site, que l'atelier soit ouvert en …/atelier ou …/atelier.html (GitHub Pages sert les deux) */
 const motPris=m=>!!m&&!!document.getElementById(m);
 const oeufForm=()=>{const j=$('fJour').value;if(j!=='+oeuf')return estOeuf(j)?j:'';const m=motOeuf($('fOeuf').value);return m&&!motPris(m)?'oeuf:'+m:''};
 const jourFeuille=j=>j===cfg.essai?'Pochette d’essai':estOeuf(j)?'Page cachée : '+motDe(j):lib(j);
