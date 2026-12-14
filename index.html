@@ -40,7 +40,11 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .tete .voeu{color:inherit;margin-top:12px;font:italic 400 21px/1.3 "IM Fell English",Georgia,serif;text-wrap:balance}
 .tete .voeu .emo{white-space:nowrap;font-style:normal}
 .tete .voeu .sig{display:block;margin-top:2px;font-size:17px;color:var(--doux)}
-body.mode-atelier .voeu{display:none}
+body.mode-atelier .voeu,body.mode-atelier #pied,body.mode-atelier .minuit{display:none}
+.minuit{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 8px;color:var(--doux)}
+.minuit[hidden]{display:none}
+.minuit span{font:italic 400 17px/1.2 "IM Fell English",Georgia,serif}
+.minuit b{font:700 15px/1.2 Karla,system-ui,sans-serif;color:var(--pollen);font-variant-numeric:tabular-nums;letter-spacing:.02em}
 /* Titre centré, façon couverture de carnet de terrain */
 .logo{font-size:clamp(50px,12vw,108px);line-height:1;margin:0;color:var(--papier);letter-spacing:.005em}
 .logo em{font-style:italic;color:var(--pollen)}
@@ -429,8 +433,9 @@ body.ferme.demande .verrou{display:grid}
     <h1 id="titre" class="logo">Lidie <em>Master</em></h1>
     <div class="filet" id="filet" aria-hidden="true"></div>
     <p id="sous">Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.</p>
-    <p class="voeu" id="voeu">On te souhaite une bonne session <span class="emo">🪲🔋🕯️</span><span class="sig">Zoé, Natacha &amp; Alyssia</span></p>
+    <p class="voeu" id="voeu">On te souhaite une bonne session&nbsp;!! <span class="emo">🪲🔋🕯️</span><span class="sig">Zoé, Natacha &amp; Alyssia</span></p>
     <div class="compte" id="compte"></div>
+    <p class="minuit" id="minuit" role="timer" hidden><span id="minuitL">Prochaine pochette dans</span><b id="minuitT"></b></p>
   </div>
 </header>
 
@@ -1409,6 +1414,22 @@ function poserTitre(t){
   h.innerHTML=titreHTML(t);
 }
 function bloc(v,s){return '<div><b>'+v+'</b><span>'+esc(s)+'</span></div>'}
+/* Petit compte à rebours jusqu'à la prochaine pochette (minuit, à l'heure de l'appareil). Au changement de jour,
+   la page se recharge dès que Lidie ne fait rien (ni pochette en cours, ni carte agrandie, ni musique), pour aller chercher la nouvelle pochette. */
+let jourVu=auj(),aRecharger=false;
+function dureeTexte(ms){const s=Math.max(0,Math.ceil(ms/1000)),j=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,z=n=>String(n).padStart(2,'0');
+  return j?j+' j '+h+' h '+z(m)+' min':h?h+' h '+z(m)+' min '+z(x)+' s':m?m+' min '+z(x)+' s':x+' s'}
+function minuit(){
+  const t=auj();
+  if(t!==jourVu){jourVu=t;if(cartesDb==null)aRecharger=true;else if(!pile&&!traction)toutRendre()}
+  if(aRecharger&&!pile&&!traction&&!document.hidden&&!$('zoom').classList.contains('on')&&$('lecteur').hidden){aRecharger=false;location.reload();return}
+  const el=$('minuit'),l=jours(),pro=l.find(j=>j>t);
+  if(ATELIER||!pro){el.hidden=true;return}
+  const lab=t<l[0]?'Première pochette dans':'Prochaine pochette dans',d=dureeTexte(pd(pro)-Date.now());
+  if($('minuitL').textContent!==lab)$('minuitL').textContent=lab;
+  if($('minuitT').textContent!==d)$('minuitT').textContent=d;
+  el.hidden=false;
+}
 function rendreTete(){
   const l=jours(),t=auj(),n=l.length;
   poserTitre(cfg.titre||(cfg.prenom?'Les pochettes de '+cfg.prenom:'Une pochette par jour'));
@@ -1815,6 +1836,7 @@ $('son').onclick=()=>{SON.basculer();majSon()};majSon();
 ['pointerdown','pointerup','touchend','click','keydown'].forEach(t=>document.addEventListener(t,()=>SON.reveil(),{passive:true,capture:true}));
 if(VERROU)document.body.classList.add('ferme');
 toutRendre();
+minuit();setInterval(minuit,1000);document.addEventListener('visibilitychange',minuit);
 
 (async()=>{
   if(ATELIER){await ouvrirAtelier();return}
