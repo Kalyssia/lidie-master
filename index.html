@@ -13,9 +13,9 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Kalam:wght@400;700&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light;--vert:#2f6b45;--vert2:#275c3a;--papier:#f4f1e4;--doux:#dfe8d6;--pollen:#f2c94c;--sauge:#dce6d0;--sauge-ink:#1c3324;--fond:#f6f4ec;--fond-ink:#1c3324;--champ:#fff;--trait:#1c332438;--plein:#cfe0c2;--net:#2f6b45}
-@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--vert:#163521;--vert2:#102a19;--sauge:#1b2c21;--sauge-ink:#e2ebd8;--fond:#111b15;--fond-ink:#e2ebd8;--champ:#0c140f;--trait:#e2ebd838;--plein:#26432f;--net:#f2c94c}}
-:root[data-theme=dark]{color-scheme:dark;--vert:#163521;--vert2:#102a19;--sauge:#1b2c21;--sauge-ink:#e2ebd8;--fond:#111b15;--fond-ink:#e2ebd8;--champ:#0c140f;--trait:#e2ebd838;--plein:#26432f;--net:#f2c94c}
+:root{color-scheme:light;--vert:#2f6b45;--vert2:#275c3a;--papier:#f4f1e4;--doux:#dfe8d6;--pollen:#f2c94c;--sauge:#dce6d0;--sauge-ink:#1c3324;--fond:#f6f4ec;--fond-ink:#1c3324;--champ:#fff;--trait:#1c332438;--plein:#cfe0c2;--net:#2f6b45;--ok:#2f6b45}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--vert:#163521;--vert2:#102a19;--sauge:#1b2c21;--sauge-ink:#e2ebd8;--fond:#111b15;--fond-ink:#e2ebd8;--champ:#0c140f;--trait:#e2ebd838;--plein:#26432f;--net:#f2c94c;--ok:#6fbf86}}
+:root[data-theme=dark]{color-scheme:dark;--vert:#163521;--vert2:#102a19;--sauge:#1b2c21;--sauge-ink:#e2ebd8;--fond:#111b15;--fond-ink:#e2ebd8;--champ:#0c140f;--trait:#e2ebd838;--plein:#26432f;--net:#f2c94c;--ok:#6fbf86}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--vert);color:var(--papier);font:16px/1.55 Karla,system-ui,sans-serif;overflow-x:clip}
@@ -363,6 +363,9 @@ body.mode-atelier #atelier,body.mode-atelier #scene{scroll-margin-top:52px}
 body.moi-fixe .qui-jour{grid-template-columns:minmax(0,1fr)}
 body.moi-fixe .qui-jour>div:first-child{display:none}
 .remp button.autre{opacity:.3;border-style:dotted;cursor:default;background:transparent}
+.remp button.autre.rempli{opacity:.75;background:var(--plein)}
+.remp button.autre.rempli.passe{opacity:.45}
+.remp i b.ok{background:var(--ok)}
 .barre-at .moi{display:inline-flex;align-items:center;gap:7px;color:inherit;background:none;border:1.5px solid #f4f1e466;border-radius:999px;padding:5px 12px;font:700 14px Karla,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .barre-at .moi[hidden]{display:none}
 .barre-at .moi:hover{background:#f4f1e41a}
@@ -426,7 +429,7 @@ body.ferme.demande .verrou{display:grid}
     <h1 id="titre" class="logo">Lidie <em>Master</em></h1>
     <div class="filet" id="filet" aria-hidden="true"></div>
     <p id="sous">Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.</p>
-    <p class="voeu" id="voeu">On te souhaite une bonne session <span class="emo">🪲 🔋 🕯️</span><span class="sig">Aly, Nat et Zo</span></p>
+    <p class="voeu" id="voeu">On te souhaite une bonne session <span class="emo">🪲🔋🕯️</span><span class="sig">Zoé, Natacha &amp; Alyssia</span></p>
     <div class="compte" id="compte"></div>
   </div>
 </header>
@@ -541,7 +544,7 @@ body.ferme.demande .verrou{display:grid}
   </div>
 </section>
 
-<footer class="band"><div class="wrap" id="pied">Préparé par Zo, Nat et Aly. Une nouvelle pochette s’ouvre chaque jour à minuit.</div><div class="wrap"><button type="button" class="oubli" id="oubli" hidden>Oublier le code sur cet appareil</button></div></footer>
+<footer class="band"><div class="wrap" id="pied">Préparé avec &lt;3 par Zo, Nat et Aly. Une nouvelle pochette s’ouvre chaque jour à minuit.</div><div class="wrap"><button type="button" class="oubli" id="oubli" hidden>Oublier le code sur cet appareil</button></div></footer>
 
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Carte en grand"></div>
 <div class="lecteur" id="lecteur" role="dialog" aria-label="Lecteur de musique" hidden></div>
@@ -1415,7 +1418,7 @@ function rendreTete(){
   else if(t>l[n-1])h=bloc(n,'pochettes, toutes ouvertes à présent');
   else{const k=l.indexOf(t)+1,r=n-k;h=bloc(k,'jour sur '+n)+(r?bloc(r,r>1?'pochettes encore à venir':'pochette encore à venir'):'')}
   $('compte').innerHTML=h;
-  $('pied').textContent='Préparé par '+et([0,1,2].map(vraiNom))+'. Une nouvelle pochette s’ouvre chaque jour à minuit.';
+  $('pied').textContent='Préparé avec <3 par '+et([0,1,2].map(vraiNom))+'. Une nouvelle pochette s’ouvre chaque jour à minuit.';
   $('atNote').textContent='Vous seuls voyez cette partie. '+(cfg.prenom||'Votre amie')+' ne voit que les pochettes et sa collection, sans les cartes d’exemple.';
   if(modeFeuille){
     $('sous').textContent='L’atelier de '+et([0,1,2].map(vraiNom))+' : ici, vous écrivez les cartes et vous voyez chaque pochette comme '+(cfg.prenom||'votre amie')+' la verra.';
@@ -1502,12 +1505,12 @@ function rendreAtelier(){
     $('rPrenom').value=cfg.prenom;$('rDebut').value=cfg.debut;$('rFin').value=cfg.fin;
     [0,1,2].forEach(i=>$('rA'+i).value=cfg.auteurs[i]);
   }
-  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple&&vis(c)),par={},miens=l.filter(mien),ta=jeSuis>=0;
+  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple&&vis(c)),par={},miens=l.filter(mien),ta=jeSuis>=0,remplis=new Set(tout.filter(c=>!c.exemple).map(c=>c.jour));
   vraies.forEach(c=>(par[c.jour]=par[c.jour]||[]).push(c));
   const vides=miens.filter(j=>!par[j]).length;
   $('lResume').textContent=cartesDb==null?'Chargement des cartes…':pl(vraies.length,'carte')+' prévue'+(vraies.length>1?'s':'')+' sur '+(ta?'tes ':'')+miens.length+' jours. '+(vides?(vides>1?vides+' jours encore vides':'1 jour encore vide')+' : une note de terrain s’affichera à la place. Touche '+(ta?'un de tes jours':'un jour')+' pour le remplir.':ta?'Chacun de tes jours a au moins une carte.':'Chaque jour a au moins une carte.');
   const t0=auj();
-  $('remp').innerHTML=l.map((j,k)=>{if(!mien(j)){const d=pd(j);return '<button type="button" class="autre" disabled tabindex="-1" aria-hidden="true">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i></i></button>'}
+  $('remp').innerHTML=l.map((j,k)=>{if(!mien(j)){const d=pd(j),r=remplis.has(j),etat=r?'déjà remplie':'encore vide';return '<button type="button" class="autre'+(r?' rempli':'')+(j<t0?' passe':'')+'" disabled tabindex="-1" title="'+esc(lib(j))+' · pochette '+esc(deVrai(personne(j)))+' · '+etat+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+etat+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+(r?'<b class="ok"></b>':'')+'</i></button>'}
     const c=par[j]||[],d=pd(j),dots=[0,1,2].filter(a=>c.some(x=>x.auteur===a)).map(a=>'<b style="--a:'+ENCRES[a]+'"></b>').join('');
     return '<button type="button" data-j="'+j+'" class="'+(c.length?'plein':'')+(j===filtre?' choisi':'')+(j<t0?' passe':'')+'" style="--p:'+SACHETS[personne(j)]+'" title="'+esc(lib(j))+' · '+esc(vraiNom(personne(j)))+(j<t0?' · passé':'')+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+pl(c.length,'carte')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+dots+'</i></button>'}).join('');
   $('remp').querySelectorAll('button[data-j]').forEach(b=>b.onclick=()=>choisirJour(b.dataset.j));
