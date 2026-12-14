@@ -138,7 +138,7 @@ def colonnes(entetes):
     cherche = [('cree', ('horodateur', 'timestamp', 'horodatage')), ('jour', ('jour',)), ('auteur', ('qui', 'auteur', 'de la part')),
                ('type', ('type',)), ('rarete', ('rarete',)), ('titre', ('titre',)), ('latin', ('savant', 'latin')),
                ('motif', ('illustration', 'carnet')), ('texte', ('message', 'texte', 'mot')), ('image', ('photo', 'image', 'fichier', 'dessin')),
-               ('musique', ('musique', 'spotify', 'chanson')), ('ident', ('identifiant',))]
+               ('musique', ('musique', 'spotify', 'chanson')), ('ident', ('identifiant',)), ('donnees', ('donnees atelier',))]
     pris, res = set(), {}
     for champ, mots in cherche:
         for i, e in enumerate(entetes):
@@ -153,6 +153,15 @@ def colonnes(entetes):
                                         if i not in pris and simple(e).startswith('jour')]
         pris.update(res['jours'])
     return res
+
+
+def lire_ordre(v):
+    """Place choisie dans l'atelier (flèches ↑ ↓) : colonne « Données atelier », en JSON. 1, 2, 3… ou 0 (ordre d'envoi)."""
+    try:
+        o = json.loads(v or '{}').get('ordre')
+    except (ValueError, AttributeError):
+        return 0
+    return o if isinstance(o, int) and not isinstance(o, bool) and 0 < o < 1000 else 0
 
 
 def lire_heure(v):
@@ -374,13 +383,14 @@ def main():
                 'jour': jour, 'auteur': auteur, 'type': typ_carte,
                 'rarete': 'legendaire' if 'legend' in rar else 'tres-rare' if 'tres' in rar else 'rare' if 'rare' in rar else 'commune',
                 'titre': val(l, 'titre')[:60], 'latin': val(l, 'latin')[:60], 'texte': val(l, 'texte')[:1000],
-                'motif': motif, 'image': image, 'ratio': ratio, 'musique': mus, 'cree': cree})
+                'motif': motif, 'image': image, 'ratio': ratio, 'musique': mus, 'cree': cree, 'ordre': lire_ordre(val(l, 'donnees'))})
     with open(os.path.join(ICI, 'index.html'), encoding='utf-8') as f:
         page = f.read()
     vide = '<script type="application/json" id="recolte">{"reglages":null,"cartes":[]}</script>'
     if page.count(vide) != 1:
         sys.exit('index.html : bloc de données introuvable.')
     atelier(page, vide, r)
+    r = {k: v for k, v in r.items() if k != 'prenoms'}  # vos vrais prénoms ne servent qu'à l'atelier
     code = os.environ.get('CODE_SITE', '').strip()
     if code:
         if not norm_code(code):
