@@ -3,14 +3,14 @@
 
 Lit les réponses du formulaire Google (lien CSV « publié sur le Web », rangé dans
 le secret FORMULAIRE_CSV), garde les cartes dont le jour est arrivé (et celles du
-lendemain à partir de 18 h, heure de Bruxelles), télécharge les photos et les
-intègre à la page. Les cartes à venir ne sont jamais écrites dans le site.
+lendemain à partir de 18 h, heure de Bruxelles), télécharge les photos, retrouve
+le titre, l'artiste et la pochette des musiques Spotify, et intègre le tout à la page. Les cartes à venir ne sont jamais écrites dans le site.
 Les journaux d'exécution sont publics : on n'y affiche que des comptes.
 
 Si le secret CODE_SITE est réglé, les cartes et les photos sont chiffrées avec ce
 code (PBKDF2 puis AES-GCM) : sans lui, la page publiée ne montre qu'un écran fermé.
 """
-import base64, csv, datetime, hashlib, io, json, os, re, shutil, sys, unicodedata, urllib.request
+import base64, csv, datetime, hashlib, html, io, json, os, re, shutil, sys, unicodedata, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -132,7 +132,8 @@ def colonnes(entetes):
     """Associe chaque champ à une colonne, d'après le titre des questions."""
     cherche = [('cree', ('horodateur', 'timestamp', 'horodatage')), ('jour', ('jour',)), ('auteur', ('qui', 'auteur', 'de la part')),
                ('type', ('type',)), ('rarete', ('rarete',)), ('titre', ('titre',)), ('latin', ('savant', 'latin')),
-               ('motif', ('illustration', 'carnet')), ('texte', ('message', 'texte', 'mot')), ('image', ('photo', 'image', 'fichier', 'dessin'))]
+               ('motif', ('illustration', 'carnet')), ('texte', ('message', 'texte', 'mot')), ('image', ('photo', 'image', 'fichier', 'dessin')),
+               ('musique', ('musique', 'spotify', 'chanson'))]
     pris, res = set(), {}
     for champ, mots in cherche:
         for i, e in enumerate(entetes):
@@ -198,6 +199,79 @@ def photo(v, dossier):
     return '', 'photo inaccessible (le dossier Drive est-il partagé « tous les utilisateurs disposant du lien » ?)', 0
 
 
+SPOTIFY = 'track|album|playlist|episode|show|artist'
+_musiques = {}
+
+
+def metas(page):
+    """Balises <meta> d'une page HTML : {property ou name: content}."""
+    res = {}
+    for balise in re.findall(r'<meta\b[^>]*>', page, re.I):
+        cle = re.search(r'\b(?:property|name)\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', balise, re.I)
+        val = re.search(r'\bcontent\s*=\s*(?:"([^"]*)"|\'([^\']*)\')', balise, re.I)
+        if cle and val:
+            res.setdefault((cle.group(1) or cle.group(2) or '').lower(), html.unescape(val.group(1) if val.group(1) is not None else val.group(2)).strip())
+    return res
+
+
+def musique(v):
+    """Lien Spotify -> ({type, id, titre, artiste, pochette}, souci). Une musique introuvable ne bloque jamais la publication."""
+    v = (v or '').strip()
+    if not v:
+        return None, None
+    if v not in _musiques:
+        _musiques[v] = _musique(v)
+    return _musiques[v]
+
+
+def _musique(v):
+    m = re.search(r'spotify:(%s):([A-Za-z0-9]{22})' % SPOTIFY, v)
+    url = 'https://open.spotify.com/%s/%s' % m.groups() if m else ''
+    if not url:
+        m = re.search(r'https?://(?:open\.spotify\.com|spotify\.link|spotify\.app\.link)/[^\s"\'<>]+', v)
+        if not m:
+            return None, 'musique ignorée : il faut un lien Spotify (Partager → Copier le lien)'
+        url = m.group(0)
+    typ = ident = None
+    m = re.search(r'open\.spotify\.com/(?:intl-[a-z-]+/|embed/)?(%s)/([A-Za-z0-9]{22})' % SPOTIFY, url)
+    if m:
+        typ, ident = m.groups()
+    info = {}
+    try:  # API oEmbed de Spotify : titre, pochette et lecteur, sans clé
+        _, data = telecharger('https://open.spotify.com/oembed?url=' + urllib.parse.quote(url, safe=''))
+        info = json.loads(data.decode('utf-8'))
+        if not isinstance(info, dict):
+            info = {}
+    except Exception:
+        info = {}
+    if not ident:  # lien court spotify.link : le lecteur donné par oEmbed dit de quoi il s'agit
+        m = re.search(r'open\.spotify\.com/embed/(%s)/([A-Za-z0-9]{22})' % SPOTIFY, '%s %s' % (info.get('iframe_url') or '', info.get('html') or ''))
+        if m:
+            typ, ident = m.groups()
+    if not ident:
+        return None, 'musique ignorée : lien Spotify illisible'
+    titre, pochette, artiste = str(info.get('title') or '').strip(), str(info.get('thumbnail_url') or ''), ''
+    try:  # l'artiste n'est pas dans oEmbed : on le lit dans les balises de la page Spotify
+        _, data = telecharger('https://open.spotify.com/%s/%s' % (typ, ident))
+        mt = metas(data.decode('utf-8', 'replace'))
+        titre = titre or mt.get('og:title', '')
+        pochette = pochette or mt.get('og:image', '')
+        if typ == 'track':
+            artiste = mt.get('music:musician_description', '')
+        if not artiste and typ in ('track', 'album'):
+            artiste = mt.get('og:description', '').split(' · ')[0]
+    except Exception:
+        pass
+    if typ == 'playlist':
+        artiste = 'Playlist'
+    elif typ in ('episode', 'show'):
+        artiste = 'Podcast'
+    if not re.match(r'https://[\w.-]+\.(?:scdn\.co|spotifycdn\.com)/', pochette):
+        pochette = ''
+    souci = None if titre else 'titre de la musique introuvable (Spotify n’a pas répondu) : la carte garde ses boutons'
+    return {'type': typ, 'id': ident, 'titre': titre[:80], 'artiste': artiste[:80], 'pochette': pochette}, souci
+
+
 def main():
     r = lire_reglages()
     possibles = jours_possibles(r)
@@ -211,7 +285,7 @@ def main():
     for dossier in ('exemples', 'icones'):  # images des cartes d'exemple, icônes de l'onglet et de l'écran d'accueil
         if os.path.isdir(os.path.join(ICI, dossier)):
             shutil.copytree(os.path.join(ICI, dossier), os.path.join(SORTIE, dossier))
-    cartes, attente, nphotos, soucis = [], 0, 0, 0
+    cartes, attente, nphotos, nmusiques, soucis = [], 0, 0, 0, 0
     url = os.environ.get('FORMULAIRE_CSV', '').strip()
     if not url:
         note('Pas encore de formulaire relié (secret FORMULAIRE_CSV) : le site est publié sans cartes.')
@@ -256,6 +330,12 @@ def main():
                 soucis += 1
             if image:
                 nphotos += 1
+            mus, souci = musique(val(l, 'musique'))
+            if souci:
+                note('Ligne %d : %s' % (n, souci))
+                soucis += 1
+            if mus:
+                nmusiques += 1
             motif = val(l, 'motif')[:60]  # nom d'une illustration du carnet, retrouvée par la page
             typ_carte = 'photo' if image else 'dessin' if (motif or 'dessin' in t) else 'mot'
             cree = lire_heure(val(l, 'cree')) or n
@@ -264,7 +344,7 @@ def main():
                 'jour': jour, 'auteur': auteur, 'type': typ_carte,
                 'rarete': 'tres-rare' if 'tres' in rar else 'rare' if 'rare' in rar else 'commune',
                 'titre': val(l, 'titre')[:60], 'latin': val(l, 'latin')[:60], 'texte': val(l, 'texte')[:1000],
-                'motif': motif, 'image': image, 'ratio': ratio, 'cree': cree})
+                'motif': motif, 'image': image, 'ratio': ratio, 'musique': mus, 'cree': cree})
     with open(os.path.join(ICI, 'index.html'), encoding='utf-8') as f:
         page = f.read()
     vide = '<script type="application/json" id="recolte">{"reglages":null,"cartes":[]}</script>'
@@ -285,7 +365,7 @@ def main():
     donnees = json.dumps(bloc, ensure_ascii=False).replace('</', '<\\/')
     with open(os.path.join(SORTIE, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page.replace(vide, '<script type="application/json" id="recolte">' + donnees + '</script>'))
-    bilan = '%d carte(s) en ligne jusqu’au %s, %d à venir (gardées hors du site), %d photo(s), %d souci(s).' % (len(cartes), limite.isoformat(), attente, nphotos, soucis)
+    bilan = '%d carte(s) en ligne jusqu’au %s, %d à venir (gardées hors du site), %d photo(s), %d musique(s), %d souci(s).' % (len(cartes), limite.isoformat(), attente, nphotos, nmusiques, soucis)
     note(bilan)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:

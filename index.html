@@ -126,6 +126,56 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 @keyframes devoile{0%{--mx:-15%;--my:5%;transform:none}30%{transform:scale(1.045)}100%{--mx:80%;--my:90%;transform:none}}
 .fixe .fiche,.fixe .c3d.eclat .fiche{animation:none}
 .fiche .ex{position:absolute;z-index:2;left:.8em;top:.8em;background:#2b2a22;color:#fff;font-size:13px;padding:1px 8px;border-radius:4px}
+/* Cartes disque : une musique Spotify (pochette en vignette + vinyle dessiné) */
+.fiche.disque .planche{flex-basis:33%;background:#efe6d3;container-type:size;overflow:hidden;margin-bottom:.45em}
+.platine{position:absolute;inset:0}
+.platine .pochette{position:absolute;z-index:2;height:80cqh;aspect-ratio:1;top:10cqh;left:calc(50cqw - 64cqh);border-radius:2px;background:#cdb48a;box-shadow:0 3px 8px -3px #000a,0 0 0 1px #2b2a2238;transform:rotate(-3deg);overflow:hidden}
+.platine .pochette img{width:100%;height:100%;object-fit:cover;display:block}
+.platine .pochette.sans{background:repeating-linear-gradient(45deg,#c9ae80 0 6px,#cfb58a 6px 12px)}
+.platine .pochette.sans img{display:none}
+.platine .pochette.sans::after{content:"";position:absolute;inset:31%;border-radius:50%;background:#1f1d19;box-shadow:0 0 0 2px #2b2a2255}
+.platine .vinyle{position:absolute;z-index:1;height:74cqh;aspect-ratio:1;top:13cqh;left:calc(50cqw - 22cqh);transition:transform .7s cubic-bezier(.2,.8,.3,1)}
+.vinyle{display:block}
+.vinyle svg,.fiche .planche .vinyle svg{display:block;width:100%;height:100%}
+.ecoute .platine .vinyle{transform:translateX(26cqh)}
+.ecoute .vinyle svg,.lecteur .vinyle svg{animation:tourne 2.4s linear infinite}
+@keyframes tourne{to{transform:rotate(360deg)}}
+.dq{display:grid;grid-template-columns:minmax(0,1fr);gap:.35em;align-items:center;margin:0 0 .4em}
+.dq.petit{grid-template-columns:2.7em minmax(0,1fr);column-gap:.55em;margin:.5em 0 0;padding-top:.45em;border-top:1px dashed #2b2a2233}
+.dq.petit .vinyle{grid-row:span 2;width:2.7em;height:2.7em}
+.dq-t{min-width:0;line-height:1.2}
+.dq-t b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:1.08em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dq-t span{display:block;font-size:max(12px,.82em);color:#5b5a4e;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dq-b{display:flex;flex-wrap:wrap;gap:.4em}
+.dq .bt{min-height:2.15em}
+.fiche.image.mus .planche{flex-basis:38%}
+body.joue{padding-bottom:236px}
+.joue .zoom{padding-bottom:250px}
+.bt{display:inline-flex;align-items:center;justify-content:center;gap:.35em;min-height:2.35em;padding:0 .85em;border-radius:999px;border:1px solid #2b2a2245;background:#fff;color:#2b2a22;font:600 max(12px,.8em)/1 Karla,system-ui,sans-serif;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.bt.plein{background:#2b2a22;border-color:#2b2a22;color:#fdfcf6}
+.bt:hover{filter:brightness(1.1)}
+.bt:focus-visible{outline:2px solid #2f6b45;outline-offset:2px}
+.ecoute .bt.plein{background:var(--a);border-color:var(--a)}
+.mi{position:relative}
+.mi .pl.pl-dq{position:relative;background:#1f1d19}
+.mi .pl.pl-dq svg{width:80%;height:auto}
+.mi .pl.pl-dq img{position:absolute;inset:0}
+.mi .pl.pl-dq.sans img{display:none}
+.mus-b{position:absolute;z-index:1;top:5px;right:5px;width:22px;height:22px;border-radius:50%;background:#2b2a22;color:#fdfcf6;font:700 13px/22px Karla,system-ui,sans-serif;font-style:normal;text-align:center;box-shadow:0 2px 4px #0005}
+.lecteur{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:30;width:min(520px,calc(100vw - 20px));background:#fdfcf6;color:#2b2a22;border-radius:14px;box-shadow:0 18px 44px -10px #000d,0 0 0 1px #2b2a2226;padding:10px 12px;animation:monte .35s cubic-bezier(.2,.9,.3,1)}
+.lecteur[hidden]{display:none}
+.lecteur .lh{display:flex;align-items:center;gap:10px;margin-bottom:8px;--a:#2f6b45}
+.lecteur .lh .vinyle{width:34px;height:34px;flex:none}
+.lecteur .t{flex:1;min-width:0}
+.lecteur .t b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:18px;line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lecteur .t span{display:block;font-size:13px;color:#5b5a4e}
+.lecteur .bt{font-size:13px}
+.lecteur iframe{display:block;width:100%;height:152px;border:0;border-radius:12px;background:#e9e4d6}
+.lecteur .ln{margin:6px 2px 0;font-size:13px;line-height:1.4;color:#5b5a4e}
+.lecteur .ln a{color:#2f6b45;font-weight:700}
+@keyframes monte{from{opacity:0;transform:translate(-50%,24px)}}
+@media (min-width:900px){.lecteur{left:auto;right:24px;bottom:24px;transform:none;width:400px;animation-name:monte2}body.joue{padding-bottom:0}}
+@keyframes monte2{from{opacity:0;transform:translateY(24px)}}
 .dos{border-radius:8px;background:#2f6b45;box-shadow:0 14px 24px -12px #000b,inset 0 0 0 7px #f4f1e4,inset 0 0 0 8px #2b2a22;display:grid;place-items:center}
 .dos::after{content:"";position:absolute;inset:17px;border:1px solid #f4f1e480;border-radius:4px}
 .dos svg{width:44%}
@@ -406,6 +456,7 @@ body.ferme.demande .verrou{display:grid}
 <footer class="band"><div class="wrap" id="pied">Préparé par Zo, Nat et Aly. Une nouvelle pochette s’ouvre chaque jour à minuit.</div><div class="wrap"><button type="button" class="oubli" id="oubli" hidden>Oublier le code sur cet appareil</button></div></footer>
 
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Carte en grand"></div>
+<div class="lecteur" id="lecteur" role="dialog" aria-label="Lecteur de musique" hidden></div>
 
 <script type="application/json" id="recolte">{"reglages":null,"cartes":[]}</script>
 <script>
@@ -862,8 +913,53 @@ $('oubli').onclick=()=>{poserCookie('',0);location.reload()};
 function normCfg(d){d=d&&typeof d==='object'?d:{};const a=Array.isArray(d.auteurs)?d.auteurs.map(x=>String(x||'').slice(0,24)):[];return {prenom:typeof d.prenom==='string'?d.prenom.slice(0,30):DEF.prenom,titre:typeof d.titre==='string'&&d.titre.trim()?d.titre.slice(0,40):DEF.titre,debut:pd(d.debut)?d.debut:DEF.debut,fin:pd(d.fin)?d.fin:DEF.fin,essai:d.essai===''?'':pd(d.essai)?d.essai:DEF.essai,auteurs:[0,1,2].map(i=>a[i]||DEF.auteurs[i])}}
 const sn=v=>String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[’']/g,' ').replace(/\s+/g,' ').trim();
 function parNom(v){const t=sn(v);if(t.length<3)return '';const e=ESPECES.find(e=>sn(e.nom)===t||e.k===t)||ESPECES.find(e=>t.startsWith(sn(e.nom))||sn(e.nom).startsWith(t));return e?e.k:''}
+/* ---------- Musique (Spotify) ---------- */
+/* Une carte peut porter une musique Spotify (lien donné dans le formulaire) ; titre, artiste et pochette sont retrouvés à la publication. */
+function normMus(m){
+  if(!m||typeof m!=='object')return null;
+  const type=['track','album','playlist','episode','show','artist'].includes(m.type)?m.type:'',id=/^[A-Za-z0-9]{22}$/.test(String(m.id||''))?m.id:'';
+  if(!type||!id)return null;
+  const p=typeof m.pochette==='string'&&/^https:\/\/[\w.-]+\.(scdn\.co|spotifycdn\.com)\/[\w\/.-]+$/.test(m.pochette)?m.pochette:'';
+  return {type,id,titre:String(m.titre||'').slice(0,80),artiste:String(m.artiste||'').slice(0,80),pochette:p};
+}
+const cleMus=m=>m.type+'/'+m.id;
+const VINYLE=S('<circle cx="50" cy="50" r="48.5" fill="#1f1d19" stroke="'+K+'" stroke-width="1.4"/>'+[44,40,36,32,27,23].map((r,i)=>'<circle cx="50" cy="50" r="'+r+'" fill="none" stroke="#ffffff'+(i%2?'14':'24')+'" stroke-width=".7"/>').join('')+
+  '<path d="M50 8a42 42 0 0 1 36 20.5" fill="none" stroke="#ffffff42" stroke-width="2.6"/><path d="M50 92a42 42 0 0 1-36-20.5" fill="none" stroke="#ffffff26" stroke-width="2.6"/>'+
+  '<circle cx="50" cy="50" r="16.5" style="fill:var(--a,#e5690c)" stroke="#0000002e" stroke-width="1"/><circle cx="50" cy="50" r="12" fill="none" stroke="#fdfcf680" stroke-width=".8" stroke-dasharray="2 2.4"/><circle cx="50" cy="50" r="2.6" fill="#fdfcf6"/>');
+let lecteurDe='';
+const imgPochette=m=>m.pochette?'<img alt="" loading="lazy" referrerpolicy="no-referrer" src="'+esc(m.pochette)+'">':'';
+function platineHTML(m){return '<div class="platine"><span class="vinyle">'+VINYLE+'</span><span class="pochette'+(m.pochette?'':' sans')+'">'+imgPochette(m)+'</span></div>'}
+function dqHTML(m,petit){
+  const t=m.titre||'Une musique',a=m.artiste,k=cleMus(m);
+  return '<div class="dq'+(petit?' petit':'')+'" data-mus="'+k+'">'+(petit?'<span class="vinyle">'+VINYLE+'</span>':'')+
+    '<div class="dq-t"><b>'+esc(t)+'</b>'+(a?'<span>'+esc(a)+'</span>':'')+'</div>'+
+    '<div class="dq-b"><button type="button" class="bt plein" data-ecoute="'+k+'" aria-label="Écouter un extrait de '+esc(t)+'">▶ Extrait</button><a class="bt" href="https://open.spotify.com/'+k+'" target="_blank" rel="noopener" aria-label="Ouvrir '+esc(t)+' dans Spotify">Spotify ↗</a></div></div>';
+}
+function ouvrirLecteur(dq){
+  const k=(dq&&dq.dataset.mus)||'',[type,id]=k.split('/');
+  if(!normMus({type,id}))return;
+  const L=$('lecteur');
+  if(lecteurDe===k&&!L.hidden)return;
+  const t=(dq.querySelector('.dq-t b')||{}).textContent||'Une musique',a=(dq.querySelector('.dq-t span')||{}).textContent||'';
+  lecteurDe=k;
+  L.innerHTML='<div class="lh"><span class="vinyle">'+VINYLE+'</span><div class="t"><b>'+esc(t)+'</b>'+(a?'<span>'+esc(a)+'</span>':'')+'</div><button type="button" class="bt" id="lectFermer">Fermer</button></div>'+
+    '<iframe title="Lecteur Spotify : '+esc(t)+'" src="https://open.spotify.com/embed/'+k+'?utm_source=generator" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture"></iframe>'+
+    '<p class="ln">Ici, Spotify ne joue parfois qu’un extrait de 30 secondes. Pour la chanson entière : <a href="https://open.spotify.com/'+k+'" target="_blank" rel="noopener">ouvrir dans Spotify</a>.</p>';
+  L.hidden=false;document.body.classList.add('joue');$('lectFermer').onclick=fermerLecteur;marquerEcoute();
+}
+function fermerLecteur(){const L=$('lecteur');if(L.hidden)return;L.hidden=true;L.innerHTML='';lecteurDe='';document.body.classList.remove('joue');marquerEcoute()}
+function marquerEcoute(){document.querySelectorAll('.fiche').forEach(f=>{const d=f.querySelector('.dq');f.classList.toggle('ecoute',!!(d&&lecteurDe&&d.dataset.mus===lecteurDe))})}
+/* Les boutons d'une carte ne la retournent pas, ne l'agrandissent pas et ne font pas passer à la suivante. */
+document.addEventListener('click',e=>{
+  const b=e.target.closest&&e.target.closest('.dq .bt');if(!b)return;
+  const c3=b.closest('.c3d');if(c3&&!c3.classList.contains('face'))return;
+  e.stopPropagation();
+  if(b.dataset.ecoute){e.preventDefault();ouvrirLecteur(b.closest('.dq'))}
+},true);
+document.addEventListener('error',e=>{const im=e.target;if(!im||im.tagName!=='IMG')return;const p=im.closest('.pochette,.pl-dq');if(p)p.classList.add('sans')},true);
+
 function norm(x,id){x=x&&typeof x==='object'?x:{};const r=VIEUX[x.brillance]||x.rarete;const m=DESS[x.motif]?x.motif:(MAPM[x.motif]||parNom(x.motif));
-  return {id:String(id||x.id||''),jour:String(x.jour||''),auteur:Math.max(0,Math.min(2,Math.round(+x.auteur||0))),type:['mot','dessin','photo'].includes(x.type)?x.type:'mot',rarete:RARE[r]?r:'commune',titre:String(x.titre||'').slice(0,60),latin:String(x.latin||'').slice(0,60),texte:String(x.texte||'').slice(0,1000),motif:m,image:typeof x.image==='string'&&(/^[\w.:-]{1,200}$/.test(x.image)||/^images\/[\w.-]{1,120}$/.test(x.image))?x.image:'',ratio:+x.ratio>.15&&+x.ratio<7?+x.ratio:0,cree:+x.cree||0,exemple:!!x.exemple}}
+  return {id:String(id||x.id||''),jour:String(x.jour||''),auteur:Math.max(0,Math.min(2,Math.round(+x.auteur||0))),type:['mot','dessin','photo'].includes(x.type)?x.type:'mot',rarete:RARE[r]?r:'commune',titre:String(x.titre||'').slice(0,60),latin:String(x.latin||'').slice(0,60),texte:String(x.texte||'').slice(0,1000),motif:m,image:typeof x.image==='string'&&(/^[\w.:-]{1,200}$/.test(x.image)||/^images\/[\w.-]{1,120}$/.test(x.image))?x.image:'',ratio:+x.ratio>.15&&+x.ratio<7?+x.ratio:0,musique:normMus(x.musique),cree:+x.cree||0,exemple:!!x.exemple}}
 
 let cfg=normCfg(BAKED.reglages);
 let cartesDb=null, etat='attente', peutEcrire=false, db=null, assets=null;
@@ -880,7 +976,8 @@ const ESSAI={k:'trefle',nom:'Porte-bonheur',lat:'Tentamen primum',fait:''};
 function cartesEssai(){const d=cfg.essai;return [
  {id:'essai-1',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Un petit mot',latin:'Verbum breve',texte:'Exemple de carte avec seulement du texte. Quelques lignes suffisent ; si c’est plus long, le texte défile dans la carte. Les vraies pochettes s’ouvriront à partir du '+lib(cfg.debut)+'.',motif:'',image:'',cree:-3},
  {id:'essai-2',jour:d,auteur:1,type:'photo',rarete:'rare',titre:'Un dessin',latin:'Pictura rara',texte:'Exemple avec un dessin pris en photo. L’image est facultative, sur n’importe quelle carte. Les rares ont des reflets nacrés : bouge la souris ou ton doigt dessus.',motif:'',image:'exemples/dessin.jpg',ratio:1.3333,cree:-2},
- {id:'essai-3',jour:d,auteur:2,type:'photo',rarete:'tres-rare',titre:'Une photo',latin:'Imago aurea',texte:'Exemple avec une photo. Les très rares ont un bord doré et des paillettes : à garder pour les grands jours.',motif:'',image:'exemples/photo.jpg',ratio:1.3333,cree:-1}]}
+ {id:'essai-3',jour:d,auteur:2,type:'photo',rarete:'tres-rare',titre:'Une photo',latin:'Imago aurea',texte:'Exemple avec une photo. Les très rares ont un bord doré et des paillettes : à garder pour les grands jours.',motif:'',image:'exemples/photo.jpg',ratio:1.3333,cree:-1},
+ {id:'essai-4',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Une musique',latin:'Carmen solare',texte:'Exemple avec une musique Spotify. Touche « Extrait » pour l’écouter ici, ou « Spotify » pour l’ouvrir dans l’appli.',motif:'',image:'',musique:{type:'track',id:'6dGnYIeXmHdcikdzNNDMm2',titre:'Here Comes The Sun - Remastered 2009',artiste:'The Beatles',pochette:'https://i.scdn.co/image/ab67616d0000b273dc30583ba717007b00cceb25'},cree:-.5}]}
 const dispo=j=>(apercu&&peutEcrire)||j<=auj();
 const idx=j=>Math.max(0,jours().indexOf(j));
 const spec=j=>estEssai(j)?ESSAI:SPEC[idx(j)%SPEC.length];
@@ -907,21 +1004,21 @@ const srcImg=c=>c.imageUrl&&/^blob:/.test(c.imageUrl)?c.imageUrl:!c.image?'':/^(
 /* Une image envoyée l'emporte, sinon l'illustration choisie (ou celle du jour pour les anciennes cartes « dessin » et « photo »), sinon le texte seul. */
 const RATIOS={};
 document.addEventListener('load',e=>{const im=e.target,c=im&&im.parentNode;if(!im||im.tagName!=='IMG'||!c||!c.classList||!c.classList.contains('cliche')||!im.naturalWidth)return;const r=im.naturalWidth/im.naturalHeight;RATIOS[im.getAttribute('src')]=r;c.style.setProperty('--ar',r.toFixed(4))},true);
-function visuel(c){const im=srcImg(c);if(im)return {g:'image',im};const mo=c.motif||(c.type!=='mot'?spec(c.jour).k:'');return DESS[mo]?{g:'dessin',mo}:{g:'mot'}}
+function visuel(c){const im=srcImg(c);if(im)return {g:'image',im};if(c.musique)return {g:'disque'};const mo=c.motif||(c.type!=='mot'?spec(c.jour).k:'');return DESS[mo]?{g:'dessin',mo}:{g:'mot'}}
 function carteHTML(c,n,tot){
-  const v=visuel(c),ar=c.ratio||RATIOS[v.im];
-  const planche=v.g==='image'?'<div class="planche"><span class="cliche"'+(ar?' style="--ar:'+(+ar).toFixed(4)+'"':'')+'><img alt="'+esc(c.titre||'Image de '+qui(c.auteur))+'" '+attrSrc(v.im)+'></span></div>':v.g==='dessin'?'<div class="planche">'+DESS[v.mo]+'</div>':'';
-  return '<article class="fiche '+v.g+' '+c.rarete+'" style="--a:'+encre(c.auteur)+';--del:-'+((n||1)*3.7%11).toFixed(1)+'s">'+planche+
+  const v=visuel(c),ar=c.ratio||RATIOS[v.im],m=c.musique;
+  const planche=v.g==='disque'?'<div class="planche">'+platineHTML(m)+'</div>'+dqHTML(m):v.g==='image'?'<div class="planche"><span class="cliche"'+(ar?' style="--ar:'+(+ar).toFixed(4)+'"':'')+'><img alt="'+esc(c.titre||'Image de '+qui(c.auteur))+'" '+attrSrc(v.im)+'></span></div>':v.g==='dessin'?'<div class="planche">'+DESS[v.mo]+'</div>':'';
+  return '<article class="fiche '+v.g+' '+c.rarete+(m?' mus':'')+(m&&lecteurDe===cleMus(m)?' ecoute':'')+'" style="--a:'+encre(c.auteur)+';--del:-'+((n||1)*3.7%11).toFixed(1)+'s">'+planche+
     (c.rarete!=='commune'?'<span class="tampon">'+(c.rarete==='rare'?'rare':'très rare')+'</span>':'')+
     (c.exemple?'<span class="ex">exemple</span>':'')+
     '<h3>'+esc(c.titre||'Sans titre')+'</h3>'+(c.latin?'<div class="lat">'+esc(c.latin)+'</div>':'')+
-    '<div class="mot">'+esc(c.texte)+'</div>'+
+    '<div class="mot">'+esc(c.texte)+'</div>'+(m&&v.g!=='disque'?dqHTML(m,true):'')+
     '<div class="eti"><span>Récolté par <b>'+esc(qui(c.auteur))+'</b></span><span>'+esc(court(c.jour))+(tot>1?' · '+n+'/'+tot:'')+'</span></div></article>';
 }
 function miniHTML(c){
-  const v=visuel(c);
-  const haut=v.g==='image'?'<div class="pl"><img alt="" '+attrSrc(v.im)+'></div>':v.g==='dessin'?'<div class="pl">'+DESS[v.mo]+'</div>':'<div class="ext">'+esc(c.texte)+'</div>';
-  return '<div class="mi '+c.rarete+'" style="--a:'+encre(c.auteur)+'">'+haut+'<b>'+esc(c.titre||'Sans titre')+'</b><span>'+esc(qui(c.auteur))+' · '+esc(court(c.jour))+(c.rarete!=='commune'?' · '+RARE[c.rarete].toLowerCase():'')+'</span></div>';
+  const v=visuel(c),m=c.musique;
+  const haut=v.g==='disque'?'<div class="pl pl-dq'+(m.pochette?'':' sans')+'">'+VINYLE+imgPochette(m)+'</div>':v.g==='image'?'<div class="pl"><img alt="" '+attrSrc(v.im)+'></div>':v.g==='dessin'?'<div class="pl">'+DESS[v.mo]+'</div>':'<div class="ext">'+esc(c.texte)+'</div>';
+  return '<div class="mi '+c.rarete+'" style="--a:'+encre(c.auteur)+'">'+(m?'<i class="mus-b" aria-hidden="true">♪</i>':'')+haut+'<b>'+esc(c.titre||'Sans titre')+'</b><span>'+esc(qui(c.auteur))+' · '+esc(court(c.jour))+(c.rarete!=='commune'?' · '+RARE[c.rarete].toLowerCase():'')+'</span></div>';
 }
 function packHTML(j){
   const k=idx(j)+1,s=spec(j),ferme=!dispo(j),pret=peutOuvrir(),a=personne(j),perso=a>=0,n=pret&&!ferme?cartesDu(j).length:0;
@@ -1001,13 +1098,13 @@ function rendrePile(){
   const reste=liste.length-i,dos='<div class="dos">'+DOS+'</div>';
   p.innerHTML='<div class="indice" id="indice"></div><div class="pile'+(pile.neuf?' neuf':'')+'" id="pileEl" role="button" tabindex="0" aria-label="Carte suivante">'+
     (reste>2?'<div class="c3d d2">'+dos+'</div>':'')+(reste>1?'<div class="c3d d1">'+dos+'</div>':'')+
-    '<div class="c3d'+(pile.face?' face':'')+(liste[i].rarete!=='commune'?' aura '+(liste[i].rarete==='rare'?'r1':'r2'):'')+'" id="dessus"><div class="in">'+dos+'<div class="recto">'+carteHTML(liste[i],i+1,liste.length)+'</div></div></div></div>'+
+    '<div class="c3d'+(pile.face?' face':'')+(liste[i].rarete!=='commune'?' aura '+(liste[i].rarete==='rare'?'r1':'r2'):'')+'" id="dessus"><div class="in">'+dos+'<div class="recto"'+(pile.face?'':' inert')+'>'+carteHTML(liste[i],i+1,liste.length)+'</div></div></div></div>'+
     '<div class="compteur">Carte '+(i+1)+' sur '+liste.length+'</div>';
   pile.neuf=false;
   textesPile();
   const el=$('pileEl');
   el.onclick=avancer;
-  el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();avancer()}};
+  el.onkeydown=e=>{if(e.target!==el)return;if(e.key==='Enter'||e.key===' '){e.preventDefault();avancer()}};
 }
 function textesPile(){
   const {liste,i,face}=pile,apres=liste.length-i-1,r=liste[i].rarete;
@@ -1018,7 +1115,7 @@ function textesPile(){
 }
 function avancer(){
   if(!pile||pile.attente)return;
-  if(!pile.face){pile.face=true;$('dessus').classList.add('face','eclat');textesPile();const r=pile.liste[pile.i].rarete;SON.retourne(r);if(r!=='commune')bouffee($('pileEl'),r==='rare'?16:32);return}
+  if(!pile.face){pile.face=true;$('dessus').classList.add('face','eclat');{const rc=$('dessus').querySelector('.recto');if(rc)rc.inert=false}textesPile();const r=pile.liste[pile.i].rarete;SON.retourne(r);if(r!=='commune')bouffee($('pileEl'),r==='rare'?16:32);return}
   if(pile.part)return;pile.part=true;SON.passe();
   $('dessus').classList.add('part');
   const moi=pile;
@@ -1039,7 +1136,7 @@ let retour=null;
 function zoom(c,n,t){retour=document.activeElement;const z=$('zoom');z.innerHTML='<button type="button" class="btn fermer" id="zFermer">Fermer</button>'+carteHTML(c,n,t);z.classList.add('on');document.body.style.overflow='hidden';$('zFermer').focus()}
 function dezoom(){const z=$('zoom');if(!z.classList.contains('on'))return;z.classList.remove('on');z.innerHTML='';document.body.style.overflow='';if(retour&&retour.focus)retour.focus({preventScroll:true})}
 $('zoom').onclick=()=>{if(aGlisse){aGlisse=false;return}dezoom()};
-document.addEventListener('keydown',e=>{if(e.key==='Escape')dezoom()});
+document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('zoom').classList.contains('on'))dezoom();else fermerLecteur()});
 
 /* ---------- Reflets ---------- */
 if(!(window.CSS&&CSS.registerProperty))document.documentElement.classList.add('fixe');
