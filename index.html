@@ -98,6 +98,15 @@ body.mode-atelier .voeu,body.mode-atelier #pied{display:none}
 .etiq .bas{display:flex;justify-content:space-between;gap:8px;width:100%;border-top:1px solid #2b2a2240;margin-top:7px;padding-top:5px;font-size:13px;color:#5b5a4e}
 .cachet{position:absolute;border-radius:50%;background:#285a38;box-shadow:inset 0 0 0 4px #3b7a50,inset 0 0 0 6px #285a38,0 2px 3px #0006;z-index:3}
 .sachet .cachet{right:18px;bottom:-16px;width:36px;height:36px}
+/* Page cachée : pochette dorée, un reflet passe de temps en temps */
+.sachet.oeuf .rabat,.sachet.oeuf .corps{background-image:radial-gradient(#0000001c .8px,transparent 1.3px),radial-gradient(#ffffff40 .8px,transparent 1.3px),linear-gradient(105deg,#fff0 38%,#fff8 49%,#fff0 60%),linear-gradient(160deg,#ffffff2a,#ffffff00 55%,#0000001a);background-size:7px 9px,11px 7px,300% 100%,100% 100%;background-position:0 0,3px 4px,100% 0,0 0;animation:dore 6s ease-in-out infinite}
+@keyframes dore{0%,40%{background-position:0 0,3px 4px,100% 0,0 0}80%,100%{background-position:0 0,3px 4px,0 0,0 0}}
+.etiq .bas span:first-child{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.trouvees{margin:18px 0 0}
+.annonce{position:fixed;left:50%;bottom:max(18px,env(safe-area-inset-bottom));transform:translate(-50%,14px);z-index:40;width:max-content;max-width:calc(100vw - 32px);background:#2b2a22;color:#f4f1e4;padding:10px 18px;border-radius:999px;font-size:15px;text-align:center;box-shadow:0 10px 26px -8px #000c;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
+.annonce.on{opacity:1;transform:translate(-50%,0)}
+.oeuf-lien{overflow-wrap:anywhere}
+.oeuf-lien button{margin-left:8px;font:700 13px/1 Karla,system-ui,sans-serif;padding:5px 10px;border-radius:5px;border:1px solid currentColor;background:none;color:inherit;cursor:pointer}
 .sachet.ferme .rabat,.sachet.attend .rabat{cursor:default}
 .sachet.ouvert .rabat{transition:transform .65s cubic-bezier(.2,.9,.3,1),opacity .65s;transform:translate(70px,-190px) rotate(32deg);opacity:0}
 .sachet.ouvert .corps{transition:transform .7s ease-in .3s,opacity .6s .35s;transform:translateY(55%);opacity:0}
@@ -222,21 +231,22 @@ body.joue{padding-bottom:236px}
 .dos svg{width:44%}
 .dos::before{content:"";position:absolute;inset:0;border-radius:inherit;background:linear-gradient(110deg,#fff0 42%,#ffffff26 47%,#ffffff52 50%,#ffffff26 53%,#fff0 58%) no-repeat;background-size:300% 100%;animation:lustre 4.6s ease-in-out infinite}
 @keyframes lustre{0%{background-position:100% 0}45%,100%{background-position:0% 0}}
-.c3d.aura::before{content:"";position:absolute;inset:8px;border-radius:12px;box-shadow:0 0 24px 10px var(--au),0 0 64px 26px var(--au2);z-index:-1;animation:aura 1.2s ease-in-out infinite alternate}
+/* Halo des cartes rares, face cachée : collé au dos, il tourne avec lui et disparaît quand la carte se retourne (sinon un cadre jaune restait dessiné pendant le retournement) */
+.c3d .halo{position:absolute;inset:8px;border-radius:12px;box-shadow:0 0 24px 10px var(--au),0 0 64px 26px var(--au2);pointer-events:none;backface-visibility:hidden;-webkit-backface-visibility:hidden;transform:translateZ(-1px);animation:halo 1.2s ease-in-out infinite alternate}
 .c3d.r1{--au:#e4f6e0d0;--au2:#bfe3c760}
 .c3d.r2{--au:#f6d36be0;--au2:#f2c94c80}
 .c3d.r3{--au:#fff1b8f0;--au2:#d9c2f2b0}
-.c3d.r3::before{animation-duration:.8s}
+.c3d.r3 .halo{animation-duration:.8s}
 .c3d.r3:not(.face){animation:frisson 2.4s ease-in-out .8s infinite}
 @keyframes frisson{0%,74%,100%{transform:none}78%{transform:rotate(-2.4deg) scale(1.015)}82%{transform:rotate(2.2deg) scale(1.015)}86%{transform:rotate(-1.6deg)}90%{transform:rotate(1.1deg)}95%{transform:rotate(-.4deg)}}
 .c3d.r3.charge{animation:charge .45s cubic-bezier(.5,0,.9,.6)}
-.c3d.r3.charge::before{animation-duration:.12s}
+.c3d.r3.charge .halo{animation-duration:.12s}
 .c3d.charge .dos{filter:brightness(1.3) saturate(1.2)}
 @keyframes charge{0%{transform:none}14%{transform:translate(-2px,1px) rotate(-1.5deg)}28%{transform:translate(3px,-1px) rotate(2deg) scale(1.01)}42%{transform:translate(-4px,2px) rotate(-2.6deg) scale(1.02)}56%{transform:translate(5px,-2px) rotate(3deg) scale(1.03)}70%{transform:translate(-6px,1px) rotate(-3.4deg) scale(1.05)}84%{transform:translate(5px,-1px) rotate(2.6deg) scale(1.07)}100%{transform:none}}
 .rayons{position:absolute;left:50%;top:50%;width:620px;height:620px;margin:-310px 0 0 -310px;border-radius:50%;pointer-events:none;background:repeating-conic-gradient(from 0deg,#fff6d100 0deg 8deg,#fff6d152 11deg,#fff6d100 14deg 22.5deg);-webkit-mask-image:radial-gradient(circle,#000 14%,#0000 66%);mask-image:radial-gradient(circle,#000 14%,#0000 66%);opacity:.5;animation:rayons 26s linear infinite;transition:opacity .7s}
 .rayons.fort{opacity:1;transition-duration:.15s}
 @keyframes rayons{to{transform:rotate(360deg)}}
-@keyframes aura{from{opacity:.45;transform:scale(.97)}to{opacity:1;transform:scale(1.03)}}
+@keyframes halo{from{opacity:.45;transform:translateZ(-1px) scale(.97)}to{opacity:1;transform:translateZ(-1px) scale(1.03)}}
 .indice.brille{color:var(--pollen)}
 .grain{position:absolute;left:50%;top:50%;z-index:6;width:var(--s);height:var(--s);margin:calc(var(--s) / -2) 0 0 calc(var(--s) / -2);border-radius:50%;background:radial-gradient(circle at 35% 35%,#fffbe6,#f2c94c 55%,#b98510);pointer-events:none;opacity:0;animation:grain var(--t) cubic-bezier(.2,.75,.35,1) var(--d) forwards}
 @keyframes grain{0%{transform:translate(var(--x0),var(--y0)) scale(.4);opacity:0}15%{opacity:1}100%{transform:translate(var(--x1),var(--y1)) scale(1);opacity:0}}
@@ -447,7 +457,7 @@ body.ferme.demande .verrou{display:grid}
   <div class="wrap">
     <h1 id="titre" class="logo">Lidie <em>Master</em></h1>
     <div class="filet" id="filet" aria-hidden="true"></div>
-    <p id="sous">Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.</p>
+    <p id="sous">Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins, des chansons ou des photos.</p>
     <!-- Vœu mis de côté le 14/12 (peut-être à remettre : enlever ces marques de commentaire)
     <p class="voeu" id="voeu">On te souhaite une bonne session&nbsp;!! <span class="emo">🪲🔋🕯️</span><span class="sig">Zoé, Natacha &amp; Alyssia</span></p>
     -->
@@ -476,6 +486,7 @@ body.ferme.demande .verrou{display:grid}
     <p class="note" id="calNote">Une nouvelle pochette s’ouvre chaque jour à minuit.</p>
     <div class="de legende" id="legende"></div>
     <div class="jours" id="jours"></div>
+    <div class="de trouvees" id="calOeufs" hidden></div>
   </div>
 </section>
 
@@ -502,6 +513,10 @@ body.ferme.demande .verrou{display:grid}
         <div class="duo qui-jour">
           <div><label for="fAuteur">De la part de</label><select id="fAuteur"></select></div>
           <div><label for="fJour">Jour</label><select id="fJour"></select><p class="aide" id="fJourAide" hidden></p></div>
+        </div>
+        <div id="oeufBloc" hidden>
+          <div id="oeufMotBloc"><label for="fOeuf">Mot secret de la page cachée</label><input id="fOeuf" maxlength="40" autocapitalize="off" autocomplete="off" spellcheck="false" placeholder="ton mot secret"></div>
+          <p class="aide oeuf-lien" id="oeufAide" aria-live="polite"></p>
         </div>
         <label for="fRare">Rareté</label>
         <select id="fRare"><option value="commune">Commune</option><option value="rare">Rare (reflets nacrés)</option><option value="tres-rare">Très rare (bord doré)</option><option value="legendaire">Légendaire (explose en paillettes)</option></select>
@@ -571,6 +586,7 @@ body.ferme.demande .verrou{display:grid}
 
 <div class="zoom" id="zoom" role="dialog" aria-modal="true" aria-label="Carte en grand"></div>
 <div class="lecteur" id="lecteur" role="dialog" aria-label="Lecteur de musique" hidden></div>
+<div class="annonce" id="annonce" role="status" aria-live="polite"></div>
 
 <script type="application/json" id="recolte">{"reglages":null,"cartes":[]}</script>
 <script>
@@ -592,8 +608,13 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const pd=s=>{const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null};
 const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const lib=s=>{const d=pd(s);return d?JS[d.getDay()]+' '+d.getDate()+(d.getDate()===1?'er':'')+' '+MOISL[d.getMonth()]:''};
-const court=s=>{const d=pd(s);return d?d.getDate()+' '+MOIS[d.getMonth()]:''};
+/* Pages cachées : leur clé est « oeuf:mot », le mot secret simplifié comme dans publier.py (sans accents, tirets). */
+const motOeuf=v=>String(v||'').normalize('NFD').replace(/\p{Mn}/gu,'').toLowerCase().replace(/œ/g,'oe').replace(/æ/g,'ae').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,40).replace(/-+$/,'');
+const estOeuf=j=>/^oeuf:[a-z0-9][a-z0-9-]{0,39}$/.test(j||'');
+const motDe=j=>String(j||'').slice(5);
+const motVu=j=>'«\u00a0'+motDe(j).replace(/-/g,' ')+'\u00a0»';
+const lib=s=>{if(estOeuf(s))return 'page cachée '+motVu(s);const d=pd(s);return d?JS[d.getDay()]+' '+d.getDate()+(d.getDate()===1?'er':'')+' '+MOISL[d.getMonth()]:''};
+const court=s=>{if(estOeuf(s))return motVu(s);const d=pd(s);return d?d.getDate()+' '+MOIS[d.getMonth()]:''};
 const entre=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
 const et=l=>l.length<2?l.join(''):l.slice(0,-1).join(', ')+' et '+l[l.length-1];
 const pl=(n,s)=>n+' '+s+(n>1?'s':'');
@@ -665,16 +686,19 @@ function fronde(){
       d+='<path d="M'+f1(x)+' '+f1(y)+'Q'+f1(mx+px*w)+' '+f1(my+py*w)+' '+f1(x+ux*L)+' '+f1(y+uy*L)+'Q'+f1(mx-px*w)+' '+f1(my-py*w)+' '+f1(x)+' '+f1(y)+'Z"/>'}}
   return '<g fill="#4f9440" stroke="'+K+'" stroke-width=".9">'+d+'</g><path d="M50 95Q42 52 57 8" fill="none" stroke="#3f6b2a" stroke-width="2.2"/>';
 }
+/* Le trèfle en couleurs : une feuille par personne, Lidie en vert puis Zo, Nat et Aly dans le sens des aiguilles d'une montre
+   (voulu par Alyssia le 14/12). Feuilles à 52°, 140°, 229° et 316°. Seulement sur le site de Lidie, pas sur les trèfles blancs. */
+const FEUILLES=['#ef8b3e','#d65a50','#a986c6','#5fa65a'],NERVURES=['#9a4a12','#86271f','#5e4079','#2f6e2d'];
 function trefle(fond,trait,veine,tige){
-  const cx=50,cy=42;let f='',v='';
-  [[52,1.03],[140,.98],[229,1],[316,.95]].forEach(([a,k])=>{
+  const cx=50,cy=42,de=(x,i)=>Array.isArray(x)?x[i]:x;let f='',v='';
+  [[52,1.03],[140,.98],[229,1],[316,.95]].forEach(([a,k],i)=>{
     const th=a*Math.PI/180,u=[Math.sin(th),-Math.cos(th)],w=[Math.cos(th),Math.sin(th)],s=1.02*k;
     const P=(lat,out)=>f1(cx+lat*w[0]+out*u[0])+' '+f1(cy+lat*w[1]+out*u[1]);
     let d='';for(let j=0;j<=80;j++){const t=Math.PI+j/80*2*Math.PI,x=16*Math.sin(t)**3,y=13*Math.cos(t)-4*Math.cos(2*t)-1.6*Math.cos(3*t)-.6*Math.cos(4*t);d+=(j?'L':'M')+P(x*s*.84,(y+15.8)*s)}
-    f+='<path d="'+d+'Z" fill="'+fond+'" stroke="'+trait+'" stroke-width="1.5"/>';
-    v+='M'+P(0,3)+'L'+P(0,20*s)+'M'+P(0,9*s)+'L'+P(-5.5*s,15*s)+'M'+P(0,9*s)+'L'+P(5.5*s,15*s);
+    f+='<path d="'+d+'Z" fill="'+de(fond,i)+'" stroke="'+trait+'" stroke-width="1.5"/>';
+    v+='<path d="M'+P(0,3)+'L'+P(0,20*s)+'M'+P(0,9*s)+'L'+P(-5.5*s,15*s)+'M'+P(0,9*s)+'L'+P(5.5*s,15*s)+'" fill="none" stroke="'+de(veine,i)+'" stroke-width="1"/>';
   });
-  return '<path d="M51 45C54 60 49 77 60 95" fill="none" stroke="'+tige+'" stroke-width="2.8"/>'+f+'<path d="'+v+'" fill="none" stroke="'+veine+'" stroke-width="1"/>';
+  return '<path d="M51 45C54 60 49 77 60 95" fill="none" stroke="'+tige+'" stroke-width="2.8"/>'+f+v;
 }
 function ginkgo(fond,trait,veine,tige){
   const bx=50,by=66,R=40,pt=(t,k)=>{const g=t*Math.PI/180,r=R*k*(1-.32*Math.exp(-((t/6)**2)))*(1-.1*((t/64)**4));return f1(bx+r*Math.sin(g))+' '+f1(by-r*Math.cos(g))};
@@ -745,6 +769,12 @@ const DESS={
  hulotte:S('<path d="M4 86C30 80 70 80 96 88" fill="none" stroke="#6b4f2a" stroke-width="6"/><path d="M80 84l8-8M86 86l7-2" stroke="#6b4f2a" stroke-width="3"/><path d="M50 13C68 13 77 33 76 55C75 75 63 86 50 86C37 86 25 75 24 55C23 33 32 13 50 13Z" fill="#a8764a" stroke="'+K+'" stroke-width="1.8"/><path d="M26 50C23 66 29 79 41 84C34 74 32 62 34 50Z" fill="#83552f" stroke="'+K+'" stroke-width="1.2"/><path d="M74 50C77 66 71 79 59 84C66 74 68 62 66 50Z" fill="#83552f" stroke="'+K+'" stroke-width="1.2"/><path d="M50 29C42 20 28 24 29 38C30 51 44 55 50 49C56 55 70 51 71 38C72 24 58 20 50 29Z" fill="#dcbc8c" stroke="'+K+'" stroke-width="1.2"/><circle cx="41" cy="38" r="6.5" fill="#2b2016"/><circle cx="59" cy="38" r="6.5" fill="#2b2016"/><circle cx="39.2" cy="36.2" r="1.6" fill="#fff"/><circle cx="57.2" cy="36.2" r="1.6" fill="#fff"/><path d="M47 44L53 44L50 51Z" fill="#d9a441" stroke="'+K+'" stroke-width="1"/><path d="M43 59v5M50 62v5M57 59v5M46 70v4M54 70v4M50 76v3" stroke="#6b4a2c" stroke-width="1.6"/><path d="M42 84l-2 5M46 85v5M54 85v5M58 84l2 5" stroke="#d9a441" stroke-width="2.2"/>'),
  ginkgo:S(ginkgo('#dcb43c',K,'#a8831c','#8a6a1a')),
  trefle:S(trefle('#5fa65a',K,'#2f6e2d','#3f7f3b')),
+ oeuf:S('<path d="M12 64C20 53 80 53 88 64" fill="none" stroke="#7a552c" stroke-width="6"/><path d="M16 61C30 55 70 55 84 61" fill="none" stroke="#a57a45" stroke-width="2"/>'+
+  '<path d="M50 13C65 13 75 39 75 56C75 72 64 81 50 81C36 81 25 72 25 56C25 39 35 13 50 13Z" fill="#cfe6e4" stroke="'+K+'" stroke-width="1.8"/><path d="M64 26C70 36 72 48 71 58C70 66 66 72 60 76C68 70 72 60 72 52C72 42 69 33 64 26Z" fill="#9fc8c4"/>'+
+  '<g fill="#7a5a3a">'+[[44,30,1.6],[56,27,1.2],[60,38,2],[47,42,1.1],[38,48,1.7],[53,51,1.3],[64,52,1.5],[42,60,1.2],[58,63,1.8],[50,36,.9],[34,57,1],[66,44,1]].map(([x,y,r])=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+r+'" ry="'+f1(r*.8)+'" transform="rotate(-20 '+x+' '+y+')"/>').join('')+'</g>'+
+  '<path d="M40 27C35 34 32 43 32 51" fill="none" stroke="#ffffffc0" stroke-width="3.2"/><path d="M8 63C8 91 92 91 92 63C80 73 20 73 8 63Z" fill="#a57a45" stroke="'+K+'" stroke-width="1.6"/>'+
+  '<path d="M11 67C28 79 72 79 89 67M13 74C30 85 70 85 87 74M23 79C37 85 63 85 77 79" stroke="#6b4a26" stroke-width="1.3" fill="none"/><path d="M12 69C26 71 40 79 54 82M30 73C46 75 60 81 76 78M88 69C74 71 60 79 46 82M70 73C54 75 40 81 24 78" stroke="#7a552c" stroke-width="1.1" fill="none" opacity=".8"/>'+
+  '<path d="M9 64L2 59M91 64L98 58M8 69L1 70M92 69L99 71" stroke="#6b4a26" stroke-width="1.5" fill="none"/><path d="M15 66L24 64M76 64L85 66M34 71L45 73M55 73L66 71M26 77L34 79M66 79L74 77" stroke="#d1aa72" stroke-width="1.1" fill="none"/>'),
  abeille:S('<g fill="#e6f2f2" stroke="'+K+'" stroke-width="1.3"><ellipse cx="32" cy="36" rx="17" ry="9" transform="rotate(-25 32 36)"/><ellipse cx="68" cy="36" rx="17" ry="9" transform="rotate(25 68 36)"/><ellipse cx="34" cy="50" rx="12" ry="6.5" transform="rotate(-10 34 50)"/><ellipse cx="66" cy="50" rx="12" ry="6.5" transform="rotate(10 66 50)"/></g><path d="M42 50L30 60M42 56L32 70M58 50L70 60M58 56L68 70" stroke="'+K+'" stroke-width="1.6"/><ellipse cx="50" cy="66" rx="13" ry="19" fill="#e2a72e" stroke="'+K+'" stroke-width="1.8"/><path d="M37.7 60Q50 64 62.3 60L63 65.5Q50 69.5 37 65.5ZM37.7 72Q50 76 62.3 72L60.4 77.5Q50 81 39.6 77.5Z" fill="'+K+'"/><path d="M48 84.5L50 90L52 84.5Z" fill="'+K+'"/><circle cx="50" cy="44" r="10" fill="#6a4a2b" stroke="'+K+'" stroke-width="1.8"/><path d="M43 40q2-2 4 0M51 38q2-2 4 0M46 47q2-2 4 0" stroke="#c99a5a" stroke-width="1.2" fill="none"/><path d="M47 23Q42 14 38 12M53 23Q58 14 62 12" stroke="'+K+'" stroke-width="1.5" fill="none"/><circle cx="50" cy="29" r="7" fill="'+K+'"/>'),
  amanite:S('<path d="M6 88H94" stroke="#6b4f2a" stroke-width="1.4" opacity=".5"/><path d="M10 88q4-10 6 0q3-12 6 0M78 88q4-12 6 0q3-9 6 0" stroke="#4f8a3a" stroke-width="2" fill="none"/><path d="M43 50C42 66 40 78 38 86Q50 90 62 86C60 78 58 66 57 50Z" fill="#f3eee2" stroke="'+K+'" stroke-width="1.8"/><path d="M37 85Q36 79 40 76M63 85Q64 79 60 76" stroke="'+K+'" stroke-width="1.4" fill="none"/><path d="M42 60Q50 66 58 60Q57 66 50 68Q43 66 42 60Z" fill="#fff" stroke="'+K+'" stroke-width="1.2"/><ellipse cx="50" cy="53" rx="34" ry="4" fill="#efe4cc" stroke="'+K+'" stroke-width="1.2"/><path d="M14 52C14 28 32 16 50 16C68 16 86 28 86 52Q50 58 14 52Z" fill="#d23b2a" stroke="'+K+'" stroke-width="2"/><g fill="#fff6e6" stroke="'+K+'" stroke-width=".8"><circle cx="34" cy="30" r="3.6"/><circle cx="50" cy="24" r="3"/><circle cx="64" cy="30" r="4"/><circle cx="26" cy="44" r="3"/><circle cx="44" cy="38" r="3.4"/><circle cx="58" cy="42" r="2.6"/><circle cx="74" cy="44" r="3.2"/></g><path d="M24 34Q32 22 44 19" stroke="#f08070" stroke-width="2.5" fill="none"/>'),
  escargot:S('<path d="M4 87H96" stroke="#6b4f2a" stroke-width="1.4" opacity=".5"/><path d="M10 85C12 78 22 75 34 75L76 74C82 68 90 68 91 74C92 80 86 84 78 84L14 86Z" fill="#cfbb90" stroke="'+K+'" stroke-width="1.8"/><path d="M84 70C85 62 87 57 90 52M79 71C79 63 80 58 82 54" fill="none" stroke="'+K+'" stroke-width="1.8"/><circle cx="90.5" cy="51" r="2.3" fill="'+K+'"/><circle cx="82.3" cy="53" r="2" fill="'+K+'"/><circle cx="48" cy="52" r="25" fill="#b5763d" stroke="'+K+'" stroke-width="1.8"/><path d="'+spirale(49,54,23,2.7)+'" fill="none" stroke="#6e4220" stroke-width="2"/><path d="M30 38C36 30 44 28 52 28" fill="none" stroke="#e2b27a" stroke-width="2.6"/>'),
@@ -981,9 +1011,11 @@ const SPEC=ORDRE.map(k=>ESP[k]);
 let BAKED={};try{BAKED=JSON.parse($('recolte').textContent)||{}}catch(e){BAKED={}}
 /* ---------- Verrou : sur le site public, cartes et photos sont chiffrées avec le code ---------- */
 const VERROU=BAKED.verrou&&typeof BAKED.verrou==='object'&&typeof BAKED.verrou.donnees==='string'?BAKED.verrou:null;
-let CLE=null;
+let CLE=null,BRUT=null;
 /* Atelier caché (atelier.html, produit par publier.py) : les cartes viennent de la feuille Google, par son script. */
 const ATELIER=BAKED.atelier===true;
+/* Le trèfle en couleurs sur le site de Lidie ; l'atelier garde le trèfle vert, et les trèfles blancs (titre, dos des cartes) ne changent pas. */
+if(!ATELIER)DESS.trefle=S(trefle(FEUILLES,K,NERVURES,'#3f7f3b'));
 const PREF=ATELIER?'atelier-':'pochettes-';
 const CLE_AT='lidie-atelier-code';
 const MOISC={};[['janvier','janv','jan'],['fevrier','fevr','fev'],['mars','mar'],['avril','avr'],['mai'],['juin'],['juillet','juil'],['aout'],['septembre','sept','sep'],['octobre','oct'],['novembre','nov'],['decembre','dec']].forEach((n,i)=>n.forEach(x=>{MOISC[x]=i+1}));
@@ -1020,7 +1052,7 @@ function urlClaire(v){
     const u=URL.createObjectURL(new Blob([c],{type:'image/jpeg'}));CLAIR.set(v,u);return u})().catch(e=>{ENCOURS.delete(v);throw e}));
   return ENCOURS.get(v)}
 function montrerImgs(){document.querySelectorAll('img[data-chiffre]').forEach(im=>{const v=im.getAttribute('data-chiffre');im.removeAttribute('data-chiffre');urlClaire(v).then(u=>{im.src=u}).catch(()=>{})})}
-function finVerrou(r,g){CLE=r.cle;BAKED.cartes=Array.isArray(r.cartes)?r.cartes:[];poserCookie(g,60*86400);
+function finVerrou(r,g){CLE=r.cle;BRUT=o64r(g);BAKED.cartes=Array.isArray(r.cartes)?r.cartes:[];poserCookie(g,60*86400);
   document.body.classList.remove('ferme','demande');new MutationObserver(montrerImgs).observe(document.body,{childList:true,subtree:true});montrerImgs()}
 async function ouvrirVerrou(){
   document.body.classList.add('ferme');$('oubli').hidden=false;
@@ -1102,6 +1134,8 @@ function norm(x,id){x=x&&typeof x==='object'?x:{};const r=VIEUX[x.brillance]||x.
 let cfg=normCfg(BAKED.reglages);
 let cartesDb=null, etat='attente', peutEcrire=false, db=null, assets=null;
 let ouvertes=new Set(store.get(PREF+'ouvertes',[])),vues=new Set(store.get(PREF+'vues',[])||[]);
+/* Pages cachées trouvées par Lidie (leurs mots), retenues sur l'appareil ; leurs cartes sont rechargées à chaque visite. */
+let trouves=new Set((store.get(PREF+'oeufs',[])||[]).filter(m=>estOeuf('oeuf:'+m)));
 /* Les cartes déjà vues, une à une : une carte ajoutée après coup à une pochette déjà ouverte ne rejoint la collection
    qu'une fois la pochette rouverte. Les pochettes ouvertes avant ce suivi se referment une fois. */
 if(store.get(PREF+'vues',null)===null){ouvertes=new Set();store.set(PREF+'ouvertes',[]);store.set(PREF+'vues',[])}
@@ -1114,6 +1148,8 @@ const auj=()=>iso(new Date());
 const essaiActif=()=>!!cfg.essai&&cfg.essai<cfg.debut&&auj()<cfg.debut;
 const estEssai=j=>!!j&&j===cfg.essai&&essaiActif();
 const lesJours=()=>essaiActif()?[cfg.essai,...jours()]:jours();
+/* Les pages cachées à montrer : chez Lidie, celles qu'elle a trouvées ; dans l'atelier, toutes (ses cartes seulement). */
+const lesOeufs=()=>[...new Set(toutes().filter(c=>estOeuf(c.jour)&&!c.exemple&&vis(c)&&(peutEcrire||trouves.has(motDe(c.jour)))).map(c=>c.jour))].sort();
 const ESSAI={k:'trefle',nom:'Porte-bonheur',lat:'Tentamen primum',fait:''};
 function cartesEssai(){const d=cfg.essai;return [
  {id:'essai-1',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Un long message',latin:'Epistula longa',texte:'Exemple de long message : quand le texte ne tient pas sous un dessin, la carte passe sur papier ligné pour lui laisser toute la place. Les vraies pochettes s’ouvriront à partir du '+lib(cfg.debut)+'.',motif:'',image:'',cree:-3},
@@ -1121,10 +1157,11 @@ function cartesEssai(){const d=cfg.essai;return [
  {id:'essai-3',jour:d,auteur:2,type:'photo',rarete:'tres-rare',titre:'Une photo',latin:'Imago aurea',texte:'Une photo. Les très rares ont un bord doré et des paillettes.',motif:'',image:'exemples/photo.jpg',ratio:1.3333,cree:-1},
  {id:'essai-4',jour:d,auteur:0,type:'mot',rarete:'commune',titre:'Une musique',latin:'Carmen solare',texte:'Touche ▶ pour écouter ici, ou « Spotify » pour l’appli.',motif:'',image:'',musique:{type:'track',id:'6dGnYIeXmHdcikdzNNDMm2',titre:'Here Comes The Sun - Remastered 2009',artiste:'The Beatles',pochette:'https://i.scdn.co/image/ab67616d0000b273dc30583ba717007b00cceb25'},cree:-.5},
  {id:'essai-5',jour:d,auteur:1,type:'dessin',rarete:'legendaire',titre:'Une légendaire',latin:'Fortuna aurea',texte:'Exemple de carte légendaire : elle tremble, puis explose en paillettes. Elle se range en dernier, sauf si vous changez l’ordre dans l’atelier.',motif:'',image:'',cree:0}]}
-const dispo=j=>(apercu&&peutEcrire)||j<=auj();
+const dispo=j=>estOeuf(j)||(apercu&&peutEcrire)||j<=auj();
 const idx=j=>Math.max(0,jours().indexOf(j));
-const spec=j=>estEssai(j)?ESSAI:SPEC[idx(j)%SPEC.length];
-const papier=j=>PAPIERS[idx(j)%PAPIERS.length];
+const OEUF={k:'oeuf',nom:'Œuf caché',lat:'Ovum absconditum',fait:'Une page que personne ne trouve par hasard.'};
+const spec=j=>estEssai(j)?ESSAI:estOeuf(j)?OEUF:SPEC[idx(j)%SPEC.length];
+const papier=j=>estOeuf(j)?'#d8b24a':PAPIERS[idx(j)%PAPIERS.length];
 const nomAut=i=>cfg.auteurs[i]||('Autrice '+(i+1));
 /* Dans l'atelier : vos vrais prénoms (reglages.json, « prenoms ») ; les cartes et le site de Lidie gardent les surnoms. */
 const vraiNom=i=>ATELIER&&cfg.prenoms[i]||nomAut(i);
@@ -1186,7 +1223,7 @@ function cartesDu(k,ap){
   return [{id:'note-'+k,jour:j,auteur:-1,type:'dessin',rarete:'commune',titre:s.nom,latin:s.lat,texte:s.fait,motif:s.k,image:'',cree:0}];
 }
 /* Une pochette par jour, préparée à tour de rôle dans l'ordre des auteures (Zo, Nat, Aly, puis on recommence). */
-const personne=j=>estEssai(j)?-1:idx(j)%3;
+const personne=j=>estEssai(j)||estOeuf(j)?-1:idx(j)%3;
 const deNom=a=>(/^[aeiouyàâäéèêëîïôöûü]/i.test(qui(a))?'d’':'de ')+qui(a);
 const DRIVE=id=>'https://drive.google.com/thumbnail?id='+id+'&sz=w1400';
 const srcImg=c=>c.imageUrl&&/^blob:/.test(c.imageUrl)?c.imageUrl:!c.image?'':/^(images|exemples)\//.test(c.image)?c.image:/^drive:[\w-]{20,}$/.test(c.image)?DRIVE(c.image.slice(6)):'/_blob/'+c.image;
@@ -1216,11 +1253,11 @@ function miniHTML(c){
 function packHTML(cle){
   const j=jourP(cle),plus=enPlus(cle),k=idx(j)+1,s=spec(j),ferme=!dispo(j),pret=peutOuvrir(),a=plus?autP(cle):personne(j),perso=a>=0,n=pret&&!ferme?cartesDu(cle).length:0;
   const attente=etat==='hors'?'connecte-toi pour l’ouvrir':etat==='erreur'?'réessaie plus tard':'un instant…';
-  const no=estEssai(j)?'d’essai':plus?'en plus':'n° '+k;
-  return '<div class="sachet'+(ferme?' ferme':pret?'':' attend')+(perso?' perso':'')+'" id="pack" style="--sp:'+(perso?SACHETS[a]+';--a:'+encre(a):papier(j))+'">'+
+  const oe=estOeuf(j),no=estEssai(j)?'d’essai':oe?'cachée':plus?'en plus':'n° '+k;
+  return '<div class="sachet'+(ferme?' ferme':pret?'':' attend')+(perso?' perso':'')+(oe?' oeuf':'')+'" id="pack" style="--sp:'+(perso?SACHETS[a]+';--a:'+encre(a):papier(j))+'">'+
     '<div class="rabat" id="rabat"'+(ferme||!pret?'':' role="button" tabindex="0" aria-label="Déchirer la pochette '+no+(perso?' '+esc(deNom(a)):'')+'"')+'>'+
     (ferme?'<span class="cachet"></span><span class="tirer">fermée jusqu’au '+esc(court(j))+'</span>':'<span class="tirer">'+(pret?'déchirer ici →':attente)+'</span>')+'<span class="fente"></span></div>'+
-    '<div class="corps"><div class="etiq">'+(perso?'<span class="petit">Pochette '+no+'</span><span class="no">'+esc(qui(a))+'</span>':'<span class="petit">Pochette</span><span class="no">'+(estEssai(j)?'d’essai':k)+'</span>')+
+    '<div class="corps"><div class="etiq">'+(perso?'<span class="petit">Pochette '+no+'</span><span class="no">'+esc(qui(a))+'</span>':'<span class="petit">Pochette</span><span class="no">'+(estEssai(j)?'d’essai':oe?'cachée':k)+'</span>')+
     DESS[s.k]+'<span class="nom">'+esc(s.nom)+'</span><span class="lat">'+esc(s.lat)+'</span><span class="bas"><span>'+esc(court(j))+'</span><span>'+(n?pl(n,'carte'):'')+'</span></span></div></div></div>';
 }
 
@@ -1245,8 +1282,9 @@ function rendreScene(){
   if(traction){aRefaire=true;return}
   const j=sel,l=jours(),k=idx(j)+1,p=$('plateau'),act=$('iActions'),cle=packCourant(),plus=enPlus(cle),a=plus?autP(cle):personne(j);
   const de=plus?'Une pochette en plus, de la part '+deNom(a)+' ! ':a>=0?'La pochette '+deNom(a)+'. ':'';
-  $('iDate').textContent=lib(j)+(j===auj()?', aujourd’hui':'');
-  $('iTitre').textContent=estEssai(j)?'Pochette d’essai':titreJour(k);
+  const oe=estOeuf(j);
+  $('iDate').textContent=oe?'Page cachée '+motVu(j):lib(j)+(j===auj()?', aujourd’hui':'');
+  $('iTitre').textContent=estEssai(j)?'Pochette d’essai':oe?'Tu l’as trouvée !':titreJour(k);
   majPochettes(cle);
   if(!dispo(j)){
     pile=null;p.innerHTML=packHTML(cle);$('iDe').innerHTML='';act.innerHTML='';
@@ -1266,12 +1304,13 @@ function rendreScene(){
   if(deja&&!neuves.length){
     rendreRangee(cle,list);
     $('iTexte').textContent='Déjà ouverte. Fais défiler pour relire tes cartes, ou touches-en une pour l’agrandir.'+(reste?(reste>1?' Il te reste '+reste+' pochettes à ouvrir ce jour-là.':' Il te reste une pochette à ouvrir ce jour-là.'):'');
-    act.innerHTML='<button type="button" class="btn creux" id="rejouer">Rouvrir la pochette</button>';boutonIncliner(act);
+    act.innerHTML='<button type="button" class="btn creux" id="rejouer">Rouvrir la pochette</button>'+(oe?'<button type="button" class="btn creux" id="auJour">Revenir à la pochette du jour</button>':'');boutonIncliner(act);
+    if(oe)$('auJour').onclick=()=>{sel=jourParDefaut();selP=null;pile=null;rendreJours();rendreScene()};
     $('rejouer').onclick=()=>{p.innerHTML=packHTML(cle);brancher(cle);$('iTexte').textContent='Fais glisser ton doigt le long du pointillé pour la déchirer encore une fois.';boutonDechirer(cle)};
     return;
   }
   p.innerHTML=packHTML(cle);
-  $('iTexte').textContent=(estEssai(j)?'Une pochette pour tester avant le grand jour. ':de)+(deja?'Elle a reçu '+(neuves.length>1?neuves.length+' nouvelles cartes':'une nouvelle carte')+' depuis ta dernière visite\u00a0! Fais glisser ton doigt le long du pointillé pour la rouvrir.':'Fais glisser ton doigt le long du pointillé, d’un bout à l’autre, pour la déchirer. '+(list.length>1?list.length+' cartes t’attendent dedans.':'Une carte t’attend dedans.'));
+  $('iTexte').textContent=(estEssai(j)?'Une pochette pour tester avant le grand jour. ':oe?'Quelqu’un a caché une pochette ici, rien que pour toi. ':de)+(deja?'Elle a reçu '+(neuves.length>1?neuves.length+' nouvelles cartes':'une nouvelle carte')+' depuis ta dernière visite\u00a0! Fais glisser ton doigt le long du pointillé pour la rouvrir.':'Fais glisser ton doigt le long du pointillé, d’un bout à l’autre, pour la déchirer. '+(list.length>1?list.length+' cartes t’attendent dedans.':'Une carte t’attend dedans.'));
   boutonDechirer(cle);
   brancher(cle);
 }
@@ -1296,8 +1335,14 @@ function ouvrir(cle){
   const neuves=nouvelles(cle);
   pile={cle,jour:j,liste:ouvertes.has(cle)&&neuves.length?neuves:cartesDu(cle),i:0,face:false,neuf:true,attente:true};
   const moi=pile;
-  setTimeout(()=>{if(pile!==moi)return;pile.attente=false;SON.passe(.25);rendrePile();const e=$('pileEl');if(e)e.focus({preventScroll:true})},delai(1000));
+  setTimeout(()=>{if(pile!==moi)return;pile.attente=false;SON.passe(.25);rendrePile();focusClavier($('pileEl'))},delai(1000));
 }
+/* Doigt, souris ou clavier ? Le focus donné par le script dessinait le contour jaune de :focus-visible autour de la carte,
+   même au doigt (« le cadre jaune se dessine avant que la carte ne soit tournée », 14/12) : on ne le donne qu'au clavier. */
+let auClavier=false;
+addEventListener('keydown',e=>{if(!['Shift','Control','Alt','Meta'].includes(e.key))auClavier=true},true);
+addEventListener('pointerdown',()=>{auClavier=false},true);
+function focusClavier(e){if(e&&e.focus&&auClavier&&e.isConnected)e.focus({preventScroll:true})}
 function rendrePile(){
   const p=$('plateau'),{jour,liste,i}=pile;
   if(i>=liste.length){const fini=pile.cle;liste.forEach(c=>vues.add(c.id));store.set(PREF+'vues',[...vues]);ouvertes.add(fini);store.set(PREF+'ouvertes',[...ouvertes]);selP=pochettesDu(jour).find(k=>!ouverte(k))||fini;pile=null;rendreScene();rendreJours();rendreCollection();return}
@@ -1305,7 +1350,7 @@ function rendrePile(){
   p.innerHTML='<div class="indice" id="indice"></div><div class="pile'+(pile.neuf?' neuf':'')+'" id="pileEl" role="button" tabindex="0" aria-label="Carte suivante">'+
     (liste[i].rarete==='legendaire'?'<div class="rayons" id="rayons" aria-hidden="true"></div>':'')+
     (reste>2?'<div class="c3d d2">'+dos+'</div>':'')+(reste>1?'<div class="c3d d1">'+dos+'</div>':'')+
-    '<div class="c3d'+(pile.face?' face':'')+(liste[i].rarete!=='commune'?' aura '+({rare:'r1','tres-rare':'r2',legendaire:'r3'}[liste[i].rarete]||'r2'):'')+'" id="dessus"><div class="in">'+dos+'<div class="recto"'+(pile.face?'':' inert')+'>'+carteHTML(liste[i],i+1,liste.length)+'</div></div></div></div>'+
+    '<div class="c3d'+(pile.face?' face':'')+(liste[i].rarete!=='commune'?' aura '+({rare:'r1','tres-rare':'r2',legendaire:'r3'}[liste[i].rarete]||'r2'):'')+'" id="dessus"><div class="in">'+(liste[i].rarete!=='commune'?'<div class="halo" aria-hidden="true"></div>':'')+dos+'<div class="recto"'+(pile.face?'':' inert')+'>'+carteHTML(liste[i],i+1,liste.length)+'</div></div></div></div>'+
     '<div class="compteur">Carte '+(i+1)+' sur '+liste.length+'</div>';
   pile.neuf=false;
   textesPile();
@@ -1339,7 +1384,7 @@ function avancer(){
   if(pile.part)return;pile.part=true;SON.passe();
   $('dessus').classList.add('part');
   const moi=pile;
-  setTimeout(()=>{if(pile!==moi)return;pile.i++;pile.face=false;pile.part=false;rendrePile();const e=$('pileEl');if(e)e.focus({preventScroll:true})},delai(380));
+  setTimeout(()=>{if(pile!==moi)return;pile.i++;pile.face=false;pile.part=false;rendrePile();focusClavier($('pileEl'))},delai(380));
 }
 function rendreRangee(cle,l){
   const p=$('plateau');l=l||cartesDu(cle);
@@ -1355,7 +1400,7 @@ function rendreRangee(cle,l){
 let retour=null;
 function zoom(c,n,t){retour=document.activeElement;const z=$('zoom');z.innerHTML='<button type="button" class="btn fermer" id="zFermer">Fermer</button>'+carteHTML(c,n,t);z.classList.add('on');document.body.style.overflow='hidden';$('zFermer').focus();
   if(c.rarete==='legendaire'){SON.scintille();setTimeout(()=>{if(z.classList.contains('on'))explosion(z.querySelector('.fiche'),{n:90,doux:true,coul:encre(c.auteur)})},140)}}
-function dezoom(){const z=$('zoom');if(!z.classList.contains('on'))return;z.classList.remove('on');z.innerHTML='';document.body.style.overflow='';if(retour&&retour.focus)retour.focus({preventScroll:true})}
+function dezoom(){const z=$('zoom');if(!z.classList.contains('on'))return;z.classList.remove('on');z.innerHTML='';document.body.style.overflow='';focusClavier(retour)}
 $('zoom').onclick=()=>{if(aGlisse){aGlisse=false;return}dezoom()};
 document.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if($('zoom').classList.contains('on'))dezoom();else fermerLecteur()});
 
@@ -1511,7 +1556,7 @@ function minuit(){
 }
 function rendreTete(){
   poserTitre(cfg.titre||(cfg.prenom?'Les pochettes de '+cfg.prenom:'Une pochette par jour'));
-  $('sous').textContent='Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.';
+  $('sous').textContent='Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins, des chansons ou des photos.';
   $('pied').textContent='Préparé avec <3 par '+et([0,1,2].map(vraiNom))+'. Une nouvelle pochette s’ouvre chaque jour à minuit.';
   $('atNote').textContent='Vous seuls voyez cette partie. '+(cfg.prenom||'Votre amie')+' ne voit que les pochettes et sa collection, sans les cartes d’exemple.';
   if(modeFeuille){
@@ -1531,19 +1576,24 @@ function rendreJours(){
     sel=b.dataset.j;selP=null;pile=null;rendreJours();rendreScene();
     $('plateau').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'center'});
   });
+  const po=lesOeufs(),zo=$('calOeufs');
+  zo.hidden=!po.length;
+  zo.innerHTML=po.length?'<span class="dl">'+(po.length>1?'Pages cachées trouvées :':'Page cachée trouvée :')+'</span>'+po.map(k=>{const o=ouverte(k);
+    return '<button type="button" class="pq'+(k===sel?' on':'')+(o?' vu':'')+'" data-k="'+esc(k)+'" style="--sp:'+papier(k)+'" aria-pressed="'+(k===sel)+'" aria-label="Page cachée '+esc(motVu(k))+(o?', déjà ouverte':', à ouvrir')+'">'+esc(motVu(k))+(o?' <span aria-hidden="true">✓</span>':'')+'</button>'}).join(''):'';
+  zo.querySelectorAll('.pq').forEach(b=>b.onclick=()=>{if(b.dataset.k===sel&&pile)return;sel=b.dataset.k;selP=null;pile=null;rendreJours();rendreScene();$('plateau').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'center'})});
   $('calNote').textContent=t<l[0]?'La première s’ouvre '+lib(l[0])+'. Ensuite, une nouvelle chaque jour à minuit.':t>l[l.length-1]?'Toutes les pochettes sont ouvertes. Elles restent ici, tu peux revenir les relire.':'Une nouvelle pochette s’ouvre chaque jour à minuit, jusqu’au '+lib(l[l.length-1])+'.';
   $('legende').innerHTML='<span class="dl">À tour de rôle :</span>'+[0,1,2].map(i=>'<span class="qui" style="--a:'+SACHETS[i]+'"><i></i>'+esc(nomAut(i))+'</span>').join('');
 }
 function rendreCollection(){
   const items=[];
-  if(peutOuvrir())lesJours().forEach(j=>{if(dispo(j))pochettesDu(j).forEach(k=>{if(ouvertes.has(k)){const c=cartesDu(k).filter(x=>vues.has(x.id));c.forEach((x,i)=>items.push([x,i+1,c.length]))}})});
+  if(peutOuvrir())[...lesJours(),...lesOeufs()].forEach(j=>{if(dispo(j))pochettesDu(j).forEach(k=>{if(ouvertes.has(k)){const c=cartesDu(k).filter(x=>vues.has(x.id));c.forEach((x,i)=>items.push([x,i+1,c.length]))}})});
   $('clNote').textContent=items.length?pl(items.length,'carte')+' dans ta collection. Touche une carte pour la relire en grand.':'Rien ici pour l’instant. Chaque carte que tu ouvres vient se ranger ici.';
   const g=$('grille');
   g.innerHTML=items.length?items.map((x,i)=>'<button type="button" class="mini" data-i="'+i+'" aria-label="'+esc((x[0].titre||'Carte')+', de '+qui(x[0].auteur)+', '+court(x[0].jour))+'">'+miniHTML(x[0])+'</button>').join(''):'<div class="vide"></div><div class="vide"></div><div class="vide"></div>';
   g.querySelectorAll('.mini').forEach(b=>b.onclick=()=>zoom(...items[+b.dataset.i]));
 }
 function toutRendre(){
-  if(!sel||!lesJours().includes(sel))sel=jourParDefaut();
+  if(!sel||!(lesJours().includes(sel)||estOeuf(sel)&&(peutEcrire||lesOeufs().includes(sel))))sel=jourParDefaut();
   rendreTete();rendreJours();
   if(!pile)rendreScene();
   rendreCollection();
@@ -1555,7 +1605,7 @@ $('fMotif').innerHTML='<option value="">Aucune</option>'+GROUPES.map(g=>'<optgro
 let modeFeuille=false,musForm=null,musLien='',musAttente=0,musMinuteur=0;
 function lireForm(){
   const motif=modeFeuille?'':$('fMotif').value;
-  return {id:'apercu',jour:$('fJour').value||sel,auteur:+$('fAuteur').value||0,type:img?'photo':motif?'dessin':'mot',rarete:$('fRare').value,titre:$('fNom').value.trim(),latin:$('fLatin').value.trim(),texte:$('fTexte').value.trim(),motif,image:img&&img.id||'',imageUrl:img&&img.local||'',musique:musForm,cree:0};
+  return {id:'apercu',jour:$('fJour').value==='+oeuf'?oeufForm():$('fJour').value||sel,auteur:+$('fAuteur').value||0,type:img?'photo':motif?'dessin':'mot',rarete:$('fRare').value,titre:$('fNom').value.trim(),latin:$('fLatin').value.trim(),texte:$('fTexte').value.trim(),motif,image:img&&img.id||'',imageUrl:img&&img.local||'',musique:musForm,cree:0};
 }
 /* L'aperçu place la carte dans sa pochette, pour montrer le dessin du carnet qu'elle y recevra. */
 function apercuForm(){
@@ -1568,39 +1618,66 @@ function apercuForm(){
 /* Chacune ne voit que ses jours (à tour de rôle), plus la pochette d'essai. */
 const joursDe=a=>jours().filter(j=>personne(j)===a);
 let plusChoisi=null;  /* {a,j} : le jour d'une autre choisi expres pour une pochette en plus */
+let rareAuto=false;  /* rareté « Légendaire » mise d'office pour une page cachée */
 function majJoursForm(v,garder){
   const fj=$('fJour'),a=+$('fAuteur').value||0;v=v||fj.value||'';
   let l=joursDe(a);if(essaiActif())l=[cfg.essai,...l];
   if(garder&&v&&!l.includes(v)&&lesJours().includes(v)&&jeSuis<0)l=[...l,v].sort();  /* carte modifiée posée un autre jour */
   /* Pochette en plus : les jours des autres, à part (chacune sa partie seulement) */
   const autres=jeSuis>=0?jours().filter(j=>personne(j)!==a):[];
+  /* Pages cachées : toutes celles de la feuille (seulement leur mot), et une nouvelle */
+  const oeufs=[...new Set((cartesDb||[]).map(c=>c.jour).filter(estOeuf).concat(estOeuf(v)?[v]:[]))].sort();
   const opt=j=>'<option value="'+j+'">'+(estEssai(j)?'Pochette d’essai':esc(lib(j))+(personne(j)!==a?' · jour '+esc(deVrai(personne(j))):'')+(j<auj()?' (passé)':''))+'</option>';
-  fj.innerHTML=l.map(opt).join('')+(autres.length?'<optgroup label="Pochette en plus, le jour d’une autre">'+autres.map(opt).join('')+'</optgroup>':'');
+  fj.innerHTML=l.map(opt).join('')+(autres.length?'<optgroup label="Pochette en plus, le jour d’une autre">'+autres.map(opt).join('')+'</optgroup>':'')+
+    '<optgroup label="Pages cachées">'+oeufs.map(k=>'<option value="'+esc(k)+'">'+esc('Page cachée '+motVu(k))+'</option>').join('')+'<option value="+oeuf">Nouvelle page cachée…</option></optgroup>';
   if(garder&&autres.includes(v))plusChoisi={a,j:v};
   const expres=plusChoisi&&plusChoisi.a===a&&plusChoisi.j===v;
-  fj.value=l.includes(v)||(expres&&autres.includes(v))?v:(l.find(j=>!estEssai(j)&&j>=auj())||l[0]||'');
+  fj.value=l.includes(v)||(expres&&autres.includes(v))||oeufs.includes(v)||v==='+oeuf'?v:(l.find(j=>!estEssai(j)&&j>=auj())||l[0]||'');
   majJourAide();
 }
 function majJourAide(){
-  const j=$('fJour').value,a=+$('fAuteur').value||0,o=j&&!estEssai(j)?personne(j):-1,x=o>=0&&o!==a;
+  const j=$('fJour').value,a=+$('fAuteur').value||0,oe=j==='+oeuf'||estOeuf(j),o=j&&!oe&&!estEssai(j)?personne(j):-1,x=o>=0&&o!==a;
   $('fJourAide').hidden=!x;
   $('fJourAide').textContent=x?'C’est le jour '+deVrai(o)+' : ta carte ira dans ta propre pochette en plus, que '+(cfg.prenom||'ton amie')+' ouvrira après la sienne.':'';
+  $('oeufBloc').hidden=!oe;$('oeufMotBloc').hidden=j!=='+oeuf';
+  majOeufAide();
 }
+/* Page cachée : le lien à donner à Lidie, l'adresse du site suivie de #mot. Un mot qui est déjà le nom d'un endroit de la page est refusé. */
+const lienSite=()=>location.href.split('#')[0].split('?')[0].replace(/atelier\.html$/,'');
+const motPris=m=>!!m&&!!document.getElementById(m);
+const oeufForm=()=>{const j=$('fJour').value;if(j!=='+oeuf')return estOeuf(j)?j:'';const m=motOeuf($('fOeuf').value);return m&&!motPris(m)?'oeuf:'+m:''};
+const jourFeuille=j=>j===cfg.essai?'Pochette d’essai':estOeuf(j)?'Page cachée : '+motDe(j):lib(j);
+function majOeufAide(){
+  const j=$('fJour').value,el=$('oeufAide');
+  if(j!=='+oeuf'&&!estOeuf(j)){el.textContent='';return}
+  const k=oeufForm(),ami=cfg.prenom||'ton amie';
+  if(!k){el.textContent=motPris(motOeuf($('fOeuf').value))?'Ce mot sert déjà à la page elle-même : choisis-en un autre.':'Choisis un mot secret : '+ami+' ouvrira la page avec le lien du site suivi de #mot. Rien ne la montre sur le site.';return}
+  const url=lienSite()+'#'+motDe(k),existe=j==='+oeuf'&&(cartesDb||[]).some(c=>c.jour===k);
+  el.innerHTML=(existe?'Cette page cachée existe déjà : ta carte s’y ajoutera.<br>':'')+'Lien à donner à '+esc(ami)+' : <a href="'+esc(url)+'" target="_blank" rel="noopener">'+esc(url)+'</a><button type="button" id="oeufCopie">Copier</button><br>Les cartes y arrivent à la publication de 23 h 30, comme les autres.';
+  $('oeufCopie').onclick=()=>copier(url,$('oeufCopie'));
+}
+async function copier(t,b){let ok=false;try{await navigator.clipboard.writeText(t);ok=true}catch(e){}b.textContent=ok?'Copié !':'Copie impossible';setTimeout(()=>{b.textContent='Copier'},2200)}
 /* Toucher un jour : le formulaire, la liste et l'aperçu de la pochette passent à ce jour (et à la personne de ce jour). */
 function choisirJour(j){
   if(!j)return;
-  if(!lesJours().includes(j)||(!estEssai(j)&&!mien(j)&&jeSuis<0))return;
+  if(j==='+oeuf'){/* nouvelle page cachée : on attend son mot */
+    plusChoisi=null;majJourAide();if(!enEdition){$('fRare').value='legendaire';rareAuto=true}apercuForm();rendreAtelier();
+    if(!$('fOeuf').value.trim())setTimeout(()=>$('fOeuf').focus(),0);return}
+  const oe=estOeuf(j);
+  if(!oe&&(!lesJours().includes(j)||(!estEssai(j)&&!mien(j)&&jeSuis<0)))return;
   if(filtre!==j)msgOrdre='';
-  filtre=j;const a=jeSuis>=0?jeSuis:personne(j);
-  plusChoisi=jeSuis>=0&&!estEssai(j)&&personne(j)!==a?{a,j}:null;
+  filtre=j;const a=jeSuis>=0?jeSuis:oe?+$('fAuteur').value||0:personne(j);
+  plusChoisi=jeSuis>=0&&!oe&&!estEssai(j)&&personne(j)!==a?{a,j}:null;
   if(a>=0&&$('fAuteur').value!==String(a)){$('fAuteur').value=String(a);store.set(PREF+'auteur2',String(a))}
   majJoursForm(j);
+  /* une page cachée fait gagner des légendaires ; de retour sur un jour, la rareté mise d'office repart */
+  if(!enEdition){if(oe){$('fRare').value='legendaire';rareAuto=true}else if(rareAuto){$('fRare').value='commune';rareAuto=false}}
   if(sel!==j&&!traction){sel=j;pile=null;rendreJours();rendreScene();rendreCollection()}
   apercuForm();rendreAtelier();
 }
 function rendreAtelier(){
   $('atelier').hidden=false;
-  const l=jours(),cle=l.join()+'|'+cfg.auteurs.join()+'|'+essaiActif();
+  const l=jours(),cle=l.join()+'|'+cfg.auteurs.join()+'|'+essaiActif()+'|'+[...new Set((cartesDb||[]).map(c=>c.jour).filter(estOeuf))].sort().join();
   if(cle!==cleSel){
     cleSel=cle;
     const fa=$('fAuteur'),va=fa.value||String(store.get(PREF+'auteur2','2'));
@@ -1612,8 +1689,8 @@ function rendreAtelier(){
     $('rPrenom').value=cfg.prenom;$('rDebut').value=cfg.debut;$('rFin').value=cfg.fin;
     [0,1,2].forEach(i=>$('rA'+i).value=cfg.auteurs[i]);
   }
-  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple&&vis(c)),par={},miens=l.filter(mien),ta=jeSuis>=0,remplis=new Set(tout.filter(c=>!c.exemple&&paquetDe(c)===c.jour).map(c=>c.jour)),ajouts={};
-  tout.forEach(c=>{if(c.exemple||estEssai(c.jour)||c.auteur===personne(c.jour))return;const a=ajouts[c.jour]=ajouts[c.jour]||[];if(!a.includes(c.auteur))a.push(c.auteur)});
+  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple&&vis(c)&&!estOeuf(c.jour)),par={},miens=l.filter(mien),ta=jeSuis>=0,remplis=new Set(tout.filter(c=>!c.exemple&&paquetDe(c)===c.jour).map(c=>c.jour)),ajouts={};
+  tout.forEach(c=>{if(c.exemple||estEssai(c.jour)||estOeuf(c.jour)||c.auteur===personne(c.jour))return;const a=ajouts[c.jour]=ajouts[c.jour]||[];if(!a.includes(c.auteur))a.push(c.auteur)});
   const ajoutsDe=j=>(ajouts[j]||[]).filter(a=>a!==jeSuis).sort(),phrasePlus=x=>et(x.map(vraiNom))+(x.length>1?' y ont ajouté chacune':' y a ajouté')+' une pochette en plus';
   vraies.forEach(c=>(par[c.jour]=par[c.jour]||[]).push(c));
   const vides=miens.filter(j=>!par[j]).length;
@@ -1631,14 +1708,16 @@ function rendreAtelier(){
   const grp={},idsDe=j=>grp[j]||(grp[j]=mobiles(j).map(c=>c.id));
   const fleches=c=>{const ids=idsDe(paquetDe(c)),k=ids.indexOf(c.id),n=ids.length;return k<0||n<2?'':'<span class="fl"><button type="button" data-m="'+esc(c.id)+'" data-v="-1" title="Plus tôt dans la pochette" aria-label="Monter"'+(k===0||rangement?' disabled':'')+'>↑</button><button type="button" data-m="'+esc(c.id)+'" data-v="1" title="Plus tard dans la pochette" aria-label="Descendre"'+(k===n-1||rangement?' disabled':'')+'>↓</button></span>'};
   const rangeable=vue.some(c=>idsDe(paquetDe(c)).length>1&&idsDe(paquetDe(c)).includes(c.id));
-  $('lTitre').textContent=filtre?(ta&&enPlus(cleP(filtre,jeSuis))?'Ta pochette en plus du ':'Cartes du ')+court(filtre):ta?'Toutes tes cartes':'Toutes les cartes';
+  $('lTitre').textContent=filtre?(estOeuf(filtre)?'Page cachée '+motVu(filtre):(ta&&enPlus(cleP(filtre,jeSuis))?'Ta pochette en plus du ':'Cartes du ')+court(filtre)):ta?'Toutes tes cartes':'Toutes les cartes';
   $('lTout').hidden=!filtre;
   const xp=filtre&&mien(filtre)&&!estEssai(filtre)?ajoutsDe(filtre):[];
-  $('lPlus').hidden=!xp.length;
-  $('lPlus').textContent=xp.length?et(xp.map(vraiNom))+(xp.length>1?' ont aussi préparé chacune':' a aussi préparé')+' une pochette en plus ce jour-là'+(ta?' : '+(cfg.prenom||'votre amie')+' l’ouvrira après la tienne.':'.'):'';
+  const xo=filtre&&estOeuf(filtre)&&ta?[...new Set(tout.filter(c=>c.jour===filtre&&c.auteur!==jeSuis).map(c=>c.auteur))].sort():[];
+  $('lPlus').hidden=!xp.length&&!xo.length;
+  $('lPlus').textContent=xo.length?et(xo.map(vraiNom))+(xo.length>1?' ont':' a')+' aussi mis quelque chose dans cette page cachée.':xp.length?et(xp.map(vraiNom))+(xp.length>1?' ont aussi préparé chacune':' a aussi préparé')+' une pochette en plus ce jour-là'+(ta?' : '+(cfg.prenom||'votre amie')+' l’ouvrira après la tienne.':'.'):'';
   const jv=filtre||$('fJour').value;
-  $('lVoir').textContent=jv?(estEssai(jv)?'Voir la pochette d’essai':(ta&&enPlus(cleP(jv,jeSuis))?'Voir ta pochette en plus du ':'Voir la pochette du ')+court(jv)):'Voir la pochette';
-  $('liste').innerHTML=vue.length?vue.map(c=>'<div class="ligne"><span class="d">'+esc(court(c.jour)||'?')+'</span><i style="--a:'+ENCRES[c.auteur]+'"></i><button type="button" class="t" data-e="'+esc(c.id)+'" title="Modifier cette carte">'+esc(c.titre||c.texte||(c.musique?c.musique.titre||'Une musique':'')||'Sans titre')+'</button>'+(c.souci?'<em class="souci">'+esc(c.souci)+'</em>':'')+(c.exemple?'<em>exemple</em>':'')+(!filtre&&enPlus(paquetDe(c))?'<em>en plus</em>':'')+fleches(c)+'<button type="button" data-s="'+esc(c.id)+'">Supprimer</button></div>').join(''):'<p class="aide">'+(filtre?'Aucune carte ce jour-là pour l’instant.':'Aucune carte pour l’instant.')+'</p>';
+  $('lVoir').disabled=jv==='+oeuf';
+  $('lVoir').textContent=jv==='+oeuf'?'Voir la page cachée':jv?(estEssai(jv)?'Voir la pochette d’essai':estOeuf(jv)?'Voir la page cachée '+motVu(jv):(ta&&enPlus(cleP(jv,jeSuis))?'Voir ta pochette en plus du ':'Voir la pochette du ')+court(jv)):'Voir la pochette';
+  $('liste').innerHTML=vue.length?vue.map(c=>'<div class="ligne"><span class="d">'+esc(estOeuf(c.jour)?'cachée':court(c.jour)||'?')+'</span><i style="--a:'+ENCRES[c.auteur]+'"></i><button type="button" class="t" data-e="'+esc(c.id)+'" title="Modifier cette carte">'+esc(c.titre||c.texte||(c.musique?c.musique.titre||'Une musique':'')||'Sans titre')+'</button>'+(c.souci?'<em class="souci">'+esc(c.souci)+'</em>':'')+(c.exemple?'<em>exemple</em>':'')+(!filtre&&enPlus(paquetDe(c))?'<em>en plus</em>':'')+(!filtre&&estOeuf(c.jour)?'<em>'+esc(motVu(c.jour))+'</em>':'')+fleches(c)+'<button type="button" data-s="'+esc(c.id)+'">Supprimer</button></div>').join(''):'<p class="aide">'+(filtre?(estOeuf(filtre)?'Aucune carte dans cette page cachée pour l’instant.':'Aucune carte ce jour-là pour l’instant.'):'Aucune carte pour l’instant.')+'</p>';
   $('liste').classList.toggle('du-jour',!!filtre);
   $('lAide').textContent=msgOrdre||(rangeable?'Les flèches ↑ ↓ changent l’ordre des cartes dans '+(filtre?'la':'leur')+' pochette.':vue.some(c=>!c.exemple)?'Les flèches ↑ ↓ pour changer l’ordre apparaissent dès qu’une pochette a au moins deux cartes.':'');
   $('liste').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>deplacer(b.dataset.m,+b.dataset.v));
@@ -1669,7 +1748,7 @@ async function deplacer(id,s){
     for(const [c] of chg){
       if(modeFeuille){
         const b=c.brut||{};
-        r=await FEUILLE.appel({action:'enregistrer',carte:{id:c.id,qui:nomAut(c.auteur),jour:c.jour===cfg.essai?'Pochette d’essai':lib(c.jour),rarete:RARE[c.rarete],titre:c.titre,latin:c.latin,texte:c.texte,photo:b.photo||'',musique:b.musique||'',donnees:{...(b.donnees||{}),cree:c.cree,ordre:c.ordre}}});
+        r=await FEUILLE.appel({action:'enregistrer',carte:{id:c.id,qui:nomAut(c.auteur),jour:jourFeuille(c.jour),rarete:RARE[c.rarete],titre:c.titre,latin:c.latin,texte:c.texte,photo:b.photo||'',musique:b.musique||'',donnees:{...(b.donnees||{}),cree:c.cree,ordre:c.ordre}}});
         if(!r||!r.ok)throw erreurFeuille(r);
       }else await db.doc('cartes/'+c.id).set({jour:c.jour,auteur:c.auteur,type:c.type,rarete:c.rarete,titre:c.titre,latin:c.latin,texte:c.texte,motif:c.motif,image:c.image,musique:c.musique||null,cree:c.cree,ordre:c.ordre});
     }
@@ -1682,7 +1761,7 @@ async function deplacer(id,s){
 function editer(id){
   const c=(cartesDb||[]).find(x=>x.id===id);if(!c)return;
   enEdition=id;
-  $('fAuteur').value=String(c.auteur);majJoursForm(c.jour,true);$('fRare').value=c.rarete;
+  $('fAuteur').value=String(c.auteur);majJoursForm(c.jour,true);$('fRare').value=c.rarete;rareAuto=false;
   $('fNom').value=c.titre;$('fLatin').value=c.latin;$('fTexte').value=c.texte;$('fMotif').value=c.motif;
   img=c.image?{id:c.image}:null;$('fImage').value='';
   clearTimeout(musMinuteur);musForm=c.musique;musLien=$('fMus').value=c.brut?c.brut.musique:(c.musique?'https://open.spotify.com/'+cleMus(c.musique):'');majMusAide();
@@ -1691,7 +1770,7 @@ function editer(id){
 }
 function viderForm(){
   enEdition=null;img=null;
-  ['fNom','fLatin','fTexte','fImage','fMus'].forEach(i=>$(i).value='');$('fMotif').value='';$('fRare').value='commune';
+  ['fNom','fLatin','fTexte','fImage','fMus'].forEach(i=>$(i).value='');$('fMotif').value='';{const oe=$('fJour').value==='+oeuf'||estOeuf($('fJour').value);$('fRare').value=oe?'legendaire':'commune';rareAuto=oe}
   clearTimeout(musMinuteur);musForm=null;musLien='';majMusAide();
   $('fTitre').textContent='Ajouter une carte';$('fOk').textContent='Ajouter la carte';$('fAnnule').hidden=true;
   if(jeSuis>=0&&$('fAuteur').value!==String(jeSuis)){$('fAuteur').value=String(jeSuis);majJoursForm()}
@@ -1743,9 +1822,11 @@ $('fSansImg').onclick=()=>{img=null;$('fImage').value='';$('fMotif').value='';ap
 $('fMotif').addEventListener('change',()=>{if($('fMotif').value&&img){img=null;$('fImage').value=''}apercuForm()});
 $('fAuteur').addEventListener('change',()=>{store.set(PREF+'auteur2',$('fAuteur').value);majJoursForm();choisirJour($('fJour').value)});
 $('fJour').addEventListener('change',()=>choisirJour($('fJour').value));
+$('fOeuf').addEventListener('input',()=>{majOeufAide();apercuForm()});
+$('fRare').addEventListener('change',()=>{rareAuto=false});
 $('fMus').addEventListener('input',()=>{clearTimeout(musMinuteur);musMinuteur=setTimeout(lireMus,700)});
 $('fMus').addEventListener('change',lireMus);
-$('lVoir').onclick=()=>{const j=filtre||$('fJour').value;if(!j)return;sel=j;selP=null;pile=null;pochettesDu(j).forEach(k=>{ouvertes.delete(k);cartesDu(k).forEach(c=>vues.delete(c.id))});store.set(PREF+'ouvertes',[...ouvertes]);store.set(PREF+'vues',[...vues]);rendreJours();rendreScene();rendreCollection();$('scene').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'})};
+$('lVoir').onclick=()=>{const j=filtre||$('fJour').value;if(!j||j==='+oeuf')return;sel=j;selP=null;pile=null;pochettesDu(j).forEach(k=>{ouvertes.delete(k);cartesDu(k).forEach(c=>vues.delete(c.id))});store.set(PREF+'ouvertes',[...ouvertes]);store.set(PREF+'vues',[...vues]);rendreJours();rendreScene();rendreCollection();$('scene').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'})};
 $('fAnnule').onclick=()=>{viderForm();$('fEtat').textContent=''};
 $('fCarte').onsubmit=async e=>{
   e.preventDefault();if(!db&&!modeFeuille)return;
@@ -1755,14 +1836,14 @@ $('fCarte').onsubmit=async e=>{
   if(lien&&!c.musique){$('fEtat').textContent='Le lien de musique n’est pas reconnu : colle un lien Spotify (Partager → Copier le lien), ou vide le champ.';return}
   if(!c.texte&&!c.image&&!c.titre&&!c.musique){$('fEtat').textContent='Écris au moins un petit mot, ou ajoute une image.';return}
   if(img&&img.local&&!img.id){$('fEtat').textContent='L’image est encore en train de s’envoyer.';return}
-  if(!c.jour){$('fEtat').textContent='Choisis un jour.';return}
+  if(!c.jour){const n=$('fJour').value==='+oeuf';$('fEtat').textContent=n?(motPris(motOeuf($('fOeuf').value))?'Ce mot sert déjà à la page elle-même : choisis-en un autre.':'Choisis d’abord le mot secret de la page cachée.'):'Choisis un jour.';if(n)$('fOeuf').focus();return}
   const ancien=enEdition?(cartesDb||[]).find(x=>x.id===enEdition):null;
   $('fOk').disabled=true;
   try{
     if(modeFeuille){
       const brut=ancien&&ancien.brut||{};
       const photo=!c.image?'':ancien&&c.image===ancien.image&&brut.photo?brut.photo:/^drive:/.test(c.image)?'https://drive.google.com/open?id='+c.image.slice(6):'';
-      const carte={id:enEdition||'',qui:nomAut(c.auteur),jour:c.jour===cfg.essai?'Pochette d’essai':lib(c.jour),rarete:RARE[c.rarete],titre:c.titre,latin:c.latin,texte:c.texte,photo,musique:lien,donnees:{cree:ancien?ancien.cree:Date.now(),musique:c.musique||undefined,ordre:ancien&&ancien.jour===c.jour&&ancien.ordre||undefined}};
+      const carte={id:enEdition||'',qui:nomAut(c.auteur),jour:jourFeuille(c.jour),rarete:RARE[c.rarete],titre:c.titre,latin:c.latin,texte:c.texte,photo,musique:lien,donnees:{cree:ancien?ancien.cree:Date.now(),musique:c.musique||undefined,ordre:ancien&&ancien.jour===c.jour&&ancien.ordre||undefined}};
       const r=await FEUILLE.appel({action:'enregistrer',carte});
       if(!r||!r.ok)throw erreurFeuille(r);
       majCartes(r.cartes);
@@ -1771,8 +1852,8 @@ $('fCarte').onsubmit=async e=>{
       const ref=enEdition?db.doc('cartes/'+enEdition):db.collection('cartes').doc();
       await ref.set(doc);
     }
-    $('fEtat').textContent=(enEdition?'Carte modifiée':'Carte ajoutée')+(c.jour===cfg.essai?' dans la pochette d’essai.':' pour le '+lib(c.jour)+'.');
-    filtre=c.jour;viderForm();if(peutEcrire)rendreAtelier();
+    $('fEtat').textContent=(enEdition?'Carte modifiée':'Carte ajoutée')+(c.jour===cfg.essai?' dans la pochette d’essai.':estOeuf(c.jour)?' dans la page cachée '+motVu(c.jour)+'.':' pour le '+lib(c.jour)+'.');
+    filtre=c.jour;if(estOeuf(c.jour)){$('fOeuf').value='';majJoursForm(c.jour)}viderForm();if(peutEcrire)rendreAtelier();
   }catch(err){$('fEtat').textContent=err&&err.code==='quota_exceeded'?'La réserve est pleine : supprime quelques cartes.':err&&err.code==='invalid_argument'?'Ton accès ne permet pas d’ajouter des cartes. Demande à être invitée comme éditrice.':'Enregistrement impossible : '+msgErr(err)+'.'}
   $('fOk').disabled=false;
 };
@@ -1798,6 +1879,7 @@ const en64=b=>new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(Str
 /* Même lecture que publier.py : « samedi 19 décembre », « 19/12 », « 2026-12-19 » ou « Pochette d’essai ». */
 function jourDeTexte(v){
   const s=sn(v);if(!s)return '';
+  const pc=/^page cachee\s*:?\s*(.*)$/.exec(s);if(pc){const m=motOeuf(pc[1]);return m?'oeuf:'+m:''}  /* avant « essai » : le mot pourrait le contenir */
   if(s.includes('essai'))return cfg.essai||'';
   let m=/(\d{4})-(\d{2})-(\d{2})/.exec(s);if(m)return m[0];
   const tous=jours(),trouve=f=>tous.find(j=>f(pd(j)))||'';
@@ -1922,6 +2004,48 @@ function finAtelier(rows){
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')rafraichir()});
 }
 
+/* ---------- Pages cachées ---------- */
+/* Lidie ouvre une page cachée avec le lien du site suivi de #mot. Ses cartes sont dans oeufs/<empreinte du mot>.bin,
+   chiffrées avec le code du site et le mot (publier.py) : sans le mot, rien ne permet de les trouver ni de les lire. */
+const empreinte=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+async function chargerOeuf(m){
+  const k='oeuf:'+m;
+  if(cartesDb!=null)return cartesDb.filter(c=>c.jour===k);  /* prototype : les cartes sont déjà là */
+  if(!window.crypto||!crypto.subtle||(VERROU&&!BRUT))return null;
+  const r=await fetch('oeufs/'+(await empreinte('lidie-master|oeuf|'+m)).slice(0,16)+(VERROU?'.bin':'.json'),{cache:'no-cache'});
+  if(!r.ok)return null;
+  let l;
+  if(VERROU){
+    const h=await crypto.subtle.importKey('raw',BRUT,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+    const cle=await crypto.subtle.importKey('raw',await crypto.subtle.sign('HMAC',h,new TextEncoder().encode('oeuf|'+m)),'AES-GCM',false,['decrypt']);
+    const o=new Uint8Array(await r.arrayBuffer());
+    l=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:o.slice(0,12)},cle,o.slice(12))));
+  }else l=await r.json();
+  if(!Array.isArray(l)||!l.length)return null;
+  BAKED.cartes=(Array.isArray(BAKED.cartes)?BAKED.cartes:[]).filter(c=>!c||c.jour!==k).concat(l.map(c=>Object.assign({},c,{jour:k})));
+  return l;
+}
+function annonce(t){const a=$('annonce');a.textContent=t;a.classList.add('on');clearTimeout(annonce.m);annonce.m=setTimeout(()=>a.classList.remove('on'),4500)}
+async function lienCache(){
+  let h=location.hash.slice(1);try{h=decodeURIComponent(h)}catch(e){}
+  if(!h||document.getElementById(h))return;
+  history.replaceState(null,'',location.pathname+location.search);  /* le mot ne reste pas dans la barre d'adresse */
+  const m=motOeuf(h);let l=null;
+  if(m)try{l=await chargerOeuf(m)}catch(e){l=null}
+  if(!l||!l.length){annonce('Rien de caché ici… pour l’instant.');return}
+  if(!trouves.has(m)){trouves.add(m);store.set(PREF+'oeufs',[...trouves])}
+  sel='oeuf:'+m;selP=null;pile=null;toutRendre();
+  $('scene').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'});
+}
+let oeufsPrets=false;
+async function pagesCachees(){
+  if(oeufsPrets)return;oeufsPrets=true;
+  let n=0;for(const m of trouves){try{if(await chargerOeuf(m))n++}catch(e){}}
+  if(n)toutRendre();
+  addEventListener('hashchange',lienCache);
+  await lienCache();
+}
+
 /* ---------- Démarrage ---------- */
 const ICSON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg>';
 const ICMUET='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/></svg>';
@@ -1934,7 +2058,7 @@ minuit();setInterval(minuit,1000);document.addEventListener('visibilitychange',m
 
 (async()=>{
   if(ATELIER){await ouvrirAtelier();return}
-  if(!window.claude||typeof window.claude.use!=='function'){if(VERROU)await ouvrirVerrou();etat='fige';toutRendre();return}
+  if(!window.claude||typeof window.claude.use!=='function'){if(VERROU)await ouvrirVerrou();etat='fige';toutRendre();await pagesCachees();return}
   const minuteur=setTimeout(()=>{if(etat==='attente'){etat='lent';toutRendre()}},10000);
   (async()=>{
     try{
@@ -1954,6 +2078,7 @@ minuit();setInterval(minuit,1000);document.addEventListener('visibilitychange',m
     cartesDb=s.docs.map(d=>norm(d.data(),d.id));
     etat='ok';
     if(pile){rendreJours();rendreCollection();if(peutEcrire)rendreAtelier()}else toutRendre();
+    pagesCachees();
   },()=>{clearTimeout(minuteur);if(etat!=='ok'){etat='erreur';toutRendre()}});
 })();
 }

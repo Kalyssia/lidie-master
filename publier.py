@@ -14,7 +14,7 @@ Construit aussi atelier.html, la page cachée où Zo, Nat et Aly écrivent les c
 elle ne contient aucune carte, elle les lit et les écrit dans la feuille Google par
 son script (atelier/script-google.gs), dont le lien est rangé dans le secret ATELIER_URL.
 """
-import base64, csv, datetime, hashlib, html, io, json, os, re, shutil, sys, unicodedata, urllib.parse, urllib.request
+import base64, csv, datetime, hashlib, hmac, html, io, json, os, re, shutil, sys, unicodedata, urllib.parse, urllib.request
 from zoneinfo import ZoneInfo
 
 ICI = os.path.dirname(os.path.abspath(__file__))
@@ -38,6 +38,18 @@ def note(msg):
 def simple(t):
     t = unicodedata.normalize('NFD', str(t or ''))
     return ''.join(c for c in t if unicodedata.category(c) != 'Mn').lower().replace('’', "'").strip()
+
+
+def mot_oeuf(v):
+    """Mot secret d'une page cachée, simplifié comme dans la page (motOeuf) : sans accents, en minuscules, avec des tirets."""
+    t = unicodedata.normalize('NFD', str(v or ''))
+    t = ''.join(c for c in t if unicodedata.category(c) != 'Mn').lower().replace('œ', 'oe').replace('æ', 'ae')
+    return re.sub(r'^-+|-+$', '', re.sub(r'[^a-z0-9]+', '-', t))[:40].rstrip('-')
+
+
+def fichier_oeuf(mot):
+    """Nom du fichier d'une page cachée : une empreinte du mot, impossible à deviner sans lui."""
+    return hashlib.sha256(('lidie-master|oeuf|' + mot).encode('utf-8')).hexdigest()[:16]
 
 
 def norm_code(v):
@@ -65,14 +77,15 @@ def norm_code(v):
     return ''.join(g)
 
 
-def chiffrer(code, cartes, r):
-    """Chiffre les photos (images/*.jpg -> *.bin) et la liste des cartes. Renvoie le bloc « verrou » de la page."""
+def chiffrer(code, cartes, oeufs, r):
+    """Chiffre les photos (images/*.jpg -> *.bin), la liste des cartes et chaque page cachée. Renvoie le bloc « verrou » de la page."""
     try:
         from cryptography.hazmat.primitives.ciphers.aead import AESGCM
     except ImportError:
         sys.exit('Le secret CODE_SITE est réglé mais le module cryptography manque : rien n’est publié. Le site en ligne reste tel quel.')
-    aes = AESGCM(hashlib.pbkdf2_hmac('sha256', norm_code(code).encode('utf-8'), CODE_SEL, CODE_ITER, 32))
-    boite = lambda octets: (lambda iv: iv + aes.encrypt(iv, octets, None))(os.urandom(12))
+    cle = hashlib.pbkdf2_hmac('sha256', norm_code(code).encode('utf-8'), CODE_SEL, CODE_ITER, 32)
+    aes = AESGCM(cle)
+    boite = lambda octets, a=aes: (lambda iv: iv + a.encrypt(iv, octets, None))(os.urandom(12))
     dossier = os.path.join(SORTIE, 'images')
     for nom in os.listdir(dossier):
         if nom.endswith('.jpg'):
@@ -81,12 +94,16 @@ def chiffrer(code, cartes, r):
             with open(os.path.join(dossier, nom[:-4] + '.bin'), 'wb') as f:
                 f.write(boite(octets))
             os.remove(os.path.join(dossier, nom))
-    for c in cartes:
+    for c in cartes + [c for l in oeufs.values() for c in l]:
         if c.get('image', '').startswith('images/') and c['image'].endswith('.jpg'):
             c['image'] = c['image'][:-4] + '.bin'
     restes = [n for n in os.listdir(dossier) if not n.endswith('.bin')]
     if restes:
         sys.exit('Des photos ne sont pas chiffrées : rien n’est publié.')
+    for mot, l in oeufs.items():  # chaque page cachée a sa propre clé, tirée du code et de son mot
+        a = AESGCM(hmac.new(cle, ('oeuf|' + mot).encode('utf-8'), hashlib.sha256).digest())
+        with open(os.path.join(SORTIE, 'oeufs', fichier_oeuf(mot) + '.bin'), 'wb') as f:
+            f.write(boite(json.dumps(l, ensure_ascii=False).encode('utf-8'), a))
     donnees = boite(json.dumps(cartes, ensure_ascii=False).encode('utf-8'))
     return {'sel': base64.b64encode(CODE_SEL).decode(), 'iter': CODE_ITER, 'donnees': base64.b64encode(donnees).decode(), 'indice': str(r.get('indice') or '')[:140]}
 
@@ -111,6 +128,10 @@ def lire_jour(v, r, possibles):
     s = simple(v)
     if not s:
         return None
+    m = re.match(r'page cachee\s*:?\s*(.*)$', s, re.S)
+    if m:  # « Page cachée : mot » (atelier), avant « essai » : le mot pourrait le contenir
+        mot = mot_oeuf(m.group(1))
+        return 'oeuf:' + mot if mot else None
     if 'essai' in s:
         return r.get('essai') or None
     m = re.search(r'(\d{4})-(\d{2})-(\d{2})', s)
@@ -304,6 +325,8 @@ def atelier(modele, vide, r):
     reglages['atelier'] = url
     bloc = json.dumps({'reglages': reglages, 'cartes': [], 'atelier': True}, ensure_ascii=False).replace('</', '<\\/')
     page = modele.replace('<body>', '<body class="ferme">').replace('<title>', '<title>Atelier · ')
+    for nom in ('favicon.ico', 'trefle.svg', 'apple-touch-icon.png'):  # l'atelier garde le trèfle vert
+        page = page.replace('href="icones/' + nom + '"', 'href="icones/atelier-' + nom + '"')
     with open(os.path.join(SORTIE, 'atelier.html'), 'w', encoding='utf-8') as f:
         f.write(page.replace(vide, '<script type="application/json" id="recolte">' + bloc + '</script>'))
     note('Atelier (atelier.html) : ' + ('relié à la feuille Google.' if url else 'pas encore relié (secret ATELIER_URL).'))
@@ -319,10 +342,12 @@ def main():
     if os.path.isdir(SORTIE):
         shutil.rmtree(SORTIE)
     os.makedirs(os.path.join(SORTIE, 'images'))
+    os.makedirs(os.path.join(SORTIE, 'oeufs'))
     for dossier in ('exemples', 'icones'):  # images des cartes d'exemple, icônes de l'onglet et de l'écran d'accueil
         if os.path.isdir(os.path.join(ICI, dossier)):
             shutil.copytree(os.path.join(ICI, dossier), os.path.join(SORTIE, dossier))
     cartes, attente, nphotos, nmusiques, soucis = [], 0, 0, 0, 0
+    oeufs = {}  # pages cachées : mot -> cartes, jamais dans la liste du site
     url = os.environ.get('FORMULAIRE_CSV', '').strip()
     if not url:
         note('Pas encore de formulaire relié (secret FORMULAIRE_CSV) : le site est publié sans cartes.')
@@ -358,7 +383,8 @@ def main():
                 note('Ligne %d : autrice inconnue, carte ignorée.' % n)
                 soucis += 1
                 continue
-            if datetime.date.fromisoformat(jour) > limite:
+            oeuf = jour.startswith('oeuf:')
+            if not oeuf and datetime.date.fromisoformat(jour) > limite:
                 attente += 1
                 continue
             t, rar = simple(val(l, 'type')), simple(val(l, 'rarete'))
@@ -378,7 +404,7 @@ def main():
             typ_carte = 'photo' if image else 'dessin' if (motif or 'dessin' in t) else 'mot'
             cree = lire_heure(val(l, 'cree')) or n
             ident = val(l, 'ident') or '%s|%s|%s|%d' % (val(l, 'cree'), auteur, val(l, 'titre'), n)  # l'atelier donne un identifiant stable
-            cartes.append({
+            (oeufs.setdefault(jour[5:], []) if oeuf else cartes).append({
                 'id': 'f' + hashlib.sha1(ident.encode()).hexdigest()[:10],
                 'jour': jour, 'auteur': auteur, 'type': typ_carte,
                 'rarete': 'legendaire' if 'legend' in rar else 'tres-rare' if 'tres' in rar else 'rare' if 'rare' in rar else 'commune',
@@ -397,16 +423,19 @@ def main():
             sys.exit('Le secret CODE_SITE ne contient pas de code utilisable. Le site en ligne reste tel quel.')
         if page.count('<body>') != 1:
             sys.exit('index.html : balise <body> introuvable.')
-        bloc = {'reglages': r, 'cartes': [], 'verrou': chiffrer(code, cartes, r)}
+        bloc = {'reglages': r, 'cartes': [], 'verrou': chiffrer(code, cartes, oeufs, r)}
         page = page.replace('<body>', '<body class="ferme">')
         note('Site fermé par le code (secret CODE_SITE) : cartes et photos chiffrées.')
     else:
         bloc = {'reglages': r, 'cartes': cartes}
+        for mot, l in oeufs.items():
+            with open(os.path.join(SORTIE, 'oeufs', fichier_oeuf(mot) + '.json'), 'w', encoding='utf-8') as f:
+                json.dump(l, f, ensure_ascii=False)
         note('Pas de code (secret CODE_SITE) : le site est ouvert à tous.')
     donnees = json.dumps(bloc, ensure_ascii=False).replace('</', '<\\/')
     with open(os.path.join(SORTIE, 'index.html'), 'w', encoding='utf-8') as f:
         f.write(page.replace(vide, '<script type="application/json" id="recolte">' + donnees + '</script>'))
-    bilan = '%d carte(s) en ligne jusqu’au %s, %d à venir (gardées hors du site), %d photo(s), %d musique(s), %d souci(s).' % (len(cartes), limite.isoformat(), attente, nphotos, nmusiques, soucis)
+    bilan = '%d carte(s) en ligne jusqu’au %s, %d à venir (gardées hors du site), %d page(s) cachée(s), %d photo(s), %d musique(s), %d souci(s).' % (len(cartes), limite.isoformat(), attente, len(oeufs), nphotos, nmusiques, soucis)
     note(bilan)
     if os.environ.get('GITHUB_STEP_SUMMARY'):
         with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as f:
