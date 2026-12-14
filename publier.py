@@ -355,7 +355,7 @@ def main():
             qui = simple(val(l, 'auteur'))
             auteur = next((i for i, a in enumerate(auteurs) if qui and (qui.startswith(a[:4]) or a.startswith(qui[:4]))), None)
             if auteur is None:
-                note('Ligne %d : auteur·e inconnu·e, carte ignorée.' % n)
+                note('Ligne %d : autrice inconnue, carte ignorée.' % n)
                 soucis += 1
                 continue
             if datetime.date.fromisoformat(jour) > limite:

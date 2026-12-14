@@ -8,7 +8,7 @@
 <link rel="icon" href="icones/favicon.ico" sizes="32x32">
 <link rel="icon" href="icones/trefle.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icones/apple-touch-icon.png">
-<meta name="claude:search" content="Calendrier en ligne où l'on déchire chaque jour une pochette colorée pour découvrir des cartes façon fiches de naturaliste : petits mots manuscrits, dessins et photos. Les jours se débloquent un à un et les cartes ouvertes rejoignent une collection. Illustrations de plantes et d'animaux, ambiance herbier et carnet de terrain, avec un atelier pour que les auteur·es ajoutent les cartes. Ressemble à l'ouverture d'un paquet de cartes à collectionner, version calendrier de l'avent.">
+<meta name="claude:search" content="Calendrier en ligne où l'on déchire chaque jour une pochette colorée pour découvrir des cartes façon fiches de naturaliste : petits mots manuscrits, dessins et photos. Les jours se débloquent un à un et les cartes ouvertes rejoignent une collection. Illustrations de plantes et d'animaux, ambiance herbier et carnet de terrain, avec un atelier pour que les autrices ajoutent les cartes. Ressemble à l'ouverture d'un paquet de cartes à collectionner, version calendrier de l'avent.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Kalam:wght@400;700&family=Karla:wght@400;600;700&display=swap" rel="stylesheet">
@@ -1098,7 +1098,7 @@ const dispo=j=>(apercu&&peutEcrire)||j<=auj();
 const idx=j=>Math.max(0,jours().indexOf(j));
 const spec=j=>estEssai(j)?ESSAI:SPEC[idx(j)%SPEC.length];
 const papier=j=>PAPIERS[idx(j)%PAPIERS.length];
-const nomAut=i=>cfg.auteurs[i]||('Auteur·e '+(i+1));
+const nomAut=i=>cfg.auteurs[i]||('Autrice '+(i+1));
 /* Dans l'atelier : vos vrais prénoms (reglages.json, « prenoms ») ; les cartes et le site de Lidie gardent les surnoms. */
 const vraiNom=i=>ATELIER&&cfg.prenoms[i]||nomAut(i);
 /* Atelier : chacune choisit qui elle est et ne voit que sa partie (ses jours, et ses cartes dans la pochette d'essai). */
@@ -1515,15 +1515,17 @@ function rendreAtelier(){
     return '<button type="button" data-j="'+j+'" class="'+(c.length?'plein':'')+(j===filtre?' choisi':'')+(j<t0?' passe':'')+'" style="--p:'+SACHETS[personne(j)]+'" title="'+esc(lib(j))+' · '+esc(vraiNom(personne(j)))+(j<t0?' · passé':'')+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+pl(c.length,'carte')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+dots+'</i></button>'}).join('');
   $('remp').querySelectorAll('button[data-j]').forEach(b=>b.onclick=()=>choisirJour(b.dataset.j));
   const vue=(filtre?tout.filter(c=>c.jour===filtre):tout).filter(vis).sort((a,b)=>a.jour<b.jour?-1:a.jour>b.jour?1:parOrdre(a,b));
-  const mob=filtre?mobiles(filtre):[],ids=mob.map(c=>c.id);
-  const fleches=c=>{const k=ids.indexOf(c.id);return k<0||mob.length<2?'':'<span class="fl"><button type="button" data-m="'+esc(c.id)+'" data-v="-1" title="Plus tôt dans la pochette" aria-label="Monter"'+(k===0||rangement?' disabled':'')+'>↑</button><button type="button" data-m="'+esc(c.id)+'" data-v="1" title="Plus tard dans la pochette" aria-label="Descendre"'+(k===mob.length-1||rangement?' disabled':'')+'>↓</button></span>'};
+  /* Flèches ↑ ↓ sur chaque carte d'une pochette qui en a au moins deux, dans la liste d'un jour comme dans « Toutes tes cartes ». */
+  const grp={},idsDe=j=>grp[j]||(grp[j]=mobiles(j).map(c=>c.id));
+  const fleches=c=>{const ids=idsDe(c.jour),k=ids.indexOf(c.id),n=ids.length;return k<0||n<2?'':'<span class="fl"><button type="button" data-m="'+esc(c.id)+'" data-v="-1" title="Plus tôt dans la pochette" aria-label="Monter"'+(k===0||rangement?' disabled':'')+'>↑</button><button type="button" data-m="'+esc(c.id)+'" data-v="1" title="Plus tard dans la pochette" aria-label="Descendre"'+(k===n-1||rangement?' disabled':'')+'>↓</button></span>'};
+  const rangeable=vue.some(c=>idsDe(c.jour).length>1&&idsDe(c.jour).includes(c.id));
   $('lTitre').textContent=filtre?'Cartes du '+court(filtre):ta?'Toutes tes cartes':'Toutes les cartes';
   $('lTout').hidden=!filtre;
   const jv=filtre||$('fJour').value;
   $('lVoir').textContent=jv?(estEssai(jv)?'Voir la pochette d’essai':'Voir la pochette du '+court(jv)):'Voir la pochette';
   $('liste').innerHTML=vue.length?vue.map(c=>'<div class="ligne"><span class="d">'+esc(court(c.jour)||'?')+'</span><i style="--a:'+ENCRES[c.auteur]+'"></i><button type="button" class="t" data-e="'+esc(c.id)+'" title="Modifier cette carte">'+esc(c.titre||c.texte||(c.musique?c.musique.titre||'Une musique':'')||'Sans titre')+'</button>'+(c.souci?'<em class="souci">'+esc(c.souci)+'</em>':'')+(c.exemple?'<em>exemple</em>':'')+fleches(c)+'<button type="button" data-s="'+esc(c.id)+'">Supprimer</button></div>').join(''):'<p class="aide">'+(filtre?'Aucune carte ce jour-là pour l’instant.':'Aucune carte pour l’instant.')+'</p>';
   $('liste').classList.toggle('du-jour',!!filtre);
-  $('lAide').textContent=msgOrdre||(mob.length>1?'Les flèches ↑ ↓ changent l’ordre des cartes dans la pochette.':'');
+  $('lAide').textContent=msgOrdre||(rangeable?'Les flèches ↑ ↓ changent l’ordre des cartes dans '+(filtre?'la':'leur')+' pochette.':vue.some(c=>!c.exemple)?'Les flèches ↑ ↓ pour changer l’ordre apparaissent dès qu’une pochette a au moins deux cartes.':'');
   $('liste').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>deplacer(b.dataset.m,+b.dataset.v));
   $('liste').querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>editer(b.dataset.e));
   $('liste').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>supprimer(b.dataset.s,b));
@@ -1557,6 +1559,7 @@ async function deplacer(id,s){
       }else await db.doc('cartes/'+c.id).set({jour:c.jour,auteur:c.auteur,type:c.type,rarete:c.rarete,titre:c.titre,latin:c.latin,texte:c.texte,motif:c.motif,image:c.image,musique:c.musique||null,cree:c.cree,ordre:c.ordre});
     }
     msgOrdre='Ordre enregistré.';
+    setTimeout(()=>{if(msgOrdre==='Ordre enregistré.'&&!rangement){msgOrdre='';rendreAtelier()}},4000);  /* puis l'aide des flèches revient */
   }catch(err){msgOrdre='Ordre pas enregistré : '+msgErr(err)+'.';r=null;dernierLu=0}
   rangement=false;
   if(r&&r.ok)majCartes(r.cartes);else if(modeFeuille&&/pas enregistré/.test(msgOrdre))rafraichir().then(rendreAtelier);else rendreAtelier();
@@ -1580,7 +1583,7 @@ function viderForm(){
   apercuForm();
 }
 async function supprimer(id,b){
-  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûr·e ?';setTimeout(()=>{b.dataset.ok='';b.textContent='Supprimer'},3000);return}
+  if(b.dataset.ok!=='1'){b.dataset.ok='1';b.textContent='Sûre ?';setTimeout(()=>{b.dataset.ok='';b.textContent='Supprimer'},3000);return}
   b.disabled=true;
   try{
     if(modeFeuille){const r=await FEUILLE.appel({action:'supprimer',id});if(!r||!r.ok)throw erreurFeuille(r);if(enEdition===id)viderForm();majCartes(r.cartes)}
@@ -1606,7 +1609,7 @@ async function reduire(f){
 }
 $('fImage').onchange=async()=>{
   const fi=$('fImage').files[0];if(!fi)return;
-  if(!assets&&!modeFeuille){$('fEtat').textContent='Pour ajouter des images, il faut être invité·e sur la page comme éditeur·rice.';$('fImage').value='';return}
+  if(!assets&&!modeFeuille){$('fEtat').textContent='Pour ajouter des images, il faut être invitée sur la page comme éditrice.';$('fImage').value='';return}
   $('fEtat').textContent='Envoi de l’image…';$('fOk').disabled=true;
   try{
     const b=await reduire(fi),local=URL.createObjectURL(b);
@@ -1655,7 +1658,7 @@ $('fCarte').onsubmit=async e=>{
     }
     $('fEtat').textContent=(enEdition?'Carte modifiée':'Carte ajoutée')+(c.jour===cfg.essai?' dans la pochette d’essai.':' pour le '+lib(c.jour)+'.');
     filtre=c.jour;viderForm();if(peutEcrire)rendreAtelier();
-  }catch(err){$('fEtat').textContent=err&&err.code==='quota_exceeded'?'La réserve est pleine : supprime quelques cartes.':err&&err.code==='invalid_argument'?'Ton accès ne permet pas d’ajouter des cartes. Demande à être invité·e comme éditeur·rice.':'Enregistrement impossible : '+msgErr(err)+'.'}
+  }catch(err){$('fEtat').textContent=err&&err.code==='quota_exceeded'?'La réserve est pleine : supprime quelques cartes.':err&&err.code==='invalid_argument'?'Ton accès ne permet pas d’ajouter des cartes. Demande à être invitée comme éditrice.':'Enregistrement impossible : '+msgErr(err)+'.'}
   $('fOk').disabled=false;
 };
 $('rOk').onclick=async()=>{
