@@ -41,10 +41,17 @@ button,select,input,textarea{font:inherit;font-size:16px;color:inherit}
 .tete .voeu .emo{white-space:nowrap;font-style:normal}
 .tete .voeu .sig{display:block;margin-top:2px;font-size:17px;color:var(--doux)}
 body.mode-atelier .voeu,body.mode-atelier #pied,body.mode-atelier .minuit{display:none}
-.minuit{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 8px;color:var(--doux)}
-.minuit[hidden]{display:none}
-.minuit span{font:italic 400 17px/1.2 "IM Fell English",Georgia,serif}
-.minuit b{font:700 15px/1.2 Karla,system-ui,sans-serif;color:var(--pollen);font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.minuit{margin:18px 0 0;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 10px;color:var(--doux)}
+.minuit[hidden],.lcd[hidden]{display:none}
+.minuit>span{font:italic 400 17px/1.2 "IM Fell English",Georgia,serif}
+/* Horloge digitale : chiffres à sept segments, allumés en jaune, les segments éteints à peine visibles */
+.lcd{display:inline-flex;align-items:center;gap:2.5px;padding:5px 10px;border-radius:7px;background:#0a180f47;border:1px solid #f4f1e421;box-shadow:inset 0 1px 3px #0000004d;color:var(--pollen)}
+.lcd svg{display:block;width:10px;height:18px;overflow:visible;transform:skewX(-6deg);fill:#f4f1e414;filter:drop-shadow(0 0 2px #f2c94c59)}
+.lcd svg.dp{width:3px}
+.lcd .on{fill:currentColor}
+.lcd i{font:700 13px/1 Karla,system-ui,sans-serif;margin:0 7px 0 3px;opacity:.9}
+.lcd i::before{content:"j"}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Titre centré, façon couverture de carnet de terrain */
 .logo{font-size:clamp(50px,12vw,108px);line-height:1;margin:0;color:var(--papier);letter-spacing:.005em}
 .logo em{font-style:italic;color:var(--pollen)}
@@ -52,8 +59,9 @@ body.mode-atelier .voeu,body.mode-atelier #pied,body.mode-atelier .minuit{displa
 .filet::before,.filet::after{content:"";flex:1;border-top:1px solid #f4f1e46b}
 .filet svg{width:30px;height:30px;flex:none}
 .compte{display:flex;gap:28px;justify-content:center;margin-top:20px}
+.compte:empty{display:none}
 .compte b{display:block;font-family:"IM Fell English",Georgia,serif;font-weight:400;font-size:clamp(42px,6vw,58px);line-height:1;color:var(--pollen)}
-.compte span{display:block;font-size:14px;color:var(--doux);max-width:13ch;line-height:1.3;margin-top:4px}
+.compte span{display:block;font-size:14px;color:var(--doux);line-height:1.3;margin-top:4px}
 
 /* Scène */
 .scene .wrap{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:clamp(20px,4vw,56px);align-items:center}
@@ -381,6 +389,8 @@ body.moi-fixe .qui-jour>div:first-child{display:none}
 .remp button.autre.rempli{opacity:.75;background:var(--plein)}
 .remp button.autre.rempli.passe{opacity:.45}
 .remp i b.ok{background:var(--ok)}
+.remp em.ajout{position:absolute;top:-6px;right:-6px;display:flex;gap:2px;font-style:normal;z-index:1;pointer-events:none}
+.remp em.ajout span{display:block;width:15px;height:15px;border-radius:50%;background:var(--a);color:#1c3324;font:800 12px/15px Karla,system-ui,sans-serif;text-align:center;box-shadow:0 0 0 1.5px var(--fond)}
 .barre-at .moi{display:inline-flex;align-items:center;gap:7px;color:inherit;background:none;border:1.5px solid #f4f1e466;border-radius:999px;padding:5px 12px;font:700 14px Karla,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
 .barre-at .moi[hidden]{display:none}
 .barre-at .moi:hover{background:#f4f1e41a}
@@ -446,7 +456,7 @@ body.ferme.demande .verrou{display:grid}
     <p id="sous">Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.</p>
     <p class="voeu" id="voeu">On te souhaite une bonne session&nbsp;!! <span class="emo">🪲🔋🕯️</span><span class="sig">Zoé, Natacha &amp; Alyssia</span></p>
     <div class="compte" id="compte"></div>
-    <p class="minuit" id="minuit" role="timer" hidden><span id="minuitL">Prochaine pochette dans</span><b id="minuitT"></b></p>
+    <p class="minuit" id="minuit" role="timer" hidden><span id="minuitL">Prochaine pochette dans</span><b id="minuitT" class="lcd"></b></p>
   </div>
 </header>
 
@@ -530,6 +540,7 @@ body.ferme.demande .verrou{display:grid}
           <h3 id="lTitre">Toutes les cartes</h3>
           <button type="button" class="btn creux" id="lTout" hidden>Voir tous les jours</button>
         </div>
+        <p class="aide" id="lPlus" hidden style="margin:2px 0 0"></p>
         <p class="aide" id="lAide" aria-live="polite" style="margin:2px 0 10px"></p>
         <div class="liste" id="liste"></div>
         <button type="button" class="btn creux" id="suppEx" style="margin-top:12px" hidden>Supprimer les cartes d’exemple</button>
@@ -1459,25 +1470,45 @@ function bloc(v,s){return '<div><b>'+v+'</b><span>'+esc(s)+'</span></div>'}
 let jourVu=auj(),aRecharger=false;
 function dureeTexte(ms){const s=Math.max(0,Math.ceil(ms/1000)),j=Math.floor(s/86400),h=Math.floor(s%86400/3600),m=Math.floor(s%3600/60),x=s%60,z=n=>String(n).padStart(2,'0');
   return j?j+' j '+h+' h '+z(m)+' min':h?h+' h '+z(m)+' min '+z(x)+' s':m?m+' min '+z(x)+' s':x+' s'}
+/* Horloge digitale : un chiffre = 7 segments (a en haut, b et c à droite, d en bas, e et f à gauche, g au milieu). */
+const SEPT=['abcdef','bc','abdeg','abcdg','bcfg','acdfg','acdefg','abc','abcdefg','abcdfg'];
+const SEGS=(()=>{const w=10,h=18,u=1,g=.42,L=u,R=w-u,T=u,M=h/2,B=h-u,
+    H=(y,a,b)=>[[a,y],[a+u,y-u],[b-u,y-u],[b,y],[b-u,y+u],[a+u,y+u]],
+    V=(x,a,b)=>[[x,a],[x+u,a+u],[x+u,b-u],[x,b],[x-u,b-u],[x-u,a+u]],
+    s={a:H(T,L+g,R-g),b:V(R,T+g,M-g),c:V(R,M+g,B-g),d:H(B,L+g,R-g),e:V(L,M+g,B-g),f:V(L,T+g,M-g),g:H(M,L+g,R-g)};
+  return Object.keys(s).map(k=>'<polygon data-s="'+k+'" points="'+s[k].map(p=>p.map(v=>+v.toFixed(2)).join(',')).join(' ')+'"/>').join('')})();
+function horloge(el,ms){
+  const s=Math.max(0,Math.ceil(ms/1000)),j=Math.floor(s/86400),z=n=>String(n).padStart(2,'0'),
+    cle=(j?j+'j ':'')+z(Math.floor(s%86400/3600))+':'+z(Math.floor(s%3600/60))+':'+z(s%60);
+  if(el.dataset.hms===cle)return;
+  const forme=cle.replace(/\d/g,'8');
+  if(el.dataset.forme!==forme){
+    el.dataset.forme=forme;
+    el.innerHTML='<span class="vh"></span>'+[...cle].map(c=>c===' '?'':c==='j'?'<i aria-hidden="true"></i>':c===':'?'<svg class="dp" viewBox="0 0 3 18" aria-hidden="true"><rect class="on" x=".5" y="4.6" width="2" height="2"/><rect class="on" x=".5" y="11.4" width="2" height="2"/></svg>':'<svg viewBox="0 0 10 18" aria-hidden="true">'+SEGS+'</svg>').join('');
+  }
+  const chif=el.querySelectorAll('svg:not(.dp)');let i=0;
+  for(const c of cle)if(c>='0'&&c<='9'){const on=SEPT[c];for(const p of chif[i++].children)p.classList.toggle('on',on.includes(p.dataset.s))}
+  el.firstChild.textContent=dureeTexte(ms);
+  el.dataset.hms=cle;
+}
 function minuit(){
   const t=auj();
   if(t!==jourVu){jourVu=t;if(cartesDb==null)aRecharger=true;else if(!pile&&!traction)toutRendre()}
   if(aRecharger&&!pile&&!traction&&!document.hidden&&!$('zoom').classList.contains('on')&&$('lecteur').hidden){aRecharger=false;location.reload();return}
-  const el=$('minuit'),l=jours(),pro=l.find(j=>j>t);
-  if(ATELIER||!pro){el.hidden=true;return}
-  const lab=t<l[0]?'Première pochette dans':'Prochaine pochette dans',d=dureeTexte(pd(pro)-Date.now());
+  const el=$('minuit'),l=jours(),pro=l.find(j=>j>t),dernier=!pro&&t===l[l.length-1];
+  if(ATELIER||!(pro||dernier)){el.hidden=true;return}
+  const lab=dernier?'Dernière pochette aujourd’hui':t<l[0]?'Première pochette dans':'Prochaine pochette dans';
   if($('minuitL').textContent!==lab)$('minuitL').textContent=lab;
-  if($('minuitT').textContent!==d)$('minuitT').textContent=d;
+  $('minuitT').hidden=dernier;
+  if(pro)horloge($('minuitT'),pd(pro)-Date.now());
   el.hidden=false;
 }
 function rendreTete(){
-  const l=jours(),t=auj(),n=l.length;
+  const l=jours(),t=auj();
   poserTitre(cfg.titre||(cfg.prenom?'Les pochettes de '+cfg.prenom:'Une pochette par jour'));
   $('sous').textContent='Une pochette à déchirer chaque jour de ta session. Nous te préparons à tour de rôle des pochettes avec des mots, des dessins et des photos.';
-  let h;
-  if(t<l[0]){const r=entre(t,l[0]);h=bloc(r,r>1?'jours avant la première pochette':'jour avant la première pochette')+bloc(n,'pochettes en tout')}
-  else if(t>l[n-1])h=bloc(n,'pochettes, toutes ouvertes à présent');
-  else{const k=l.indexOf(t)+1,r=n-k;h=bloc(k,'jour sur '+n)+(r?bloc(r,r>1?'pochettes encore à venir':'pochette encore à venir'):'')}
+  let h='';
+  if(t<l[0]){const r=entre(t,l[0]);h=bloc(r,r>1?'jours avant la première pochette':'jour avant la première pochette')}
   $('compte').innerHTML=h;
   $('pied').textContent='Préparé avec <3 par '+et([0,1,2].map(vraiNom))+'. Une nouvelle pochette s’ouvre chaque jour à minuit.';
   $('atNote').textContent='Vous seuls voyez cette partie. '+(cfg.prenom||'Votre amie')+' ne voit que les pochettes et sa collection, sans les cartes d’exemple.';
@@ -1579,7 +1610,9 @@ function rendreAtelier(){
     $('rPrenom').value=cfg.prenom;$('rDebut').value=cfg.debut;$('rFin').value=cfg.fin;
     [0,1,2].forEach(i=>$('rA'+i).value=cfg.auteurs[i]);
   }
-  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple&&vis(c)),par={},miens=l.filter(mien),ta=jeSuis>=0,remplis=new Set(tout.filter(c=>!c.exemple&&paquetDe(c)===c.jour).map(c=>c.jour));
+  const tout=cartesDb||[],vraies=tout.filter(c=>!c.exemple&&vis(c)),par={},miens=l.filter(mien),ta=jeSuis>=0,remplis=new Set(tout.filter(c=>!c.exemple&&paquetDe(c)===c.jour).map(c=>c.jour)),ajouts={};
+  tout.forEach(c=>{if(c.exemple||estEssai(c.jour)||c.auteur===personne(c.jour))return;const a=ajouts[c.jour]=ajouts[c.jour]||[];if(!a.includes(c.auteur))a.push(c.auteur)});
+  const ajoutsDe=j=>(ajouts[j]||[]).filter(a=>a!==jeSuis).sort(),phrasePlus=x=>et(x.map(vraiNom))+(x.length>1?' y ont ajouté chacune':' y a ajouté')+' une pochette en plus';
   vraies.forEach(c=>(par[c.jour]=par[c.jour]||[]).push(c));
   const vides=miens.filter(j=>!par[j]).length;
   $('lResume').textContent=cartesDb==null?'Chargement des cartes…':pl(vraies.length,'carte')+' prévue'+(vraies.length>1?'s':'')+' sur '+(ta?'tes ':'')+miens.length+' jours. '+(vides?(vides>1?vides+' jours encore vides':'1 jour encore vide')+' : une note de terrain s’affichera à la place. Touche '+(ta?'un de tes jours':'un jour')+' pour le remplir.':ta?'Chacun de tes jours a au moins une carte.':'Chaque jour a au moins une carte.');
@@ -1588,8 +1621,8 @@ function rendreAtelier(){
       const c=par[j]||[],d=pd(j),o=personne(j),r=remplis.has(j);
       return '<button type="button" data-j="'+j+'" class="enplus'+(c.length?' plein':'')+(j===filtre?' choisi':'')+(j<t0?' passe':'')+'" style="--p:'+SACHETS[jeSuis]+'" title="'+esc(lib(j))+' · ta pochette en plus, jour '+esc(deVrai(o))+(j<t0?' · passé':'')+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', ta pochette en plus, jour '+esc(deVrai(o))+', '+pl(c.length,'carte')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+(c.length?'<b style="--a:'+ENCRES[jeSuis]+'"></b>':'')+(r?'<b class="ok"></b>':'')+'</i></button>'}
     if(!mien(j)){const d=pd(j),r=remplis.has(j),etat=r?'déjà remplie':'encore vide';return '<button type="button" class="autre'+(r?' rempli':'')+(j<t0?' passe':'')+'" disabled tabindex="-1" title="'+esc(lib(j))+' · pochette '+esc(deVrai(personne(j)))+' · '+etat+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+etat+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+(r?'<b class="ok"></b>':'')+'</i></button>'}
-    const c=par[j]||[],d=pd(j),dots=[0,1,2].filter(a=>c.some(x=>x.auteur===a)).map(a=>'<b style="--a:'+ENCRES[a]+'"></b>').join('');
-    return '<button type="button" data-j="'+j+'" class="'+(c.length?'plein':'')+(j===filtre?' choisi':'')+(j<t0?' passe':'')+'" style="--p:'+SACHETS[personne(j)]+'" title="'+esc(lib(j))+' · '+esc(vraiNom(personne(j)))+(j<t0?' · passé':'')+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+pl(c.length,'carte')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+dots+'</i></button>'}).join('');
+    const c=par[j]||[],d=pd(j),dots=[0,1,2].filter(a=>c.some(x=>x.auteur===a)).map(a=>'<b style="--a:'+ENCRES[a]+'"></b>').join(''),x=ajoutsDe(j);
+    return '<button type="button" data-j="'+j+'" class="'+(c.length?'plein':'')+(j===filtre?' choisi':'')+(j<t0?' passe':'')+'" style="--p:'+SACHETS[personne(j)]+'" title="'+esc(lib(j))+' · '+esc(vraiNom(personne(j)))+(j<t0?' · passé':'')+(x.length?' · '+esc(phrasePlus(x)):'')+'" aria-label="'+esc(lib(j))+(j<t0?' (passé)':'')+', pochette '+esc(deVrai(personne(j)))+', '+pl(c.length,'carte')+(x.length?', '+esc(phrasePlus(x)):'')+'">'+d.getDate()+((k===0||d.getDate()===1)?'<small>'+MOIS[d.getMonth()]+'</small>':'')+'<i>'+dots+'</i>'+(x.length?'<em class="ajout" aria-hidden="true">'+x.map(a=>'<span style="--a:'+SACHETS[a]+'">+</span>').join('')+'</em>':'')+'</button>'}).join('');
   $('remp').querySelectorAll('button[data-j]').forEach(b=>b.onclick=()=>choisirJour(b.dataset.j));
   const vue=(filtre?tout.filter(c=>c.jour===filtre):tout).filter(vis).sort((a,b)=>{const x=paquetDe(a),y=paquetDe(b);return a.jour<b.jour?-1:a.jour>b.jour?1:x<y?-1:x>y?1:parOrdre(a,b)});
   /* Flèches ↑ ↓ sur chaque carte d'une pochette qui en a au moins deux, dans la liste d'un jour comme dans « Toutes tes cartes ». */
@@ -1598,6 +1631,9 @@ function rendreAtelier(){
   const rangeable=vue.some(c=>idsDe(paquetDe(c)).length>1&&idsDe(paquetDe(c)).includes(c.id));
   $('lTitre').textContent=filtre?(ta&&enPlus(cleP(filtre,jeSuis))?'Ta pochette en plus du ':'Cartes du ')+court(filtre):ta?'Toutes tes cartes':'Toutes les cartes';
   $('lTout').hidden=!filtre;
+  const xp=filtre&&mien(filtre)&&!estEssai(filtre)?ajoutsDe(filtre):[];
+  $('lPlus').hidden=!xp.length;
+  $('lPlus').textContent=xp.length?et(xp.map(vraiNom))+(xp.length>1?' ont aussi préparé chacune':' a aussi préparé')+' une pochette en plus ce jour-là'+(ta?' : '+(cfg.prenom||'votre amie')+' l’ouvrira après la tienne.':'.'):'';
   const jv=filtre||$('fJour').value;
   $('lVoir').textContent=jv?(estEssai(jv)?'Voir la pochette d’essai':(ta&&enPlus(cleP(jv,jeSuis))?'Voir ta pochette en plus du ':'Voir la pochette du ')+court(jv)):'Voir la pochette';
   $('liste').innerHTML=vue.length?vue.map(c=>'<div class="ligne"><span class="d">'+esc(court(c.jour)||'?')+'</span><i style="--a:'+ENCRES[c.auteur]+'"></i><button type="button" class="t" data-e="'+esc(c.id)+'" title="Modifier cette carte">'+esc(c.titre||c.texte||(c.musique?c.musique.titre||'Une musique':'')||'Sans titre')+'</button>'+(c.souci?'<em class="souci">'+esc(c.souci)+'</em>':'')+(c.exemple?'<em>exemple</em>':'')+(!filtre&&enPlus(paquetDe(c))?'<em>en plus</em>':'')+fleches(c)+'<button type="button" data-s="'+esc(c.id)+'">Supprimer</button></div>').join(''):'<p class="aide">'+(filtre?'Aucune carte ce jour-là pour l’instant.':'Aucune carte pour l’instant.')+'</p>';
