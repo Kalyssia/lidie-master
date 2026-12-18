@@ -1141,7 +1141,7 @@ let trouves=new Set((store.get(PREF+'oeufs',[])||[]).filter(m=>estOeuf('oeuf:'+m
 if(store.get(PREF+'vues',null)===null){ouvertes=new Set();store.set(PREF+'ouvertes',[]);store.set(PREF+'vues',[])}
 const nouvelles=k=>ouvertes.has(k)?cartesDu(k).filter(c=>!vues.has(c.id)):cartesDu(k),ouverte=k=>ouvertes.has(k)&&!nouvelles(k).length;
 let apercu=!!store.get('pochettes-apercu',false);
-let sel=null, selP=null, pile=null, traction=false, aRefaire=false, enEdition=null, img=null, filtre=null, cleSel='';
+let sel=null, selP=null, pile=null, traction=false, aRefaire=false, enEdition=null, img=null, filtre=null, dernierJour=null, cleSel='';
 
 const jours=()=>{const a=pd(cfg.debut),b=pd(cfg.fin),r=[];for(let d=new Date(a);d<=b&&r.length<150;d.setDate(d.getDate()+1))r.push(iso(d));return r.length?r:[cfg.debut]};
 const auj=()=>iso(new Date());
@@ -1709,7 +1709,10 @@ function rendreAtelier(){
   const fleches=c=>{const ids=idsDe(paquetDe(c)),k=ids.indexOf(c.id),n=ids.length;return k<0||n<2?'':'<span class="fl"><button type="button" data-m="'+esc(c.id)+'" data-v="-1" title="Plus tôt dans la pochette" aria-label="Monter"'+(k===0||rangement?' disabled':'')+'>↑</button><button type="button" data-m="'+esc(c.id)+'" data-v="1" title="Plus tard dans la pochette" aria-label="Descendre"'+(k===n-1||rangement?' disabled':'')+'>↓</button></span>'};
   const rangeable=vue.some(c=>idsDe(paquetDe(c)).length>1&&idsDe(paquetDe(c)).includes(c.id));
   $('lTitre').textContent=filtre?(estOeuf(filtre)?'Page cachée '+motVu(filtre):(ta&&enPlus(cleP(filtre,jeSuis))?'Ta pochette en plus du ':'Cartes du ')+court(filtre)):ta?'Toutes tes cartes':'Toutes les cartes';
-  $('lTout').hidden=!filtre;
+  /* « Voir tous les jours » ↔ retour au dernier jour regardé (le bouton change de sens) */
+  const retour=!filtre&&dernierJour&&(estOeuf(dernierJour)||lesJours().includes(dernierJour))?dernierJour:null;
+  $('lTout').hidden=!filtre&&!retour;
+  $('lTout').textContent=filtre?'Voir tous les jours':retour?(estOeuf(retour)?'Revenir à la page cachée '+motVu(retour):'Revenir au '+court(retour)):'';
   const xp=filtre&&mien(filtre)&&!estEssai(filtre)?ajoutsDe(filtre):[];
   const xo=filtre&&estOeuf(filtre)&&ta?[...new Set(tout.filter(c=>c.jour===filtre&&c.auteur!==jeSuis).map(c=>c.auteur))].sort():[];
   $('lPlus').hidden=!xp.length&&!xo.length;
@@ -1727,7 +1730,7 @@ function rendreAtelier(){
   $('apercu').checked=apercu;
   apercuForm();
 }
-$('lTout').onclick=()=>{filtre=null;msgOrdre='';rendreAtelier()};
+$('lTout').onclick=()=>{if(filtre){dernierJour=filtre;filtre=null;msgOrdre='';rendreAtelier()}else if(dernierJour)choisirJour(dernierJour)};
 /* Changer l'ordre des cartes d'une pochette : ses cartes sont renumérotées 1, 2, 3… dans le nouvel ordre
    (gardé dans la colonne « Données atelier » de la feuille, puis suivi par le site de Lidie). */
 let rangement=false,msgOrdre='';
@@ -1989,7 +1992,7 @@ function majMoi(){
 /* Le bouton à son nom, en haut : changer de personne (sans retaper le code). */
 $('moiBtn').onclick=()=>demanderMoi(()=>{
   document.body.classList.remove('ferme','demande');
-  filtre=null;msgOrdre='';cleSel='';viderForm();majMoi();rendreAtelier();
+  filtre=null;dernierJour=null;msgOrdre='';cleSel='';viderForm();majMoi();rendreAtelier();
   const j=$('fJour').value;if(j&&sel!==j){sel=j;pile=null}
   toutRendre();scrollTo(0,0);
 });
