@@ -2054,14 +2054,15 @@ async function pagesCachees(){
    par le script de l'atelier (publier.py n'en met le lien dans la page que chiffré avec le code).
    Le script ne connaît Lidie que par un jeton tiré de son code. On ne fait qu'ajouter : ce qui est
    ouvert sur un appareil l'est partout. Sans réseau ou sans script, tout reste comme avant, sur l'appareil. */
-const SYNC={url:'',jeton:'',minuteur:0,enCours:false,encore:false,
+const SYNC={url:'',jeton:'',minuteur:0,enCours:false,encore:false,etat:'pas encore essayé',
   async preparer(){
-    if(ATELIER||!VERROU||!CLE||!BRUT||typeof VERROU.lien!=='string')return false;
+    if(ATELIER||!VERROU||!CLE||!BRUT){this.etat='site sans code ou atelier';return false}
+    if(typeof VERROU.lien!=='string'){this.etat='le site ne contient pas le lien du script (secret ATELIER_URL)';return false}
     try{const o=b64o(VERROU.lien),t=await crypto.subtle.decrypt({name:'AES-GCM',iv:o.slice(0,12)},CLE,o.slice(12));
-      const u=new TextDecoder().decode(t);if(!/^https:\/\/script\.google\.com\/[\w./-]+\/exec$/.test(u))return false;
+      const u=new TextDecoder().decode(t);if(!/^https:\/\/script\.google\.com\/[\w./-]+\/exec$/.test(u)){this.etat='lien du script illisible';return false}
       const h=await crypto.subtle.importKey('raw',BRUT,{name:'HMAC',hash:'SHA-256'},false,['sign']);
       this.jeton=[...new Uint8Array(await crypto.subtle.sign('HMAC',h,new TextEncoder().encode('lidie-master|collection')))].map(b=>b.toString(16).padStart(2,'0')).join('');
-      this.url=u;return true}catch(e){return false}},
+      this.url=u;return true}catch(e){this.etat='préparation impossible : '+((e&&e.message)||e);return false}},
   bientot(){if(!this.url)return;clearTimeout(this.minuteur);this.minuteur=setTimeout(()=>this.envoyer(),600)},
   async envoyer(garde){
     if(!this.url)return;clearTimeout(this.minuteur);this.minuteur=0;
@@ -2070,9 +2071,10 @@ const SYNC={url:'',jeton:'',minuteur:0,enCours:false,encore:false,
     try{
       const r=await fetch(this.url,{method:'POST',keepalive:!!garde,headers:{'Content-Type':'text/plain;charset=utf-8'},
         body:JSON.stringify({action:'collection',jeton:this.jeton,ouvertes:[...ouvertes],vues:[...vues],oeufs:[...trouves]})});
-      const d=await r.json();
-      if(d&&d.ok&&d.collection)await this.fusionner(d.collection);
-    }catch(e){}
+      const brut=await r.text();let d=null;try{d=JSON.parse(brut)}catch(e){}
+      if(d&&d.ok&&d.collection){this.etat='OK : '+d.collection.ouvertes.length+' pochette(s) ouverte(s), '+d.collection.vues.length+' carte(s) vue(s) dans la feuille';await this.fusionner(d.collection)}
+      else this.etat='le script répond : '+(d?(d.erreur||'?')+(d.message?' ('+d.message+')':''):'HTTP '+r.status+' '+brut.slice(0,120).replace(/\s+/g,' '));
+    }catch(e){this.etat='envoi impossible : '+((e&&e.message)||e)}
     finally{this.enCours=false;if(this.encore){this.encore=false;this.envoyer()}}
   },
   async fusionner(c){
@@ -2088,8 +2090,10 @@ const SYNC={url:'',jeton:'',minuteur:0,enCours:false,encore:false,
   }
 };
 async function collectionEnLigne(){
-  if(!await SYNC.preparer())return;
-  await SYNC.envoyer();
+  /* Vérification : ouvrir le site avec ?collection à la fin du lien affiche où en est la collection en ligne. */
+  const voir=/[?&]collection\b/.test(location.search),dire=()=>{if(voir)alert('Collection en ligne : '+SYNC.etat)};
+  if(!await SYNC.preparer()){dire();return}
+  await SYNC.envoyer();dire();
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')SYNC.envoyer();else if(SYNC.minuteur)SYNC.envoyer(true)});
 }
 
