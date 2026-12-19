@@ -77,6 +77,12 @@ def norm_code(v):
     return ''.join(g)
 
 
+def lien_atelier():
+    """Le lien du script Google (secret ATELIER_URL), ou '' s'il manque ou n'en est pas un."""
+    url = os.environ.get('ATELIER_URL', '').strip()
+    return url if LIEN_SCRIPT.fullmatch(url) else ''
+
+
 def chiffrer(code, cartes, oeufs, r):
     """Chiffre les photos (images/*.jpg -> *.bin), la liste des cartes et chaque page cachée. Renvoie le bloc « verrou » de la page."""
     try:
@@ -105,7 +111,12 @@ def chiffrer(code, cartes, oeufs, r):
         with open(os.path.join(SORTIE, 'oeufs', fichier_oeuf(mot) + '.bin'), 'wb') as f:
             f.write(boite(json.dumps(l, ensure_ascii=False).encode('utf-8'), a))
     donnees = boite(json.dumps(cartes, ensure_ascii=False).encode('utf-8'))
-    return {'sel': base64.b64encode(CODE_SEL).decode(), 'iter': CODE_ITER, 'donnees': base64.b64encode(donnees).decode(), 'indice': str(r.get('indice') or '')[:140]}
+    verrou = {'sel': base64.b64encode(CODE_SEL).decode(), 'iter': CODE_ITER, 'donnees': base64.b64encode(donnees).decode(), 'indice': str(r.get('indice') or '')[:140]}
+    url = lien_atelier()
+    if url:  # la collection de Lidie est gardée dans la feuille, par le même script ; son lien n'est lisible qu'avec le code
+        verrou['lien'] = base64.b64encode(boite(url.encode('utf-8'))).decode()
+        note('Collection de Lidie : gardée dans la feuille Google (sur tous ses appareils).')
+    return verrou
 
 
 def lire_reglages():
@@ -315,10 +326,9 @@ def _musique(v):
 
 def atelier(modele, vide, r):
     """Page cachée atelier.html : aucune carte dedans ; elle lit et écrit la feuille Google par son script (secret ATELIER_URL)."""
-    url = os.environ.get('ATELIER_URL', '').strip()
-    if url and not LIEN_SCRIPT.fullmatch(url):
+    url = lien_atelier()
+    if os.environ.get('ATELIER_URL', '').strip() and not url:
         note('Le secret ATELIER_URL n’est pas le lien d’un script Google (il finit par /exec) : atelier pas encore relié.')
-        url = ''
     if modele.count('<body>') != 1 or modele.count('<title>') != 1:
         sys.exit('index.html : balise <body> ou <title> introuvable.')
     reglages = {k: v for k, v in r.items() if k != 'indice'}

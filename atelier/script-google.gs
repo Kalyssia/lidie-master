@@ -10,6 +10,8 @@
  * Le script vérifie le code de l'atelier, écrit les cartes dans l'onglet « Cartes »
  * et range les photos dans un dossier de ton Drive, partagées « tous avec le lien »
  * pour que la publication puisse les copier sur le site.
+ * Il garde aussi la collection de Lidie (pochettes ouvertes, cartes vues, pages cachées trouvées)
+ * dans l'onglet « Collection de Lidie », pour qu'elle la retrouve sur n'importe quel appareil.
  * Si tu modifies le script plus tard : Déployer → Gérer les déploiements → crayon →
  * Version : Nouvelle version → Déployer (le lien ne change pas).
  */
@@ -19,12 +21,15 @@ const CODE = 'à changer';
 
 const ONGLET = 'Cartes';
 const DOSSIER_PHOTOS = 'Lidie Master — photos';
+const ONGLET_COLLECTION = 'Collection de Lidie';
+const ENTETES_COLLECTION = ['Empreinte', 'Pochettes ouvertes', 'Cartes vues', 'Pages cachées', 'Mise à jour'];
 const ENTETES = ['Horodateur', 'Qui écrit ?', 'Jour', 'Rareté', 'Titre', 'Nom savant', 'Ton message', 'Photo', 'Musique', 'Identifiant', 'Données atelier'];
 
 /* À lancer une fois depuis l'éditeur (bouton « Exécuter ») : crée l'onglet et le dossier des photos,
    et fait demander par Google les autorisations dont le script a besoin. */
 function installer() {
   feuille();
+  feuilleCollection();
   dossierPhotos();
   UrlFetchApp.fetch('https://open.spotify.com/oembed?url=' + encodeURIComponent('https://open.spotify.com/track/6dGnYIeXmHdcikdzNNDMm2'), { muteHttpExceptions: true });
   Logger.log(codeRegle() ? 'Tout est prêt. Tu peux déployer le script.' : 'Pense à choisir un code (ligne CODE), puis enregistre.');
@@ -53,6 +58,9 @@ function codeRegle() {
 
 function repondre(d) {
   try {
+    if (d.action === 'collection') {
+      return collection(d);
+    }
     if (!codeRegle()) {
       return { ok: false, erreur: 'reglage', message: 'Choisis d’abord un code dans le script (ligne CODE), puis déploie une nouvelle version.' };
     }
@@ -270,4 +278,70 @@ function entites(t) {
     .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(+n); })
     .replace(/&#x([0-9a-f]+);/gi, function (_, n) { return String.fromCharCode(parseInt(n, 16)); })
     .replace(/&quot;/g, '"').replace(/&#39;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
+/* ---------- Collection de Lidie ----------
+   Le site de Lidie envoie ce qu'elle a ouvert sur un appareil, avec un jeton tiré de son code
+   (sans le code, impossible de le fabriquer) ; le script l'ajoute à ce qui est déjà gardé et
+   renvoie le tout. On n'enlève jamais rien : une pochette ouverte sur un appareil l'est partout.
+   La feuille ne garde qu'une empreinte du jeton. Pour tout remettre à zéro : supprimer l'onglet. */
+function feuilleCollection() {
+  const classeur = SpreadsheetApp.getActiveSpreadsheet();
+  let f = classeur.getSheetByName(ONGLET_COLLECTION);
+  if (!f) f = classeur.insertSheet(ONGLET_COLLECTION);
+  if (f.getLastRow() === 0) f.appendRow(ENTETES_COLLECTION);
+  return f;
+}
+
+function liste(v) {
+  let l = v;
+  if (typeof v === 'string') {
+    try { l = JSON.parse(v || '[]'); } catch (err) { l = []; }
+  }
+  if (!Array.isArray(l)) return [];
+  return l.filter(function (x) { return typeof x === 'string' && x && x.length <= 120; }).slice(0, 3000);
+}
+
+function unir(a, b) {
+  const vu = {};
+  const res = [];
+  a.concat(b).forEach(function (x) {
+    if (!vu[x]) { vu[x] = true; res.push(x); }
+  });
+  return res;
+}
+
+function collection(d) {
+  const jeton = String(d.jeton || '');
+  if (!/^[0-9a-f]{64}$/.test(jeton)) return { ok: false, erreur: 'jeton' };
+  const empreinte = Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, 'lidie-master|' + jeton)
+    .map(function (o) { return ('0' + (o & 255).toString(16)).slice(-2); }).join('').slice(0, 24);
+  const verrou = LockService.getScriptLock();
+  verrou.waitLock(20000);
+  try {
+    const f = feuilleCollection();
+    const n = f.getLastRow();
+    const lignes = n > 1 ? f.getRange(2, 1, n - 1, 5).getDisplayValues() : [];
+    let r = 0;
+    for (let i = 0; i < lignes.length; i++) {
+      if (String(lignes[i][0]).trim() === empreinte) { r = i + 2; break; }
+    }
+    if (!r && lignes.length >= 10) return { ok: false, erreur: 'plein' };  // garde-fou : une ligne par code
+    const avant = r ? lignes[r - 2] : ['', '[]', '[]', '[]', ''];
+    const c = {
+      ouvertes: unir(liste(avant[1]), liste(d.ouvertes)),
+      vues: unir(liste(avant[2]), liste(d.vues)),
+      oeufs: unir(liste(avant[3]), liste(d.oeufs))
+    };
+    const neuf = !r || c.ouvertes.length !== liste(avant[1]).length || c.vues.length !== liste(avant[2]).length || c.oeufs.length !== liste(avant[3]).length;
+    if (neuf) {
+      const ligne = r || n + 1;
+      f.getRange(ligne, 1, 1, 4).setNumberFormat('@')
+        .setValues([[empreinte, JSON.stringify(c.ouvertes), JSON.stringify(c.vues), JSON.stringify(c.oeufs)]]);
+      f.getRange(ligne, 5).setValue(new Date());
+    }
+    return { ok: true, collection: c };
+  } finally {
+    verrou.releaseLock();
+  }
 }

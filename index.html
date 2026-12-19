@@ -1345,7 +1345,7 @@ addEventListener('pointerdown',()=>{auClavier=false},true);
 function focusClavier(e){if(e&&e.focus&&auClavier&&e.isConnected)e.focus({preventScroll:true})}
 function rendrePile(){
   const p=$('plateau'),{jour,liste,i}=pile;
-  if(i>=liste.length){const fini=pile.cle;liste.forEach(c=>vues.add(c.id));store.set(PREF+'vues',[...vues]);ouvertes.add(fini);store.set(PREF+'ouvertes',[...ouvertes]);selP=pochettesDu(jour).find(k=>!ouverte(k))||fini;pile=null;rendreScene();rendreJours();rendreCollection();return}
+  if(i>=liste.length){const fini=pile.cle;liste.forEach(c=>vues.add(c.id));store.set(PREF+'vues',[...vues]);ouvertes.add(fini);store.set(PREF+'ouvertes',[...ouvertes]);SYNC.bientot();selP=pochettesDu(jour).find(k=>!ouverte(k))||fini;pile=null;rendreScene();rendreJours();rendreCollection();return}
   const reste=liste.length-i,dos='<div class="dos">'+DOS+'</div>';
   p.innerHTML='<div class="indice" id="indice"></div><div class="pile'+(pile.neuf?' neuf':'')+'" id="pileEl" role="button" tabindex="0" aria-label="Carte suivante">'+
     (liste[i].rarete==='legendaire'?'<div class="rayons" id="rayons" aria-hidden="true"></div>':'')+
@@ -2036,7 +2036,7 @@ async function lienCache(){
   const m=motOeuf(h);let l=null;
   if(m)try{l=await chargerOeuf(m)}catch(e){l=null}
   if(!l||!l.length){annonce('Rien de caché ici… pour l’instant.');return}
-  if(!trouves.has(m)){trouves.add(m);store.set(PREF+'oeufs',[...trouves])}
+  if(!trouves.has(m)){trouves.add(m);store.set(PREF+'oeufs',[...trouves]);SYNC.bientot()}
   sel='oeuf:'+m;selP=null;pile=null;toutRendre();
   $('scene').scrollIntoView({behavior:reduit.matches?'auto':'smooth',block:'start'});
 }
@@ -2047,6 +2047,50 @@ async function pagesCachees(){
   if(n)toutRendre();
   addEventListener('hashchange',lienCache);
   await lienCache();
+}
+
+/* ---------- Collection sur tous les appareils ----------
+   Pochettes ouvertes, cartes vues et pages cachées trouvées sont aussi gardées dans la feuille Google,
+   par le script de l'atelier (publier.py n'en met le lien dans la page que chiffré avec le code).
+   Le script ne connaît Lidie que par un jeton tiré de son code. On ne fait qu'ajouter : ce qui est
+   ouvert sur un appareil l'est partout. Sans réseau ou sans script, tout reste comme avant, sur l'appareil. */
+const SYNC={url:'',jeton:'',minuteur:0,enCours:false,encore:false,
+  async preparer(){
+    if(ATELIER||!VERROU||!CLE||!BRUT||typeof VERROU.lien!=='string')return false;
+    try{const o=b64o(VERROU.lien),t=await crypto.subtle.decrypt({name:'AES-GCM',iv:o.slice(0,12)},CLE,o.slice(12));
+      const u=new TextDecoder().decode(t);if(!/^https:\/\/script\.google\.com\/[\w./-]+\/exec$/.test(u))return false;
+      const h=await crypto.subtle.importKey('raw',BRUT,{name:'HMAC',hash:'SHA-256'},false,['sign']);
+      this.jeton=[...new Uint8Array(await crypto.subtle.sign('HMAC',h,new TextEncoder().encode('lidie-master|collection')))].map(b=>b.toString(16).padStart(2,'0')).join('');
+      this.url=u;return true}catch(e){return false}},
+  bientot(){if(!this.url)return;clearTimeout(this.minuteur);this.minuteur=setTimeout(()=>this.envoyer(),600)},
+  async envoyer(garde){
+    if(!this.url)return;clearTimeout(this.minuteur);this.minuteur=0;
+    if(this.enCours){this.encore=true;return}
+    this.enCours=true;
+    try{
+      const r=await fetch(this.url,{method:'POST',keepalive:!!garde,headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({action:'collection',jeton:this.jeton,ouvertes:[...ouvertes],vues:[...vues],oeufs:[...trouves]})});
+      const d=await r.json();
+      if(d&&d.ok&&d.collection)await this.fusionner(d.collection);
+    }catch(e){}
+    finally{this.enCours=false;if(this.encore){this.encore=false;this.envoyer()}}
+  },
+  async fusionner(c){
+    const l=v=>Array.isArray(v)?v.filter(x=>typeof x==='string'&&x):[];
+    let neuf=false,neufsOeufs=[];
+    l(c.ouvertes).forEach(k=>{if(!ouvertes.has(k)){ouvertes.add(k);neuf=true}});
+    l(c.vues).forEach(k=>{if(!vues.has(k)){vues.add(k);neuf=true}});
+    l(c.oeufs).forEach(m=>{if(!trouves.has(m)&&estOeuf('oeuf:'+m)){trouves.add(m);neufsOeufs.push(m);neuf=true}});
+    if(!neuf)return;
+    store.set(PREF+'ouvertes',[...ouvertes]);store.set(PREF+'vues',[...vues]);store.set(PREF+'oeufs',[...trouves]);
+    for(const m of neufsOeufs){try{await chargerOeuf(m)}catch(e){}}
+    if(pile){rendreJours();rendreCollection()}else toutRendre()
+  }
+};
+async function collectionEnLigne(){
+  if(!await SYNC.preparer())return;
+  await SYNC.envoyer();
+  document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')SYNC.envoyer();else if(SYNC.minuteur)SYNC.envoyer(true)});
 }
 
 /* ---------- Démarrage ---------- */
@@ -2061,7 +2105,7 @@ minuit();setInterval(minuit,1000);document.addEventListener('visibilitychange',m
 
 (async()=>{
   if(ATELIER){await ouvrirAtelier();return}
-  if(!window.claude||typeof window.claude.use!=='function'){if(VERROU)await ouvrirVerrou();etat='fige';toutRendre();await pagesCachees();return}
+  if(!window.claude||typeof window.claude.use!=='function'){if(VERROU)await ouvrirVerrou();etat='fige';toutRendre();await pagesCachees();collectionEnLigne();return}
   const minuteur=setTimeout(()=>{if(etat==='attente'){etat='lent';toutRendre()}},10000);
   (async()=>{
     try{
